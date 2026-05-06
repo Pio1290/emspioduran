@@ -13,6 +13,10 @@ import {
   CheckCircle2,
   ArrowRight,
   TrendingUp,
+  Zap,
+  Bookmark,
+  Trophy,
+  Star,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,6 +25,8 @@ import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { useAppStore } from '@/lib/store/app-store';
 import { useProgressStore } from '@/lib/store/progress-store';
+import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
+import { useAchievementStore } from '@/lib/store/achievement-store';
 import { usePWA } from '@/hooks/use-pwa';
 import { questionCategories } from '@/lib/data';
 
@@ -31,9 +37,12 @@ export function HomePage() {
     correctAnswers,
     streakDays,
     totalStudyTimeSeconds,
+    bookmarkedQuestionIds,
     getOverallPercentage,
     getQuestionsByCategory,
   } = useProgressStore();
+  const { isTodayCompleted, currentStreak } = useDailyChallengeStore();
+  const { achievements, unlockedCount, totalCount } = useAchievementStore();
   const { isInstallable, install, isOnline } = usePWA();
 
   const accuracy = getOverallPercentage();
@@ -43,6 +52,16 @@ export function HomePage() {
     studyHours > 0 ? `${studyHours}h ${studyMinutes % 60}m` : `${studyMinutes}m`;
 
   const categoryStats = getQuestionsByCategory();
+  const dailyCompleted = isTodayCompleted();
+  const unlockedAchievements = unlockedCount();
+  const totalAchievements = totalCount();
+  const achievementPct = totalAchievements > 0 ? Math.round((unlockedAchievements / totalAchievements) * 100) : 0;
+
+  // Get recently unlocked achievements (last 3)
+  const recentAchievements = [...achievements]
+    .filter((a) => a.unlockedAt !== null)
+    .sort((a, b) => (b.unlockedAt ?? 0) - (a.unlockedAt ?? 0))
+    .slice(0, 3);
 
   const quickActions = [
     {
@@ -150,6 +169,76 @@ export function HomePage() {
         </Card>
       </div>
 
+      {/* Daily Challenge & Bookmarks Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Daily Challenge Quick Action */}
+        <Card
+          className={`cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[0.98] overflow-hidden group ${
+            dailyCompleted
+              ? 'border-emerald-200 dark:border-emerald-800'
+              : 'border-amber-200 dark:border-amber-800'
+          }`}
+          onClick={() => setCurrentPage('daily-challenge')}
+        >
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div
+                className={`p-2.5 rounded-xl text-white shrink-0 ${
+                  dailyCompleted
+                    ? 'bg-gradient-to-br from-emerald-500 to-green-600'
+                    : 'bg-gradient-to-br from-amber-500 to-orange-600'
+                }`}
+              >
+                <Zap className="h-5 w-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-sm flex items-center gap-1.5">
+                  Daily Challenge
+                  {dailyCompleted && (
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  )}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {dailyCompleted
+                    ? "Today's challenge completed! ✓"
+                    : "Today's challenge awaits!"}
+                </p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+            </div>
+            {currentStreak > 0 && (
+              <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Flame className="h-3.5 w-3.5 text-orange-500" />
+                <span>{currentStreak} day streak</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Bookmarks Quick Action */}
+        <Card
+          className="cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[0.98] overflow-hidden group"
+          onClick={() => setCurrentPage('bookmarks')}
+        >
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shrink-0">
+                <Bookmark className="h-5 w-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-sm">Bookmarked Questions</h3>
+                <p className="text-xs text-muted-foreground">
+                  {bookmarkedQuestionIds.length > 0
+                    ? `${bookmarkedQuestionIds.length} question${bookmarkedQuestionIds.length !== 1 ? 's' : ''} saved`
+                    : 'Save questions for later'}
+                </p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Quick Actions */}
       <div>
         <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
@@ -182,6 +271,81 @@ export function HomePage() {
             </Card>
           ))}
         </div>
+      </div>
+
+      {/* Achievements Section */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-amber-500" />
+            Achievements
+          </h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setCurrentPage('achievements')}
+            className="text-xs gap-1 text-teal-600 dark:text-teal-400"
+          >
+            View All
+            <ArrowRight className="h-3 w-3" />
+          </Button>
+        </div>
+
+        {/* Achievement Progress Bar */}
+        <Card className="mb-3">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium">
+                {unlockedAchievements}/{totalAchievements} Unlocked
+              </span>
+              <span className="text-sm font-semibold text-amber-600 dark:text-amber-400">
+                {achievementPct}%
+              </span>
+            </div>
+            <Progress value={achievementPct} className="h-2" />
+          </CardContent>
+        </Card>
+
+        {/* Recently Unlocked */}
+        {recentAchievements.length > 0 && (
+          <div className="space-y-2">
+            {recentAchievements.map((achievement) => (
+              <Card
+                key={achievement.id}
+                className="cursor-pointer hover:shadow-sm transition-all"
+                onClick={() => setCurrentPage('achievements')}
+              >
+                <CardContent className="p-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{achievement.icon}</span>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-sm">{achievement.title}</h3>
+                      <p className="text-xs text-muted-foreground">{achievement.description}</p>
+                    </div>
+                    <Star className="h-4 w-4 text-amber-500 fill-amber-500 shrink-0" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {recentAchievements.length === 0 && (
+          <Card>
+            <CardContent className="p-4 text-center">
+              <p className="text-sm text-muted-foreground">
+                Start answering questions to unlock your first achievement!
+              </p>
+              <Button
+                variant="link"
+                onClick={() => setCurrentPage('assessment')}
+                className="text-teal-600 dark:text-teal-400 text-sm mt-1"
+              >
+                Start an Assessment
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* Category Progress */}

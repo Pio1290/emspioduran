@@ -1,12 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   ClipboardCheck,
   Play,
   ChevronLeft,
   ChevronRight,
-  SkipForward,
   CheckCircle2,
   XCircle,
   Clock,
@@ -17,6 +16,7 @@ import {
   Timer,
   BookOpen,
   Eye,
+  Sparkles,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,6 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
@@ -136,7 +135,7 @@ function AssessmentSetup() {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
-      <div>
+      <div className="animate-ems-slide-up">
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <ClipboardCheck className="h-6 w-6 text-teal-600" />
           Self-Assessment
@@ -146,8 +145,8 @@ function AssessmentSetup() {
         </p>
       </div>
 
-      {/* Mode Selection */}
-      <Card>
+      {/* Mode Selection - Animated border gradients on hover/active */}
+      <Card className="animate-ems-slide-up stagger-1">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Assessment Mode</CardTitle>
           <CardDescription>Choose how you want to take the assessment</CardDescription>
@@ -157,16 +156,16 @@ function AssessmentSetup() {
             <button
               key={mode.value}
               onClick={() => setAssessmentMode(mode.value)}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left ${
+              className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 transition-all duration-300 text-left ${
                 assessmentMode === mode.value
-                  ? 'border-teal-500 bg-teal-50 dark:bg-teal-950/20'
-                  : 'border-transparent bg-muted/50 hover:bg-muted'
+                  ? 'border-teal-500 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20 shadow-md shadow-teal-500/10'
+                  : 'border-transparent bg-muted/50 hover:bg-muted hover:border-teal-200 dark:hover:border-teal-800'
               }`}
             >
               <div
-                className={`p-2 rounded-lg ${
+                className={`p-2.5 rounded-xl transition-all duration-300 ${
                   assessmentMode === mode.value
-                    ? 'bg-teal-600 text-white'
+                    ? 'bg-gradient-to-br from-teal-600 to-emerald-600 text-white shadow-lg shadow-teal-500/25'
                     : 'bg-muted text-muted-foreground'
                 }`}
               >
@@ -176,6 +175,9 @@ function AssessmentSetup() {
                 <p className="font-semibold text-sm">{mode.label}</p>
                 <p className="text-xs text-muted-foreground">{mode.description}</p>
               </div>
+              {assessmentMode === mode.value && (
+                <div className="ml-auto h-2.5 w-2.5 rounded-full bg-teal-500 animate-ems-pulse-glow" />
+              )}
             </button>
           ))}
         </CardContent>
@@ -183,7 +185,7 @@ function AssessmentSetup() {
 
       {/* Time Limit (for Timed mode) */}
       {assessmentMode === 'timed' && (
-        <Card>
+        <Card className="animate-ems-scale-in">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <Clock className="h-4 w-4" />
@@ -200,7 +202,7 @@ function AssessmentSetup() {
                   onClick={() => setTimeLimit(tl.value)}
                   className={
                     timeLimit === tl.value
-                      ? 'bg-teal-600 hover:bg-teal-700 text-white'
+                      ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-md shadow-teal-500/20'
                       : ''
                   }
                 >
@@ -213,7 +215,7 @@ function AssessmentSetup() {
       )}
 
       {/* Question Count */}
-      <Card>
+      <Card className="animate-ems-slide-up stagger-2">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Number of Questions</CardTitle>
           <CardDescription>{totalAvailable} questions available with current filters</CardDescription>
@@ -229,7 +231,7 @@ function AssessmentSetup() {
                 disabled={qc.value > totalAvailable && qc.value !== 0}
                 className={
                   questionCount === qc.value
-                    ? 'bg-teal-600 hover:bg-teal-700 text-white'
+                    ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-md shadow-teal-500/20'
                     : ''
                 }
               >
@@ -241,7 +243,7 @@ function AssessmentSetup() {
       </Card>
 
       {/* Category Filter */}
-      <Card>
+      <Card className="animate-ems-slide-up stagger-3">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Categories</CardTitle>
           <CardDescription>
@@ -249,7 +251,7 @@ function AssessmentSetup() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto custom-scrollbar">
             {questionCategories.map((category) => (
               <div key={category} className="flex items-center gap-2">
                 <Checkbox
@@ -270,7 +272,7 @@ function AssessmentSetup() {
       </Card>
 
       {/* Difficulty Filter */}
-      <Card>
+      <Card className="animate-ems-slide-up stagger-4">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Difficulty</CardTitle>
           <CardDescription>
@@ -298,11 +300,11 @@ function AssessmentSetup() {
         </CardContent>
       </Card>
 
-      {/* Start Button */}
+      {/* Start Button - Pulsing animation */}
       <Button
         onClick={handleStart}
         disabled={totalAvailable === 0}
-        className="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 text-base gap-2"
+        className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white h-12 text-base gap-2 shadow-xl shadow-teal-500/25 animate-ems-pulse-glow"
         size="lg"
       >
         <Play className="h-5 w-5" />
@@ -329,6 +331,7 @@ function ActiveAssessment() {
   const timer = useStudyTimer();
   const [showNavigator, setShowNavigator] = useState(false);
   const [showEndDialog, setShowEndDialog] = useState(false);
+  const [lastAnswerCorrect, setLastAnswerCorrect] = useState<boolean | null>(null);
 
   // Timer for timed mode
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
@@ -372,6 +375,7 @@ function ActiveAssessment() {
   const handleSelectAnswer = (answerIndex: number) => {
     if (hasAnsweredCurrent && isPracticeMode) return; // Already answered in practice mode
     answerQuestion(currentIndex, answerIndex);
+    setLastAnswerCorrect(answerIndex === currentQ.correctAnswer);
 
     // Save to progress store
     const isCorrect = answerIndex === currentQ.correctAnswer;
@@ -387,10 +391,12 @@ function ActiveAssessment() {
     if (isPracticeMode && hasAnsweredCurrent) {
       toggleExplanation();
     }
+    setLastAnswerCorrect(null);
     nextQuestion();
   };
 
   const handlePrevious = () => {
+    setLastAnswerCorrect(null);
     previousQuestion();
   };
 
@@ -407,17 +413,38 @@ function ActiveAssessment() {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4">
-      {/* Progress Bar */}
-      <div className="space-y-2">
+      {/* Progress Bar - Gradient */}
+      <div className="space-y-2 animate-ems-fade-in">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-medium">
-            Question {currentIndex + 1} of {totalQuestions}
+          <span className="font-medium flex items-center gap-2">
+            {/* Circular progress indicator around question number */}
+            <span className="relative flex items-center justify-center">
+              <svg className="h-8 w-8 -rotate-90" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="3" className="text-muted/30" />
+                <circle
+                  cx="18" cy="18" r="15" fill="none"
+                  stroke="url(#progressGrad)"
+                  strokeWidth="3"
+                  strokeDasharray={`${progressPercent} 100`}
+                  strokeLinecap="round"
+                  className="transition-all duration-500"
+                />
+                <defs>
+                  <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#0d9488" />
+                    <stop offset="100%" stopColor="#059669" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <span className="absolute text-[10px] font-bold">{currentIndex + 1}</span>
+            </span>
+            of {totalQuestions}
           </span>
           <div className="flex items-center gap-2">
             {assessmentMode === 'timed' && timeLeft !== null && (
               <Badge
                 variant={timeLeft < 300 ? 'destructive' : 'secondary'}
-                className="font-mono gap-1"
+                className={`font-mono gap-1 ${timeLeft < 300 ? 'animate-ems-red-pulse' : ''}`}
               >
                 <Clock className="h-3 w-3" />
                 {formatTime(timeLeft)}
@@ -429,14 +456,19 @@ function ActiveAssessment() {
             </Badge>
           </div>
         </div>
-        <Progress value={progressPercent} className="h-2" />
+        <div className="relative h-2.5 rounded-full bg-muted/60 overflow-hidden">
+          <div
+            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 animate-ems-progress-fill transition-all duration-500"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </div>
 
       {/* Question Card */}
-      <Card>
+      <Card className="shadow-sm animate-ems-scale-in">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-xs border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400">
               {currentQ.category}
             </Badge>
             <Badge
@@ -460,7 +492,7 @@ function ActiveAssessment() {
               variant="ghost"
               size="sm"
               onClick={() => setShowNavigator(!showNavigator)}
-              className="h-8 gap-1"
+              className="h-8 gap-1 hover:bg-teal-50 dark:hover:bg-teal-950/20"
             >
               <Grid3X3 className="h-3.5 w-3.5" />
               Navigator
@@ -471,7 +503,7 @@ function ActiveAssessment() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {/* Answer Options */}
+          {/* Answer Options - Smooth color transitions */}
           <div className="space-y-2">
             {currentQ.options.map((option, index) => {
               const letter = String.fromCharCode(65 + index); // A, B, C, D
@@ -480,19 +512,19 @@ function ActiveAssessment() {
               const showFeedback = isPracticeMode && hasAnsweredCurrent;
 
               let optionClass =
-                'w-full flex items-start gap-3 p-3 rounded-xl border-2 text-left transition-all min-h-[44px]';
+                'w-full flex items-start gap-3 p-3 rounded-xl border-2 text-left transition-all duration-300 min-h-[44px]';
               if (showFeedback) {
                 if (isCorrectOption) {
-                  optionClass += ' border-emerald-500 bg-emerald-50 dark:bg-emerald-950/20';
+                  optionClass += ` border-emerald-500 bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-950/20 dark:to-green-950/20 ${lastAnswerCorrect !== null ? 'animate-ems-confetti' : ''}`;
                 } else if (isSelected && !isCorrectOption) {
-                  optionClass += ' border-red-500 bg-red-50 dark:bg-red-950/20';
+                  optionClass += ` border-red-500 bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-950/20 dark:to-rose-950/20 animate-ems-shake`;
                 } else {
                   optionClass += ' border-transparent bg-muted/50 opacity-60';
                 }
               } else if (isSelected) {
-                optionClass += ' border-teal-500 bg-teal-50 dark:bg-teal-950/20';
+                optionClass += ' border-teal-500 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20';
               } else {
-                optionClass += ' border-transparent bg-muted/50 hover:bg-muted';
+                optionClass += ' border-transparent bg-muted/50 hover:bg-gradient-to-r hover:from-teal-50/50 hover:to-emerald-50/50 hover:border-teal-200 dark:hover:from-teal-950/10 dark:hover:to-emerald-950/10 dark:hover:border-teal-800';
               }
 
               return (
@@ -503,13 +535,13 @@ function ActiveAssessment() {
                   className={optionClass}
                 >
                   <span
-                    className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold ${
+                    className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
                       showFeedback && isCorrectOption
-                        ? 'bg-emerald-600 text-white'
+                        ? 'bg-gradient-to-br from-emerald-500 to-green-600 text-white shadow-md shadow-emerald-500/25'
                         : showFeedback && isSelected && !isCorrectOption
-                        ? 'bg-red-600 text-white'
+                        ? 'bg-gradient-to-br from-red-500 to-rose-600 text-white shadow-md shadow-red-500/25'
                         : isSelected
-                        ? 'bg-teal-600 text-white'
+                        ? 'bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-md shadow-teal-500/25'
                         : 'bg-muted text-muted-foreground'
                     }`}
                   >
@@ -527,9 +559,17 @@ function ActiveAssessment() {
             })}
           </div>
 
+          {/* Correct answer celebration */}
+          {isPracticeMode && hasAnsweredCurrent && lastAnswerCorrect && (
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-sm font-medium animate-ems-confetti">
+              <Sparkles className="h-4 w-4" />
+              Correct! Well done!
+            </div>
+          )}
+
           {/* Explanation (Practice Mode) */}
           {isPracticeMode && hasAnsweredCurrent && showExplanation && (
-            <Card className="border-teal-200 dark:border-teal-800 bg-teal-50/50 dark:bg-teal-950/10">
+            <Card className="border-teal-200 dark:border-teal-800 bg-gradient-to-r from-teal-50/50 to-emerald-50/50 dark:from-teal-950/10 dark:to-emerald-950/10 animate-ems-slide-up">
               <CardContent className="p-4">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="h-5 w-5 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
@@ -551,7 +591,7 @@ function ActiveAssessment() {
             <Button
               variant="outline"
               onClick={toggleExplanation}
-              className="w-full gap-2"
+              className="w-full gap-2 border-teal-200 dark:border-teal-800 hover:bg-teal-50 dark:hover:bg-teal-950/20"
             >
               <BookOpen className="h-4 w-4" />
               Show Explanation
@@ -561,7 +601,7 @@ function ActiveAssessment() {
       </Card>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 animate-ems-fade-in">
         <Button
           variant="outline"
           onClick={handlePrevious}
@@ -586,7 +626,7 @@ function ActiveAssessment() {
         <Button
           onClick={handleNext}
           disabled={isReviewMode && !hasAnsweredCurrent}
-          className="gap-1 bg-teal-600 hover:bg-teal-700 text-white"
+          className="gap-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/20"
         >
           {currentIndex === totalQuestions - 1
             ? hasAnsweredCurrent || !isReviewMode
@@ -597,12 +637,15 @@ function ActiveAssessment() {
         </Button>
       </div>
 
-      {/* Question Navigator Sheet */}
+      {/* Question Navigator Sheet - Floating panel with shadow */}
       {showNavigator && (
         <Dialog open={showNavigator} onOpenChange={setShowNavigator}>
-          <DialogContent>
+          <DialogContent className="shadow-2xl">
             <DialogHeader>
-              <DialogTitle>Question Navigator</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <Grid3X3 className="h-5 w-5 text-teal-600" />
+                Question Navigator
+              </DialogTitle>
               <DialogDescription>
                 Jump to any question. Green = answered, current = highlighted.
               </DialogDescription>
@@ -620,11 +663,11 @@ function ActiveAssessment() {
                       goToQuestion(idx);
                       setShowNavigator(false);
                     }}
-                    className={`h-10 w-full text-xs ${
+                    className={`h-10 w-full text-xs transition-all duration-200 ${
                       isCurrent
-                        ? 'bg-teal-600 hover:bg-teal-700 text-white'
+                        ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-md shadow-teal-500/20'
                         : isAnswered
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
                         : ''
                     }`}
                   >
@@ -724,22 +767,36 @@ function AssessmentResults() {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
-      {/* Score Card */}
-      <Card className="border-0 bg-gradient-to-br from-teal-600 to-emerald-700 text-white">
-        <CardContent className="p-6 text-center">
-          <p className="text-sm text-teal-100 mb-1">Assessment Complete</p>
-          <p className={`text-5xl font-bold mb-2 ${getScoreColor(score.percentage)}`}
-            style={{ color: 'white' }}
-          >
+      {/* Score Card - Gradient with celebration */}
+      <Card className={`border-0 bg-gradient-to-br ${score.percentage >= 80 ? 'from-teal-600 via-emerald-600 to-teal-700' : score.percentage >= 60 ? 'from-amber-600 via-orange-600 to-amber-700' : 'from-red-600 via-rose-600 to-red-700'} text-white overflow-hidden relative animate-ems-scale-in`}>
+        {/* Confetti decoration for high scores */}
+        {score.percentage >= 80 && (
+          <div className="absolute inset-0 opacity-10">
+            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="confetti-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+                  <rect x="10" y="5" width="4" height="8" rx="1" fill="white" transform="rotate(30 12 9)" />
+                  <rect x="35" y="15" width="4" height="8" rx="1" fill="white" transform="rotate(-20 37 19)" />
+                  <rect x="20" y="35" width="4" height="8" rx="1" fill="white" transform="rotate(45 22 39)" />
+                  <rect x="45" y="40" width="4" height="8" rx="1" fill="white" transform="rotate(-35 47 44)" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#confetti-pattern)" />
+            </svg>
+          </div>
+        )}
+        <CardContent className="p-6 text-center relative z-10">
+          <p className="text-sm text-white/70 mb-1">Assessment Complete</p>
+          <p className="text-5xl font-bold mb-2">
             {score.percentage}%
           </p>
-          <p className="text-teal-100">
+          <p className="text-white/80">
             {score.correct} of {score.total} correct
           </p>
-          <p className="text-teal-200 text-sm mt-2">
+          <p className="text-white/70 text-sm mt-2">
             {getScoreMessage(score.percentage)}
           </p>
-          <div className="flex items-center justify-center gap-4 mt-4 text-sm text-teal-100">
+          <div className="flex items-center justify-center gap-4 mt-4 text-sm text-white/70">
             <span className="flex items-center gap-1">
               <Timer className="h-3.5 w-3.5" />
               {timer.formattedTime}
@@ -750,7 +807,7 @@ function AssessmentResults() {
       </Card>
 
       {/* Category Breakdown */}
-      <Card>
+      <Card className="animate-ems-slide-up">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Performance by Category</CardTitle>
         </CardHeader>
@@ -759,7 +816,7 @@ function AssessmentResults() {
             const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
             return (
               <div key={category}>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-1.5">
                   <span className="text-sm font-medium truncate mr-2">{category}</span>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs text-muted-foreground">
@@ -770,7 +827,14 @@ function AssessmentResults() {
                     </span>
                   </div>
                 </div>
-                <Progress value={pct} className="h-2" />
+                <div className="relative h-2 rounded-full bg-muted/60 overflow-hidden">
+                  <div
+                    className={`absolute inset-y-0 left-0 rounded-full animate-ems-progress-fill transition-all duration-500 ${
+                      pct >= 80 ? 'bg-gradient-to-r from-emerald-500 to-green-500' : pct >= 60 ? 'bg-gradient-to-r from-amber-500 to-orange-500' : 'bg-gradient-to-r from-red-500 to-rose-500'
+                    }`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
                 <Separator className="mt-3 last:hidden" />
               </div>
             );
@@ -780,7 +844,7 @@ function AssessmentResults() {
 
       {/* Incorrect Answers Review */}
       {incorrectQuestions.length > 0 && (
-        <Card>
+        <Card className="animate-ems-slide-up stagger-1">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <XCircle className="h-4 w-4 text-red-500" />
@@ -789,7 +853,7 @@ function AssessmentResults() {
             <CardDescription>Review the questions you got wrong</CardDescription>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="max-h-96">
+            <ScrollArea className="max-h-96 custom-scrollbar">
               <div className="space-y-4">
                 {incorrectQuestions.map((qIndex) => {
                   const q = sessionQuestions[qIndex];
@@ -823,7 +887,7 @@ function AssessmentResults() {
       )}
 
       {/* Action Buttons */}
-      <div className="flex gap-3">
+      <div className="flex gap-3 animate-ems-slide-up stagger-2">
         <Button
           variant="outline"
           onClick={() => {
@@ -839,7 +903,7 @@ function AssessmentResults() {
           onClick={() => {
             resetSession();
           }}
-          className="flex-1 bg-teal-600 hover:bg-teal-700 text-white gap-2"
+          className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
         >
           <RotateCcw className="h-4 w-4" />
           Try Again

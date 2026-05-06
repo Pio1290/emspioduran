@@ -13,3 +13,11 @@ export type { AssessmentQuestion, AssessmentSession } from './assessment-store';
 // Scenario Store
 export { useScenarioStore } from './scenario-store';
 export type { ScenarioChoice, ChoiceMade, ScenarioSession } from './scenario-store';
+
+// Daily Challenge Store
+export { useDailyChallengeStore } from './daily-challenge-store';
+export type { DailyChallengeData } from './daily-challenge-store';
+
+// Achievement Store
+export { useAchievementStore } from './achievement-store';
+export type { Achievement } from './achievement-store';

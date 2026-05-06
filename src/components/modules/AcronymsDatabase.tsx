@@ -26,6 +26,30 @@ const categoryColors: Record<string, string> = {
   general: 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
 };
 
+const categoryDotColors: Record<string, string> = {
+  assessment: 'bg-teal-500',
+  treatment: 'bg-emerald-500',
+  communication: 'bg-amber-500',
+  anatomy: 'bg-rose-500',
+  medication: 'bg-purple-500',
+  operations: 'bg-sky-500',
+  cardiac: 'bg-red-500',
+  trauma: 'bg-orange-500',
+  general: 'bg-slate-500',
+};
+
+const categoryGradientBg: Record<string, string> = {
+  assessment: 'from-teal-500/10 to-emerald-500/10 dark:from-teal-900/20 dark:to-emerald-900/20',
+  treatment: 'from-emerald-500/10 to-green-500/10 dark:from-emerald-900/20 dark:to-green-900/20',
+  communication: 'from-amber-500/10 to-orange-500/10 dark:from-amber-900/20 dark:to-orange-900/20',
+  anatomy: 'from-rose-500/10 to-pink-500/10 dark:from-rose-900/20 dark:to-pink-900/20',
+  medication: 'from-purple-500/10 to-violet-500/10 dark:from-purple-900/20 dark:to-violet-900/20',
+  operations: 'from-sky-500/10 to-cyan-500/10 dark:from-sky-900/20 dark:to-cyan-900/20',
+  cardiac: 'from-red-500/10 to-rose-500/10 dark:from-red-900/20 dark:to-rose-900/20',
+  trauma: 'from-orange-500/10 to-amber-500/10 dark:from-orange-900/20 dark:to-amber-900/20',
+  general: 'from-slate-500/10 to-gray-500/10 dark:from-slate-900/20 dark:to-gray-900/20',
+};
+
 export function AcronymsDatabase() {
   const { searchQuery, setSearchQuery } = useAppStore();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -68,10 +92,21 @@ export function AcronymsDatabase() {
     setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
   };
 
+  // Group acronyms by first letter for section dividers
+  const groupedAcronyms = useMemo(() => {
+    const groups: Record<string, Acronym[]> = {};
+    filteredAcronyms.forEach((a) => {
+      const letter = a.acronym[0].toUpperCase();
+      if (!groups[letter]) groups[letter] = [];
+      groups[letter].push(a);
+    });
+    return groups;
+  }, [filteredAcronyms]);
+
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 space-y-4">
+      <div className="p-4 space-y-4 animate-ems-slide-up">
         <div className="flex items-center gap-2">
           <BookOpen className="h-6 w-6 text-teal-600 shrink-0" />
           <h1 className="text-2xl font-bold text-foreground">EMS Acronyms</h1>
@@ -87,15 +122,19 @@ export function AcronymsDatabase() {
             placeholder="Search acronyms, full form, or definition..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="pl-10 h-11"
+            className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500"
           />
         </div>
 
-        {/* Category filters */}
+        {/* Category filters - Gradient badges */}
         <div className="flex flex-wrap gap-2">
           <Badge
             variant={selectedCategory === 'all' ? 'default' : 'outline'}
-            className="cursor-pointer min-h-[36px] px-3 text-sm"
+            className={`cursor-pointer min-h-[36px] px-3 text-sm transition-all duration-200 ${
+              selectedCategory === 'all'
+                ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20 border-0'
+                : 'hover:border-teal-300 dark:hover:border-teal-700'
+            }`}
             onClick={() => setSelectedCategory('all')}
           >
             All
@@ -104,11 +143,14 @@ export function AcronymsDatabase() {
             <Badge
               key={cat}
               variant={selectedCategory === cat ? 'default' : 'outline'}
-              className={`cursor-pointer min-h-[36px] px-3 text-sm capitalize ${
-                selectedCategory === cat ? '' : ''
+              className={`cursor-pointer min-h-[36px] px-3 text-sm capitalize transition-all duration-200 ${
+                selectedCategory === cat
+                  ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20 border-0'
+                  : 'hover:border-teal-300 dark:hover:border-teal-700'
               }`}
               onClick={() => setSelectedCategory(cat)}
             >
+              <span className={`h-2 w-2 rounded-full mr-1.5 ${categoryDotColors[cat] || 'bg-slate-500'}`} />
               {cat}
             </Badge>
           ))}
@@ -123,7 +165,7 @@ export function AcronymsDatabase() {
             variant="ghost"
             size="sm"
             onClick={toggleSort}
-            className="h-9 px-3"
+            className="h-9 px-3 hover:bg-teal-50 dark:hover:bg-teal-950/20"
           >
             {sortOrder === 'asc' ? (
               <ArrowDownAZ className="h-4 w-4 mr-1" />
@@ -135,8 +177,8 @@ export function AcronymsDatabase() {
         </div>
       </div>
 
-      {/* Acronym list */}
-      <ScrollArea className="flex-1 px-4">
+      {/* Acronym list with letter section dividers */}
+      <ScrollArea className="flex-1 px-4 custom-scrollbar">
         {filteredAcronyms.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <Search className="h-12 w-12 text-muted-foreground/50 mb-4" />
@@ -146,61 +188,90 @@ export function AcronymsDatabase() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-4">
-            {filteredAcronyms.map((acronym) => (
-              <Card
-                key={`${acronym.acronym}-${acronym.category}`}
-                className="cursor-pointer hover:shadow-md transition-shadow active:scale-[0.98] min-h-[68px]"
-                onClick={() => setSelectedAcronym(acronym)}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-bold text-teal-700 dark:text-teal-400">
-                        {acronym.acronym}
-                      </h3>
-                      <p className="text-sm text-foreground/80 line-clamp-2 mt-0.5">
-                        {acronym.fullForm}
-                      </p>
-                    </div>
-                    <Badge
-                      variant="secondary"
-                      className={`text-xs shrink-0 capitalize ${categoryColors[acronym.category] || ''}`}
-                    >
-                      {acronym.category}
-                    </Badge>
+          <div className="pb-4">
+            {Object.entries(groupedAcronyms).map(([letter, acronymsInGroup]) => (
+              <div key={letter}>
+                {/* Letter section divider like contacts app */}
+                <div className="sticky top-0 z-10 flex items-center gap-2 py-2 mt-2 first:mt-0">
+                  <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white text-sm font-bold shadow-md shadow-teal-500/20">
+                    {letter}
                   </div>
-                </CardContent>
-              </Card>
+                  <div className="flex-1 h-px bg-gradient-to-r from-teal-200 to-transparent dark:from-teal-800 dark:to-transparent" />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+                  {acronymsInGroup.map((acronym, idx) => (
+                    <Card
+                      key={`${acronym.acronym}-${acronym.category}`}
+                      className={`cursor-pointer hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 active:scale-[0.98] min-h-[68px] border-l-2 ${categoryDotColors[acronym.category] ? '' : ''} animate-ems-slide-in-left stagger-${Math.min(idx + 1, 6)}`}
+                      style={{ borderLeftColor: `var(--tw-shadow-color, transparent)` }}
+                      onClick={() => setSelectedAcronym(acronym)}
+                    >
+                      <CardContent className="p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-2 flex-1 min-w-0">
+                            {/* Category color dot */}
+                            <span className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${categoryDotColors[acronym.category] || 'bg-slate-500'}`} />
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-lg font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                                {acronym.acronym}
+                              </h3>
+                              <p className="text-sm text-foreground/80 line-clamp-1 mt-0.5">
+                                {acronym.fullForm}
+                              </p>
+                            </div>
+                          </div>
+                          <Badge
+                            variant="secondary"
+                            className={`text-xs shrink-0 capitalize ${categoryColors[acronym.category] || ''}`}
+                          >
+                            {acronym.category}
+                          </Badge>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         )}
       </ScrollArea>
 
-      {/* Acronym detail dialog */}
+      {/* Acronym detail dialog - Flashcard mode style */}
       <Dialog
         open={!!selectedAcronym}
         onOpenChange={(open) => !open && setSelectedAcronym(null)}
       >
         {selectedAcronym && (
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg animate-ems-slide-up">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold text-teal-700 dark:text-teal-400">
-                {selectedAcronym.acronym}
-              </DialogTitle>
-              <DialogDescription className="text-base font-medium text-foreground/90 pt-1">
-                {selectedAcronym.fullForm}
-              </DialogDescription>
+              <div className="flex items-center gap-3">
+                <div className={`p-3 rounded-2xl bg-gradient-to-br ${categoryGradientBg[selectedAcronym.category] || 'from-teal-500/10 to-emerald-500/10 dark:from-teal-900/20 dark:to-emerald-900/20'}`}>
+                  <span className="text-2xl font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                    {selectedAcronym.acronym}
+                  </span>
+                </div>
+                <div>
+                  <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                    {selectedAcronym.acronym}
+                  </DialogTitle>
+                  <DialogDescription className="text-base font-medium text-foreground/90 pt-1">
+                    {selectedAcronym.fullForm}
+                  </DialogDescription>
+                </div>
+              </div>
             </DialogHeader>
             <div className="space-y-4 pt-2">
               <Badge
                 variant="secondary"
                 className={`text-sm capitalize ${categoryColors[selectedAcronym.category] || ''}`}
               >
+                <span className={`h-2 w-2 rounded-full mr-1.5 ${categoryDotColors[selectedAcronym.category] || 'bg-slate-500'}`} />
                 {selectedAcronym.category}
               </Badge>
-              <div>
-                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+              {/* Flashcard-style definition area */}
+              <div className={`rounded-2xl p-5 bg-gradient-to-br ${categoryGradientBg[selectedAcronym.category] || 'from-teal-500/10 to-emerald-500/10 dark:from-teal-900/20 dark:to-emerald-900/20'} border border-teal-200/30 dark:border-teal-800/30`}>
+                <h4 className="text-sm font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wide mb-2">
                   Definition
                 </h4>
                 <p className="text-sm leading-relaxed text-foreground/90">

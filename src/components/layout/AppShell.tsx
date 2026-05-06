@@ -17,6 +17,9 @@ import {
   Menu,
   X,
   MoreHorizontal,
+  Zap,
+  Bookmark,
+  Trophy,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -37,16 +40,22 @@ import { AcronymsDatabase } from '@/components/modules/AcronymsDatabase';
 import { RadioGuide } from '@/components/modules/RadioGuide';
 import { ProgressPage } from '@/components/modules/ProgressPage';
 import { SettingsPage } from '@/components/modules/SettingsPage';
+import { DailyChallenge } from '@/components/modules/DailyChallenge';
+import { BookmarkReview } from '@/components/modules/BookmarkReview';
+import { Achievements } from '@/components/modules/Achievements';
 
 const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'home', label: 'Home', icon: Home },
   { page: 'assessment', label: 'Assess', icon: ClipboardCheck },
   { page: 'scenarios', label: 'Scenarios', icon: Activity },
+  { page: 'daily-challenge', label: 'Daily', icon: Zap },
   { page: 'acronyms', label: 'Acronyms', icon: BookOpen },
   { page: 'radio', label: 'Radio', icon: Radio },
 ];
 
 const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
+  { page: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
+  { page: 'achievements', label: 'Achievements', icon: Trophy },
   { page: 'progress', label: 'Progress', icon: BarChart3 },
   { page: 'settings', label: 'Settings', icon: Settings },
 ];
@@ -61,10 +70,16 @@ function PageRenderer({ page }: { page: Page }) {
       return <SelfAssessment />;
     case 'scenarios':
       return <PreHospitalScenarios />;
+    case 'daily-challenge':
+      return <DailyChallenge />;
     case 'acronyms':
       return <AcronymsDatabase />;
     case 'radio':
       return <RadioGuide />;
+    case 'bookmarks':
+      return <BookmarkReview />;
+    case 'achievements':
+      return <Achievements />;
     case 'progress':
       return <ProgressPage />;
     case 'settings':
@@ -95,8 +110,8 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+      {/* Header - Teal-to-emerald gradient */}
+      <header className="sticky top-0 z-50 w-full border-b border-teal-200/30 dark:border-teal-800/30 bg-gradient-to-r from-teal-600/95 via-emerald-600/95 to-teal-600/95 backdrop-blur-lg supports-[backdrop-filter]:bg-gradient-to-r supports-[backdrop-filter]:from-teal-600/85 supports-[backdrop-filter]:via-emerald-600/85 supports-[backdrop-filter]:to-teal-600/85">
         <div className="flex h-14 items-center justify-between px-4">
           {/* Left: Menu (desktop) + Title */}
           <div className="flex items-center gap-2">
@@ -104,7 +119,7 @@ export function AppShell() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="md:hidden h-9 w-9"
+                className="md:hidden h-9 w-9 text-white/80 hover:text-white hover:bg-white/10"
                 onClick={() => setCurrentPage('home')}
               >
                 <X className="h-4 w-4" />
@@ -112,7 +127,7 @@ export function AppShell() {
             )}
             <span className="flex items-center gap-2 font-bold text-base md:text-lg">
               <span className="text-xl">🚑</span>
-              <span className="bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
+              <span className="text-white">
                 EMS NC II Reviewer
               </span>
             </span>
@@ -123,9 +138,9 @@ export function AppShell() {
             {/* Online/Offline indicator */}
             <Badge
               variant={isOnline ? 'default' : 'destructive'}
-              className={`text-xs gap-1 px-2 py-0.5 ${
+              className={`text-xs gap-1 px-2 py-0.5 border-0 ${
                 isOnline
-                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                  ? 'bg-white/20 text-white dark:bg-white/15 dark:text-white'
                   : ''
               }`}
             >
@@ -143,7 +158,7 @@ export function AppShell() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9"
+              className="h-9 w-9 text-white/80 hover:text-white hover:bg-white/10"
               onClick={toggleTheme}
               aria-label="Toggle theme"
             >
@@ -156,12 +171,12 @@ export function AppShell() {
             {isMobile && (
               <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-9 w-9">
+                  <Button variant="ghost" size="icon" className="h-9 w-9 text-white/80 hover:text-white hover:bg-white/10">
                     <Menu className="h-4 w-4" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-72 p-0">
-                  <SheetHeader className="p-4 border-b">
+                <SheetContent side="right" className="w-72 p-0 glass-card">
+                  <SheetHeader className="p-4 border-b border-teal-200/30 dark:border-teal-800/30">
                     <SheetTitle className="flex items-center gap-2">
                       <span>🚑</span>
                       <span className="bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
@@ -170,26 +185,37 @@ export function AppShell() {
                     </SheetTitle>
                   </SheetHeader>
                   <nav className="p-2">
-                    {allNavItems.map((item) => (
+                    {allNavItems.map((item, idx) => (
                       <button
                         key={item.page}
                         onClick={() => handleNavClick(item.page)}
-                        className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors ${
+                        className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left transition-all duration-200 ${
+                          idx < allNavItems.length - 1 ? 'mb-0.5' : ''
+                        } ${
                           currentPage === item.page
-                            ? 'bg-teal-50 text-teal-700 dark:bg-teal-900/20 dark:text-teal-400'
-                            : 'text-muted-foreground hover:bg-muted'
+                            ? 'bg-gradient-to-r from-teal-50 to-emerald-50 text-teal-700 dark:from-teal-900/30 dark:to-emerald-900/30 dark:text-teal-400 font-medium shadow-sm'
+                            : 'text-muted-foreground hover:bg-muted/60'
                         }`}
                       >
-                        <item.icon className="h-5 w-5" />
+                        <div className={`p-1.5 rounded-lg transition-colors duration-200 ${
+                          currentPage === item.page
+                            ? 'bg-teal-100 dark:bg-teal-800/40'
+                            : ''
+                        }`}>
+                          <item.icon className="h-5 w-5" />
+                        </div>
                         <span className="font-medium">{item.label}</span>
+                        {currentPage === item.page && (
+                          <div className="ml-auto h-2 w-2 rounded-full bg-teal-500" />
+                        )}
                       </button>
                     ))}
                   </nav>
                   {isInstallable && (
-                    <div className="p-4 border-t">
+                    <div className="p-4 border-t border-teal-200/30 dark:border-teal-800/30 animate-ems-slide-up">
                       <Button
                         onClick={install}
-                        className="w-full bg-teal-600 hover:bg-teal-700 text-white gap-2"
+                        className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
                       >
                         <Download className="h-4 w-4" />
                         Install App
@@ -205,30 +231,41 @@ export function AppShell() {
 
       {/* Desktop Layout: Sidebar + Content */}
       <div className="flex flex-1">
-        {/* Desktop Sidebar */}
+        {/* Desktop Sidebar - Frosted glass effect */}
         {!isMobile && (
-          <aside className="sticky top-14 h-[calc(100vh-3.5rem)] w-56 border-r bg-card overflow-y-auto hidden md:block">
+          <aside className="sticky top-14 h-[calc(100vh-3.5rem)] w-56 border-r border-teal-200/20 dark:border-teal-800/20 bg-card/80 backdrop-blur-xl overflow-y-auto hidden md:block custom-scrollbar">
             <nav className="p-3 space-y-1">
-              {allNavItems.map((item) => (
+              {allNavItems.map((item, idx) => (
                 <button
                   key={item.page}
                   onClick={() => handleNavClick(item.page)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all duration-200 ${
+                    idx < allNavItems.length - 1 ? 'mb-0.5' : ''
+                  } ${
                     currentPage === item.page
-                      ? 'bg-teal-50 text-teal-700 dark:bg-teal-900/20 dark:text-teal-400 font-medium'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                      ? 'bg-gradient-to-r from-teal-50 to-emerald-50 text-teal-700 dark:from-teal-900/25 dark:to-emerald-900/25 dark:text-teal-400 font-medium shadow-sm'
+                      : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
                   }`}
                 >
-                  <item.icon className="h-5 w-5" />
+                  <div className={`p-1.5 rounded-lg transition-colors duration-200 ${
+                    currentPage === item.page
+                      ? 'bg-teal-100 dark:bg-teal-800/40'
+                      : ''
+                  }`}>
+                    <item.icon className="h-5 w-5" />
+                  </div>
                   <span>{item.label}</span>
+                  {currentPage === item.page && (
+                    <div className="ml-auto h-2 w-2 rounded-full bg-teal-500 animate-ems-pulse-glow" />
+                  )}
                 </button>
               ))}
             </nav>
             {isInstallable && (
-              <div className="p-3 mt-4">
+              <div className="p-3 mt-4 animate-ems-slide-up">
                 <Button
                   onClick={install}
-                  className="w-full bg-teal-600 hover:bg-teal-700 text-white gap-2"
+                  className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
                   size="sm"
                 >
                   <Download className="h-4 w-4" />
@@ -256,34 +293,37 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation - Shadow glow */}
       {isMobile && (
-        <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 safe-area-bottom">
+        <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-teal-200/20 dark:border-teal-800/20 bg-card/90 backdrop-blur-xl supports-[backdrop-filter]:bg-card/80 shadow-[0_-4px_20px_rgba(20,184,166,0.08)] safe-area-bottom">
           <div className="flex items-center justify-around h-16 px-2">
-            {mainNavItems.map((item) => (
-              <button
-                key={item.page}
-                onClick={() => handleNavClick(item.page)}
-                className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded-lg min-w-[52px] transition-colors ${
-                  currentPage === item.page
-                    ? 'text-teal-600 dark:text-teal-400'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                <item.icon className="h-5 w-5" />
-                <span className="text-[10px] font-medium leading-tight">
-                  {item.label}
-                </span>
-              </button>
-            ))}
+            {mainNavItems.map((item) => {
+              const isActive = currentPage === item.page;
+              return (
+                <button
+                  key={item.page}
+                  onClick={() => handleNavClick(item.page)}
+                  className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-2xl min-w-[52px] transition-all duration-300 ${
+                    isActive
+                      ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-lg shadow-teal-500/25 scale-105'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <item.icon className="h-5 w-5" />
+                  <span className="text-[10px] font-medium leading-tight">
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
             {/* More button */}
             <Sheet>
               <SheetTrigger asChild>
                 <button
-                  className={`flex flex-col items-center justify-center gap-0.5 px-2 py-1 rounded-lg min-w-[52px] transition-colors ${
+                  className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-2xl min-w-[52px] transition-all duration-300 ${
                     moreNavItems.some((i) => i.page === currentPage)
-                      ? 'text-teal-600 dark:text-teal-400'
-                      : 'text-muted-foreground'
+                      ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-lg shadow-teal-500/25 scale-105'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   <MoreHorizontal className="h-5 w-5" />
@@ -292,7 +332,7 @@ export function AppShell() {
                   </span>
                 </button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="rounded-t-2xl">
+              <SheetContent side="bottom" className="rounded-t-2xl glass-card">
                 <div className="p-4 space-y-2">
                   {moreNavItems.map((item) => (
                     <button
@@ -300,14 +340,23 @@ export function AppShell() {
                       onClick={() => {
                         handleNavClick(item.page);
                       }}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-colors ${
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200 ${
                         currentPage === item.page
-                          ? 'bg-teal-50 text-teal-700 dark:bg-teal-900/20 dark:text-teal-400'
-                          : 'text-muted-foreground hover:bg-muted'
+                          ? 'bg-gradient-to-r from-teal-50 to-emerald-50 text-teal-700 dark:from-teal-900/30 dark:to-emerald-900/30 dark:text-teal-400 font-medium shadow-sm'
+                          : 'text-muted-foreground hover:bg-muted/60'
                       }`}
                     >
-                      <item.icon className="h-5 w-5" />
+                      <div className={`p-1.5 rounded-lg transition-colors duration-200 ${
+                        currentPage === item.page
+                          ? 'bg-teal-100 dark:bg-teal-800/40'
+                          : ''
+                      }`}>
+                        <item.icon className="h-5 w-5" />
+                      </div>
                       <span className="font-medium">{item.label}</span>
+                      {currentPage === item.page && (
+                        <div className="ml-auto h-2 w-2 rounded-full bg-teal-500" />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -317,16 +366,19 @@ export function AppShell() {
         </nav>
       )}
 
-      {/* PWA Install Banner */}
+      {/* PWA Install Banner - Slide-up animation */}
       {isInstallable && !isMobile && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
-          <Button
-            onClick={install}
-            className="bg-teal-600 hover:bg-teal-700 text-white gap-2 shadow-lg"
-          >
-            <Download className="h-4 w-4" />
-            Install EMS NC II Reviewer
-          </Button>
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 animate-ems-slide-up">
+          <div className="glass-card rounded-full px-1 py-1 flex items-center gap-2 shadow-xl shadow-teal-500/10">
+            <span className="text-sm pl-3 text-muted-foreground hidden sm:inline">Study offline?</span>
+            <Button
+              onClick={install}
+              className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 rounded-full shadow-lg shadow-teal-500/25"
+            >
+              <Download className="h-4 w-4" />
+              Install EMS NC II Reviewer
+            </Button>
+          </div>
         </div>
       )}
     </div>

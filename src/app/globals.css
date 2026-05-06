@@ -120,3 +120,203 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ========== Custom EMS Animations ========== */
+
+/* Slide-up entrance */
+@keyframes ems-slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Slide-in from left */
+@keyframes ems-slide-in-left {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Scale-in entrance */
+@keyframes ems-scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Pulse glow for CTA buttons */
+@keyframes ems-pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(20, 184, 166, 0); }
+}
+
+/* Shake for incorrect answers */
+@keyframes ems-shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+/* Confetti pop for correct answers */
+@keyframes ems-confetti-pop {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.05); }
+  50% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+
+/* Gradient progress bar fill */
+@keyframes ems-progress-fill {
+  from { width: 0%; }
+}
+
+/* Fade-in entrance */
+@keyframes ems-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Streak fire flicker */
+@keyframes ems-fire-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  25% { transform: scaleY(1.1) scaleX(0.95); }
+  50% { transform: scaleY(0.95) scaleX(1.05); }
+  75% { transform: scaleY(1.05) scaleX(0.97); }
+}
+
+/* Red pulse for priority codes */
+@keyframes ems-red-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Rotating border gradient */
+@keyframes ems-border-rotate {
+  0% { --ems-border-angle: 0deg; }
+  100% { --ems-border-angle: 360deg; }
+}
+
+/* Float animation for decorative elements */
+@keyframes ems-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Checkmark completion animation */
+@keyframes ems-check-pop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Utility animation classes */
+.animate-ems-slide-up {
+  animation: ems-slide-up 0.4s ease-out both;
+}
+.animate-ems-slide-in-left {
+  animation: ems-slide-in-left 0.3s ease-out both;
+}
+.animate-ems-scale-in {
+  animation: ems-scale-in 0.3s ease-out both;
+}
+.animate-ems-pulse-glow {
+  animation: ems-pulse-glow 2s ease-in-out infinite;
+}
+.animate-ems-shake {
+  animation: ems-shake 0.5s ease-in-out;
+}
+.animate-ems-confetti {
+  animation: ems-confetti-pop 0.4s ease-out;
+}
+.animate-ems-progress-fill {
+  animation: ems-progress-fill 0.8s ease-out both;
+}
+.animate-ems-fade-in {
+  animation: ems-fade-in 0.3s ease-out both;
+}
+.animate-ems-fire {
+  animation: ems-fire-flicker 0.8s ease-in-out infinite;
+}
+.animate-ems-red-pulse {
+  animation: ems-red-pulse 1.5s ease-in-out infinite;
+}
+.animate-ems-float {
+  animation: ems-float 3s ease-in-out infinite;
+}
+.animate-ems-check-pop {
+  animation: ems-check-pop 0.3s ease-out both;
+}
+
+/* Stagger delays for lists */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+.stagger-6 { animation-delay: 0.3s; }
+
+/* Gradient progress bar styles */
+.progress-gradient {
+  background: linear-gradient(90deg, #0d9488, #059669) !important;
+}
+.progress-gradient-bar > div {
+  background: linear-gradient(90deg, #0d9488, #059669) !important;
+}
+
+/* Animated border gradient for cards */
+@property --ems-border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.border-gradient-active {
+  background: linear-gradient(var(--ems-border-angle), #0d9488, #059669, #0d9488) border-box;
+  border: 2px solid transparent;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: ems-border-rotate 3s linear infinite;
+}
+
+/* Glass morphism utility */
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.dark .glass-card {
+  background: rgba(30, 30, 30, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Custom scrollbar for scroll areas */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(20, 184, 166, 0.3);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 184, 166, 0.5);
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ems-slide-up,
+  .animate-ems-slide-in-left,
+  .animate-ems-scale-in,
+  .animate-ems-pulse-glow,
+  .animate-ems-shake,
+  .animate-ems-confetti,
+  .animate-ems-progress-fill,
+  .animate-ems-fade-in,
+  .animate-ems-fire,
+  .animate-ems-red-pulse,
+  .animate-ems-float,
+  .animate-ems-check-pop,
+  .border-gradient-active {
+    animation: none !important;
+  }
+}

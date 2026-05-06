@@ -9,9 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Radio, BookOpen, MessageSquare, ListChecks, Search, Phone, CheckCircle2 } from 'lucide-react';
+import { Radio, BookOpen, MessageSquare, ListChecks, Search, Phone, CheckCircle2, RadioTower } from 'lucide-react';
 
 const protocolCategoryColors: Record<string, string> = {
   general: 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
@@ -63,13 +62,19 @@ export function RadioGuide() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="p-4 pb-0">
-        <div className="flex items-center gap-2 mb-1">
-          <Radio className="h-6 w-6 text-teal-600 shrink-0" />
+      {/* Header with radio wave SVG decoration */}
+      <div className="p-4 pb-0 animate-ems-slide-up relative overflow-hidden">
+        {/* Radio wave decoration */}
+        <div className="absolute top-2 right-4 opacity-10">
+          <RadioTower className="h-16 w-16 text-teal-600" />
+        </div>
+        <div className="flex items-center gap-2 mb-1 relative z-10">
+          <div className="p-1.5 rounded-xl bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/30 dark:to-emerald-900/30">
+            <Radio className="h-5 w-5 text-teal-600 shrink-0" />
+          </div>
           <h1 className="text-2xl font-bold text-foreground">Radio Communications</h1>
         </div>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground relative z-10">
           Protocols, terminology, and examples for EMS radio communications
         </p>
       </div>
@@ -77,33 +82,33 @@ export function RadioGuide() {
       {/* Tabs */}
       <Tabs defaultValue="protocols" className="flex-1 flex flex-col px-4 pt-4">
         <TabsList className="grid w-full grid-cols-4 h-auto">
-          <TabsTrigger value="protocols" className="text-xs sm:text-sm py-2">
+          <TabsTrigger value="protocols" className="text-xs sm:text-sm py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white">
             <BookOpen className="h-4 w-4 mr-1 hidden sm:inline" />
             Protocols
           </TabsTrigger>
-          <TabsTrigger value="terminology" className="text-xs sm:text-sm py-2">
+          <TabsTrigger value="terminology" className="text-xs sm:text-sm py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white">
             <MessageSquare className="h-4 w-4 mr-1 hidden sm:inline" />
             Terms
           </TabsTrigger>
-          <TabsTrigger value="examples" className="text-xs sm:text-sm py-2">
+          <TabsTrigger value="examples" className="text-xs sm:text-sm py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white">
             <Phone className="h-4 w-4 mr-1 hidden sm:inline" />
             Examples
           </TabsTrigger>
-          <TabsTrigger value="reference" className="text-xs sm:text-sm py-2">
+          <TabsTrigger value="reference" className="text-xs sm:text-sm py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white">
             <ListChecks className="h-4 w-4 mr-1 hidden sm:inline" />
             Reference
           </TabsTrigger>
         </TabsList>
 
-        {/* Protocols Tab */}
+        {/* Protocols Tab - Walkie-talkie aesthetic */}
         <TabsContent value="protocols" className="flex-1 mt-4 overflow-hidden">
-          <ScrollArea className="h-[calc(100vh-280px)]">
+          <ScrollArea className="h-[calc(100vh-280px)] custom-scrollbar">
             <Accordion type="multiple" className="space-y-2 pb-4">
               {radioCommsData.protocols.map((protocol: RadioProtocol) => (
                 <AccordionItem
                   key={protocol.id}
                   value={protocol.id}
-                  className="border rounded-lg px-4"
+                  className="border rounded-xl px-4 hover:shadow-md transition-all duration-300 bg-gradient-to-r from-transparent to-teal-50/20 dark:to-teal-950/10"
                 >
                   <AccordionTrigger className="hover:no-underline py-3">
                     <div className="flex items-center gap-2 text-left flex-1">
@@ -131,8 +136,8 @@ export function RadioGuide() {
                       </h4>
                       <ol className="space-y-2">
                         {protocol.steps.map((step, idx) => (
-                          <li key={idx} className="flex gap-3 text-sm">
-                            <span className="flex items-center justify-center h-6 w-6 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-bold shrink-0">
+                          <li key={idx} className="flex gap-3 text-sm animate-ems-slide-in-left" style={{ animationDelay: `${idx * 0.05}s` }}>
+                            <span className="flex items-center justify-center h-6 w-6 rounded-full bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900 dark:to-emerald-900 text-teal-800 dark:text-teal-200 text-xs font-bold shrink-0">
                               {idx + 1}
                             </span>
                             <span className="text-foreground/90 pt-0.5">{step}</span>
@@ -141,16 +146,19 @@ export function RadioGuide() {
                       </ol>
                     </div>
 
-                    {/* Example */}
+                    {/* Example - Walkie-talkie style */}
                     <div>
                       <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
                         Example Transmission
                       </h4>
-                      <Card className="bg-muted/50">
+                      <Card className="bg-gradient-to-br from-teal-50/50 to-emerald-50/50 dark:from-teal-950/10 dark:to-emerald-950/10 border-dashed border-teal-200/50 dark:border-teal-800/50">
                         <CardContent className="p-3">
-                          <p className="text-sm italic text-foreground/80 leading-relaxed">
-                            {protocol.example}
-                          </p>
+                          <div className="flex items-start gap-2">
+                            <Radio className="h-4 w-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
+                            <p className="text-sm italic text-foreground/80 leading-relaxed">
+                              {protocol.example}
+                            </p>
+                          </div>
                         </CardContent>
                       </Card>
                     </div>
@@ -170,10 +178,10 @@ export function RadioGuide() {
                 placeholder="Search radio terms..."
                 value={termSearch}
                 onChange={(e) => setTermSearch(e.target.value)}
-                className="pl-10 h-11"
+                className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500"
               />
             </div>
-            <ScrollArea className="h-[calc(100vh-320px)]">
+            <ScrollArea className="h-[calc(100vh-320px)] custom-scrollbar">
               {filteredTerminology.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <Search className="h-12 w-12 text-muted-foreground/50 mb-4" />
@@ -183,16 +191,16 @@ export function RadioGuide() {
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3 pb-4">
+                <div className="space-y-2 pb-4">
                   {filteredTerminology.map((term: RadioTerminology, idx: number) => (
-                    <Card key={idx}>
+                    <Card key={idx} className={`hover:shadow-md transition-all duration-300 animate-ems-slide-in-left stagger-${Math.min(idx + 1, 6)}`}>
                       <CardContent className="p-4">
-                        <h3 className="font-bold text-teal-700 dark:text-teal-400 mb-1">
+                        <h3 className="font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent mb-1">
                           {term.term}
                         </h3>
                         <p className="text-sm text-foreground/90 mb-2">{term.definition}</p>
-                        <div className="bg-muted/50 rounded-md p-2.5">
-                          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide mb-1">
+                        <div className="bg-gradient-to-r from-teal-50/50 to-emerald-50/50 dark:from-teal-950/10 dark:to-emerald-950/10 rounded-xl p-2.5 border border-teal-200/30 dark:border-teal-800/30">
+                          <p className="text-xs text-teal-700 dark:text-teal-400 font-medium uppercase tracking-wide mb-1">
                             Usage
                           </p>
                           <p className="text-sm text-foreground/80 italic">{term.usage}</p>
@@ -206,13 +214,13 @@ export function RadioGuide() {
           </div>
         </TabsContent>
 
-        {/* Examples Tab */}
+        {/* Examples Tab - Chat bubble interface */}
         <TabsContent value="examples" className="flex-1 mt-4 overflow-hidden">
-          <ScrollArea className="h-[calc(100vh-280px)]">
+          <ScrollArea className="h-[calc(100vh-280px)] custom-scrollbar">
             <div className="space-y-4 pb-4">
               {radioCommsData.examples.map((example: RadioExample) => (
-                <Card key={example.id}>
-                  <CardHeader className="pb-3">
+                <Card key={example.id} className="overflow-hidden">
+                  <CardHeader className="pb-3 bg-gradient-to-r from-teal-50/50 to-emerald-50/50 dark:from-teal-950/10 dark:to-emerald-950/10">
                     <div className="flex items-start justify-between gap-2">
                       <CardTitle className="text-base font-semibold">{example.title}</CardTitle>
                       <Badge
@@ -223,23 +231,24 @@ export function RadioGuide() {
                       </Badge>
                     </div>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    {/* Script conversation */}
+                  <CardContent className="space-y-4 p-4">
+                    {/* Script conversation - Chat bubble interface */}
                     <div className="space-y-2">
                       {example.script.map((line, idx) => (
                         <div
                           key={idx}
                           className={`flex ${
                             line.speaker === 'EMS Unit' ? 'justify-start' : 'justify-end'
-                          }`}
+                          } animate-ems-slide-up`}
+                          style={{ animationDelay: `${idx * 0.08}s` }}
                         >
                           <div
-                            className={`max-w-[85%] rounded-lg p-3 ${
+                            className={`max-w-[85%] rounded-2xl p-3 shadow-sm ${
                               line.speaker === 'EMS Unit'
-                                ? 'bg-teal-50 dark:bg-teal-950 border border-teal-200 dark:border-teal-800'
+                                ? 'bg-gradient-to-br from-teal-50 to-teal-100 dark:from-teal-950 dark:to-teal-900 border border-teal-200 dark:border-teal-800 rounded-bl-md'
                                 : line.speaker === 'Hospital'
-                                ? 'bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800'
-                                : 'bg-muted border border-muted-foreground/10'
+                                ? 'bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-950 dark:to-emerald-900 border border-emerald-200 dark:border-emerald-800 rounded-br-md'
+                                : 'bg-muted border border-muted-foreground/10 rounded-bl-md'
                             }`}
                           >
                             <p
@@ -282,25 +291,28 @@ export function RadioGuide() {
 
         {/* Reference Tab */}
         <TabsContent value="reference" className="flex-1 mt-4 overflow-hidden">
-          <ScrollArea className="h-[calc(100vh-280px)]">
+          <ScrollArea className="h-[calc(100vh-280px)] custom-scrollbar">
             <div className="space-y-6 pb-4">
               {/* Phonetic Alphabet */}
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">NATO Phonetic Alphabet</CardTitle>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Radio className="h-4 w-4 text-teal-600" />
+                    NATO Phonetic Alphabet
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     Used for spelling critical information over radio
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  {/* Letters grid */}
+                  {/* Letters grid - With hover effects */}
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-4">
                     {letters.map(([letter, word]) => (
                       <div
                         key={letter}
-                        className="flex items-center gap-2 rounded-md border p-2 bg-muted/30"
+                        className="flex items-center gap-2 rounded-xl border p-2 bg-gradient-to-r from-muted/30 to-muted/10 hover:from-teal-50 hover:to-emerald-50 dark:hover:from-teal-950/20 dark:hover:to-emerald-950/20 hover:border-teal-200 dark:hover:border-teal-800 hover:shadow-sm transition-all duration-200 cursor-default"
                       >
-                        <span className="font-bold text-teal-700 dark:text-teal-400 text-sm w-5 text-center">
+                        <span className="font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent text-sm w-5 text-center">
                           {letter}
                         </span>
                         <span className="text-xs text-foreground/80">{word}</span>
@@ -316,9 +328,9 @@ export function RadioGuide() {
                     {numbers.map(([num, word]) => (
                       <div
                         key={num}
-                        className="flex flex-col items-center rounded-md border p-2 bg-muted/30"
+                        className="flex flex-col items-center rounded-xl border p-2 bg-gradient-to-b from-muted/30 to-muted/10 hover:from-teal-50 hover:to-emerald-50 dark:hover:from-teal-950/20 dark:hover:to-emerald-950/20 hover:border-teal-200 dark:hover:border-teal-800 hover:shadow-sm transition-all duration-200 cursor-default"
                       >
-                        <span className="font-bold text-teal-700 dark:text-teal-400 text-sm">
+                        <span className="font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent text-sm">
                           {num}
                         </span>
                         <span className="text-xs text-foreground/80">{word}</span>
@@ -328,10 +340,13 @@ export function RadioGuide() {
                 </CardContent>
               </Card>
 
-              {/* Priority Codes */}
+              {/* Priority Codes - With animated pulse for red codes */}
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Priority Codes</CardTitle>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <ListChecks className="h-4 w-4 text-teal-600" />
+                    Priority Codes
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     Color-coded response and triage priority codes
                   </CardDescription>
@@ -339,9 +354,11 @@ export function RadioGuide() {
                 <CardContent>
                   <div className="space-y-3">
                     {radioCommsData.priorityCodes.map((code, idx) => (
-                      <div key={idx} className="flex gap-3">
+                      <div key={idx} className="flex gap-3 items-center p-2 rounded-xl hover:bg-muted/30 transition-colors">
                         <Badge
-                          className={`shrink-0 text-xs font-bold min-w-[40px] justify-center ${priorityCodeColors[code.color] || 'bg-gray-400 text-white'}`}
+                          className={`shrink-0 text-xs font-bold min-w-[48px] justify-center shadow-md ${
+                            priorityCodeColors[code.color] || 'bg-gray-400 text-white'
+                          } ${code.color === 'red' ? 'animate-ems-red-pulse' : ''}`}
                         >
                           {code.color.charAt(0).toUpperCase() + code.color.slice(1)}
                         </Badge>
@@ -355,10 +372,13 @@ export function RadioGuide() {
                 </CardContent>
               </Card>
 
-              {/* General Guidelines Checklist */}
+              {/* General Guidelines Checklist - With completion animation */}
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">General Radio Guidelines</CardTitle>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-teal-600" />
+                    General Radio Guidelines
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     Best practices for radio communication
                   </CardDescription>
@@ -366,7 +386,7 @@ export function RadioGuide() {
                 <CardContent>
                   <div className="space-y-3">
                     {radioCommsData.generalGuidelines.map((guideline, idx) => (
-                      <div key={idx} className="flex gap-3 items-start">
+                      <div key={idx} className="flex gap-3 items-start p-1.5 rounded-lg hover:bg-muted/30 transition-colors">
                         <Checkbox
                           id={`guideline-${idx}`}
                           checked={!!checkedGuidelines[idx]}
@@ -375,7 +395,7 @@ export function RadioGuide() {
                         />
                         <label
                           htmlFor={`guideline-${idx}`}
-                          className={`text-sm leading-relaxed cursor-pointer ${
+                          className={`text-sm leading-relaxed cursor-pointer transition-all duration-300 ${
                             checkedGuidelines[idx]
                               ? 'line-through text-muted-foreground'
                               : 'text-foreground/90'
@@ -383,6 +403,9 @@ export function RadioGuide() {
                         >
                           {guideline}
                         </label>
+                        {checkedGuidelines[idx] && (
+                          <CheckCircle2 className="h-4 w-4 text-teal-500 shrink-0 mt-0.5 animate-ems-check-pop" />
+                        )}
                       </div>
                     ))}
                   </div>
