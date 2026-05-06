@@ -1,0 +1,397 @@
+'use client';
+
+import { useState, useMemo } from 'react';
+import { radioCommsData } from '@/lib/data';
+import type { RadioProtocol, RadioTerminology, RadioExample } from '@/lib/data';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Radio, BookOpen, MessageSquare, ListChecks, Search, Phone, CheckCircle2 } from 'lucide-react';
+
+const protocolCategoryColors: Record<string, string> = {
+  general: 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
+  medical: 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200',
+  trauma: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
+  priority: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+  hospital: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200',
+  cardiac: 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200',
+};
+
+const priorityCodeColors: Record<string, string> = {
+  red: 'bg-red-500 text-white',
+  yellow: 'bg-yellow-500 text-white',
+  green: 'bg-green-500 text-white',
+  blue: 'bg-blue-500 text-white',
+  black: 'bg-gray-800 text-white',
+  white: 'bg-gray-200 text-gray-800',
+  orange: 'bg-orange-500 text-white',
+  pink: 'bg-pink-400 text-white',
+};
+
+export function RadioGuide() {
+  const [termSearch, setTermSearch] = useState('');
+  const [checkedGuidelines, setCheckedGuidelines] = useState<Record<number, boolean>>({});
+
+  // Filter terminology by search
+  const filteredTerminology = useMemo(() => {
+    if (!termSearch.trim()) return radioCommsData.terminology;
+    const query = termSearch.toLowerCase().trim();
+    return radioCommsData.terminology.filter(
+      (t) =>
+        t.term.toLowerCase().includes(query) ||
+        t.definition.toLowerCase().includes(query) ||
+        t.usage.toLowerCase().includes(query)
+    );
+  }, [termSearch]);
+
+  const toggleGuideline = (index: number) => {
+    setCheckedGuidelines((prev) => ({ ...prev, [index]: !prev[index] }));
+  };
+
+  // Group phonetic alphabet entries into letters and numbers
+  const letters = Object.entries(radioCommsData.phoneticAlphabet).filter(
+    ([key]) => isNaN(Number(key))
+  );
+  const numbers = Object.entries(radioCommsData.phoneticAlphabet).filter(
+    ([key]) => !isNaN(Number(key))
+  );
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="p-4 pb-0">
+        <div className="flex items-center gap-2 mb-1">
+          <Radio className="h-6 w-6 text-teal-600 shrink-0" />
+          <h1 className="text-2xl font-bold text-foreground">Radio Communications</h1>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Protocols, terminology, and examples for EMS radio communications
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <Tabs defaultValue="protocols" className="flex-1 flex flex-col px-4 pt-4">
+        <TabsList className="grid w-full grid-cols-4 h-auto">
+          <TabsTrigger value="protocols" className="text-xs sm:text-sm py-2">
+            <BookOpen className="h-4 w-4 mr-1 hidden sm:inline" />
+            Protocols
+          </TabsTrigger>
+          <TabsTrigger value="terminology" className="text-xs sm:text-sm py-2">
+            <MessageSquare className="h-4 w-4 mr-1 hidden sm:inline" />
+            Terms
+          </TabsTrigger>
+          <TabsTrigger value="examples" className="text-xs sm:text-sm py-2">
+            <Phone className="h-4 w-4 mr-1 hidden sm:inline" />
+            Examples
+          </TabsTrigger>
+          <TabsTrigger value="reference" className="text-xs sm:text-sm py-2">
+            <ListChecks className="h-4 w-4 mr-1 hidden sm:inline" />
+            Reference
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Protocols Tab */}
+        <TabsContent value="protocols" className="flex-1 mt-4 overflow-hidden">
+          <ScrollArea className="h-[calc(100vh-280px)]">
+            <Accordion type="multiple" className="space-y-2 pb-4">
+              {radioCommsData.protocols.map((protocol: RadioProtocol) => (
+                <AccordionItem
+                  key={protocol.id}
+                  value={protocol.id}
+                  className="border rounded-lg px-4"
+                >
+                  <AccordionTrigger className="hover:no-underline py-3">
+                    <div className="flex items-center gap-2 text-left flex-1">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-sm sm:text-base text-foreground">
+                          {protocol.title}
+                        </h3>
+                        <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                          {protocol.description}
+                        </p>
+                      </div>
+                      <Badge
+                        variant="secondary"
+                        className={`text-xs capitalize shrink-0 ${protocolCategoryColors[protocol.category] || ''}`}
+                      >
+                        {protocol.category}
+                      </Badge>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-4 space-y-4">
+                    {/* Steps */}
+                    <div>
+                      <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                        Step-by-Step Procedure
+                      </h4>
+                      <ol className="space-y-2">
+                        {protocol.steps.map((step, idx) => (
+                          <li key={idx} className="flex gap-3 text-sm">
+                            <span className="flex items-center justify-center h-6 w-6 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-bold shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span className="text-foreground/90 pt-0.5">{step}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+
+                    {/* Example */}
+                    <div>
+                      <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                        Example Transmission
+                      </h4>
+                      <Card className="bg-muted/50">
+                        <CardContent className="p-3">
+                          <p className="text-sm italic text-foreground/80 leading-relaxed">
+                            {protocol.example}
+                          </p>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </ScrollArea>
+        </TabsContent>
+
+        {/* Terminology Tab */}
+        <TabsContent value="terminology" className="flex-1 mt-4 overflow-hidden">
+          <div className="space-y-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search radio terms..."
+                value={termSearch}
+                onChange={(e) => setTermSearch(e.target.value)}
+                className="pl-10 h-11"
+              />
+            </div>
+            <ScrollArea className="h-[calc(100vh-320px)]">
+              {filteredTerminology.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <Search className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                  <p className="text-lg font-medium text-muted-foreground">No terms found</p>
+                  <p className="text-sm text-muted-foreground/70 mt-1">
+                    Try a different search query
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3 pb-4">
+                  {filteredTerminology.map((term: RadioTerminology, idx: number) => (
+                    <Card key={idx}>
+                      <CardContent className="p-4">
+                        <h3 className="font-bold text-teal-700 dark:text-teal-400 mb-1">
+                          {term.term}
+                        </h3>
+                        <p className="text-sm text-foreground/90 mb-2">{term.definition}</p>
+                        <div className="bg-muted/50 rounded-md p-2.5">
+                          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide mb-1">
+                            Usage
+                          </p>
+                          <p className="text-sm text-foreground/80 italic">{term.usage}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </ScrollArea>
+          </div>
+        </TabsContent>
+
+        {/* Examples Tab */}
+        <TabsContent value="examples" className="flex-1 mt-4 overflow-hidden">
+          <ScrollArea className="h-[calc(100vh-280px)]">
+            <div className="space-y-4 pb-4">
+              {radioCommsData.examples.map((example: RadioExample) => (
+                <Card key={example.id}>
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <CardTitle className="text-base font-semibold">{example.title}</CardTitle>
+                      <Badge
+                        variant="secondary"
+                        className={`text-xs capitalize shrink-0 ${protocolCategoryColors[example.category] || ''}`}
+                      >
+                        {example.category}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {/* Script conversation */}
+                    <div className="space-y-2">
+                      {example.script.map((line, idx) => (
+                        <div
+                          key={idx}
+                          className={`flex ${
+                            line.speaker === 'EMS Unit' ? 'justify-start' : 'justify-end'
+                          }`}
+                        >
+                          <div
+                            className={`max-w-[85%] rounded-lg p-3 ${
+                              line.speaker === 'EMS Unit'
+                                ? 'bg-teal-50 dark:bg-teal-950 border border-teal-200 dark:border-teal-800'
+                                : line.speaker === 'Hospital'
+                                ? 'bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800'
+                                : 'bg-muted border border-muted-foreground/10'
+                            }`}
+                          >
+                            <p
+                              className={`text-xs font-semibold mb-1 ${
+                                line.speaker === 'EMS Unit'
+                                  ? 'text-teal-700 dark:text-teal-300'
+                                  : line.speaker === 'Hospital'
+                                  ? 'text-emerald-700 dark:text-emerald-300'
+                                  : 'text-muted-foreground'
+                              }`}
+                            >
+                              {line.speaker}
+                            </p>
+                            <p className="text-sm text-foreground/90 leading-relaxed">{line.line}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Notes */}
+                    <div>
+                      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                        Key Points
+                      </h4>
+                      <ul className="space-y-1.5">
+                        {example.notes.map((note, idx) => (
+                          <li key={idx} className="flex gap-2 text-sm">
+                            <CheckCircle2 className="h-4 w-4 text-teal-500 shrink-0 mt-0.5" />
+                            <span className="text-foreground/80">{note}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </ScrollArea>
+        </TabsContent>
+
+        {/* Reference Tab */}
+        <TabsContent value="reference" className="flex-1 mt-4 overflow-hidden">
+          <ScrollArea className="h-[calc(100vh-280px)]">
+            <div className="space-y-6 pb-4">
+              {/* Phonetic Alphabet */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">NATO Phonetic Alphabet</CardTitle>
+                  <CardDescription className="text-xs">
+                    Used for spelling critical information over radio
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {/* Letters grid */}
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-4">
+                    {letters.map(([letter, word]) => (
+                      <div
+                        key={letter}
+                        className="flex items-center gap-2 rounded-md border p-2 bg-muted/30"
+                      >
+                        <span className="font-bold text-teal-700 dark:text-teal-400 text-sm w-5 text-center">
+                          {letter}
+                        </span>
+                        <span className="text-xs text-foreground/80">{word}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Numbers grid */}
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+                    Numbers
+                  </h4>
+                  <div className="grid grid-cols-5 gap-2">
+                    {numbers.map(([num, word]) => (
+                      <div
+                        key={num}
+                        className="flex flex-col items-center rounded-md border p-2 bg-muted/30"
+                      >
+                        <span className="font-bold text-teal-700 dark:text-teal-400 text-sm">
+                          {num}
+                        </span>
+                        <span className="text-xs text-foreground/80">{word}</span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Priority Codes */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Priority Codes</CardTitle>
+                  <CardDescription className="text-xs">
+                    Color-coded response and triage priority codes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {radioCommsData.priorityCodes.map((code, idx) => (
+                      <div key={idx} className="flex gap-3">
+                        <Badge
+                          className={`shrink-0 text-xs font-bold min-w-[40px] justify-center ${priorityCodeColors[code.color] || 'bg-gray-400 text-white'}`}
+                        >
+                          {code.color.charAt(0).toUpperCase() + code.color.slice(1)}
+                        </Badge>
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">{code.code}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{code.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* General Guidelines Checklist */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">General Radio Guidelines</CardTitle>
+                  <CardDescription className="text-xs">
+                    Best practices for radio communication
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {radioCommsData.generalGuidelines.map((guideline, idx) => (
+                      <div key={idx} className="flex gap-3 items-start">
+                        <Checkbox
+                          id={`guideline-${idx}`}
+                          checked={!!checkedGuidelines[idx]}
+                          onCheckedChange={() => toggleGuideline(idx)}
+                          className="mt-0.5"
+                        />
+                        <label
+                          htmlFor={`guideline-${idx}`}
+                          className={`text-sm leading-relaxed cursor-pointer ${
+                            checkedGuidelines[idx]
+                              ? 'line-through text-muted-foreground'
+                              : 'text-foreground/90'
+                          }`}
+                        >
+                          {guideline}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </ScrollArea>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
