@@ -28,6 +28,7 @@ interface AchievementState {
   unlockedCount: () => number;
   totalCount: () => number;
   unlockExplorationAchievement: (id: string) => void;
+  resetAchievements: () => void;
 }
 
 const initialAchievements: Achievement[] = [
@@ -250,6 +251,12 @@ export const useAchievementStore = create<AchievementState>()(
               a.id === id ? { ...a, unlockedAt: now } : a
             ),
           };
+        });
+      },
+
+      resetAchievements: () => {
+        set({
+          achievements: initialAchievements.map((a) => ({ ...a, unlockedAt: null })),
         });
       },
     }),

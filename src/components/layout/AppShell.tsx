@@ -20,6 +20,7 @@ import {
   Zap,
   Bookmark,
   Trophy,
+  GraduationCap,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -43,6 +44,7 @@ import { SettingsPage } from '@/components/modules/SettingsPage';
 import { DailyChallenge } from '@/components/modules/DailyChallenge';
 import { BookmarkReview } from '@/components/modules/BookmarkReview';
 import { Achievements } from '@/components/modules/Achievements';
+import { StudyReview } from '@/components/modules/StudyReview';
 
 const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'home', label: 'Home', icon: Home },
@@ -54,6 +56,7 @@ const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
 ];
 
 const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
+  { page: 'study-review', label: 'Study Review', icon: GraduationCap },
   { page: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
   { page: 'achievements', label: 'Achievements', icon: Trophy },
   { page: 'progress', label: 'Progress', icon: BarChart3 },
@@ -76,6 +79,8 @@ function PageRenderer({ page }: { page: Page }) {
       return <AcronymsDatabase />;
     case 'radio':
       return <RadioGuide />;
+    case 'study-review':
+      return <StudyReview />;
     case 'bookmarks':
       return <BookmarkReview />;
     case 'achievements':

@@ -1,12 +1,18 @@
 import { create } from 'zustand';
 
-export type Page = 'home' | 'assessment' | 'scenarios' | 'acronyms' | 'radio' | 'progress' | 'settings' | 'daily-challenge' | 'bookmarks' | 'achievements';
+export type Page = 'home' | 'assessment' | 'scenarios' | 'acronyms' | 'radio' | 'progress' | 'settings' | 'daily-challenge' | 'bookmarks' | 'achievements' | 'study-review';
 
 export type AssessmentMode = 'practice' | 'timed' | 'review';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+export interface FocusInfo {
+  isFocus: boolean;
+  summary: string;
+  categories: { category: string; count: number; accuracy: number }[];
 }
 
 interface AppState {
@@ -21,6 +27,10 @@ interface AppState {
   setAssessmentMode: (mode: AssessmentMode) => void;
   toggleCategory: (category: string) => void;
   toggleDifficulty: (difficulty: string) => void;
+
+  // Focus mode
+  focusInfo: FocusInfo;
+  setFocusInfo: (info: FocusInfo) => void;
 
   // UI state
   sidebarOpen: boolean;
@@ -61,6 +71,10 @@ export const useAppStore = create<AppState>()((set) => ({
         ? state.selectedDifficulty.filter((d) => d !== difficulty)
         : [...state.selectedDifficulty, difficulty],
     })),
+
+  // Focus mode
+  focusInfo: { isFocus: false, summary: '', categories: [] },
+  setFocusInfo: (info) => set({ focusInfo: info }),
 
   // UI state
   sidebarOpen: false,

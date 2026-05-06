@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
   BarChart3,
   CheckCircle2,
@@ -11,6 +12,11 @@ import {
   RotateCcw,
   Trophy,
   Zap,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Calendar,
+  Milestone,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,9 +32,303 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useState } from 'react';
 import { useProgressStore } from '@/lib/store/progress-store';
+import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
 import { questionCategories } from '@/lib/data';
+
+// Study Streak Calendar - GitHub-style contribution graph for last 30 days
+function StudyStreakCalendar() {
+  const { questionAttempts } = useProgressStore();
+  const { completedChallenges } = useDailyChallengeStore();
+  const today = new Date();
+
+  // Build activity map: date -> count of questions answered
+  const activityMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const attempt of questionAttempts) {
+      const date = new Date(attempt.timestamp).toISOString().split('T')[0];
+      map[date] = (map[date] || 0) + 1;
+    }
+    // Also mark daily challenge days
+    for (const c of completedChallenges) {
+      map[c.date] = (map[c.date] || 0) + c.totalQuestions;
+    }
+    return map;
+  }, [questionAttempts, completedChallenges]);
+
+  // Max activity for intensity calculation
+  const maxActivity = useMemo(() => {
+    const vals = Object.values(activityMap);
+    return vals.length > 0 ? Math.max(...vals) : 1;
+  }, [activityMap]);
+
+  // Generate last 30 days
+  const days = useMemo(() => {
+    const result: { date: string; dayLabel: string; count: number; isToday: boolean }[] = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0];
+      result.push({
+        date: dateStr,
+        dayLabel: d.toLocaleDateString('en-US', { weekday: 'narrow' }),
+        count: activityMap[dateStr] || 0,
+        isToday: i === 0,
+      });
+    }
+    return result;
+  }, [today, activityMap]);
+
+  const getIntensityClass = (count: number, isToday: boolean) => {
+    if (count === 0) {
+      return isToday
+        ? 'bg-teal-100 dark:bg-teal-900/30 border-2 border-teal-400 dark:border-teal-600'
+        : 'bg-muted/30 dark:bg-muted/20';
+    }
+    const intensity = count / maxActivity;
+    if (intensity <= 0.25) return 'bg-teal-200 dark:bg-teal-900/50';
+    if (intensity <= 0.5) return 'bg-teal-300 dark:bg-teal-700/60';
+    if (intensity <= 0.75) return 'bg-teal-400 dark:bg-teal-600/70';
+    return 'bg-teal-500 dark:bg-teal-500';
+  };
+
+  return (
+    <TooltipProvider delayDuration={200}>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <span>Last 30 days</span>
+          <div className="flex items-center gap-1.5">
+            <span>Less</span>
+            <div className="flex gap-0.5">
+              <div className="w-3 h-3 rounded-sm bg-muted/30 dark:bg-muted/20" />
+              <div className="w-3 h-3 rounded-sm bg-teal-200 dark:bg-teal-900/50" />
+              <div className="w-3 h-3 rounded-sm bg-teal-300 dark:bg-teal-700/60" />
+              <div className="w-3 h-3 rounded-sm bg-teal-500 dark:bg-teal-500" />
+            </div>
+            <span>More</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-10 gap-1 sm:grid-cols-15">
+          {days.map((day) => (
+            <Tooltip key={day.date}>
+              <TooltipTrigger asChild>
+                <div
+                  className={`heatmap-cell aspect-square ${getIntensityClass(day.count, day.isToday)}`}
+                />
+              </TooltipTrigger>
+              <TooltipContent side="top" className="text-xs">
+                <p className="font-medium">
+                  {new Date(day.date + 'T00:00:00').toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </p>
+                <p className="text-muted-foreground">
+                  {day.count > 0 ? `${day.count} question${day.count !== 1 ? 's' : ''} answered` : 'No activity'}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
+      </div>
+    </TooltipProvider>
+  );
+}
+
+// Weekly Activity Bar Chart
+function WeeklyActivityChart() {
+  const { questionAttempts } = useProgressStore();
+  const today = new Date();
+
+  const weeklyData = useMemo(() => {
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const result: { day: string; count: number; isToday: boolean }[] = [];
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0];
+      const dayName = days[d.getDay()];
+      const count = questionAttempts.filter((a) => {
+        const aDate = new Date(a.timestamp).toISOString().split('T')[0];
+        return aDate === dateStr;
+      }).length;
+      result.push({ day: dayName, count, isToday: i === 0 });
+    }
+    return result;
+  }, [today, questionAttempts]);
+
+  const maxCount = Math.max(...weeklyData.map((d) => d.count), 1);
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-end justify-between gap-1.5 h-24">
+        {weeklyData.map((d, idx) => {
+          const heightPct = d.count > 0 ? Math.max((d.count / maxCount) * 100, 8) : 4;
+          return (
+            <div key={idx} className="flex-1 flex flex-col items-center gap-1">
+              <span className="text-[10px] font-medium text-muted-foreground">
+                {d.count > 0 ? d.count : ''}
+              </span>
+              <div className="w-full relative" style={{ height: '72px' }}>
+                <div
+                  className={`absolute bottom-0 w-full rounded-t-md transition-all duration-500 animate-ems-bar-grow ${
+                    d.isToday
+                      ? 'bg-gradient-to-t from-teal-600 to-emerald-500'
+                      : d.count > 0
+                      ? 'bg-gradient-to-t from-teal-400 to-emerald-400 dark:from-teal-700 dark:to-emerald-600'
+                      : 'bg-muted/30'
+                  }`}
+                  style={{
+                    height: `${heightPct}%`,
+                    animationDelay: `${idx * 0.08}s`,
+                  }}
+                />
+              </div>
+              <span className={`text-[10px] ${d.isToday ? 'font-bold text-teal-600 dark:text-teal-400' : 'text-muted-foreground'}`}>
+                {d.day}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Performance Trend Indicator
+function PerformanceTrend() {
+  const { questionAttempts } = useProgressStore();
+
+  const trend = useMemo(() => {
+    if (questionAttempts.length < 10) return { direction: 'stable' as const, label: 'Not enough data', detail: 'Answer 10+ questions to see trends' };
+
+    // Split attempts into older and newer halves
+    const mid = Math.floor(questionAttempts.length / 2);
+    const older = questionAttempts.slice(0, mid);
+    const newer = questionAttempts.slice(mid);
+
+    const olderAccuracy = older.filter((a) => a.isCorrect).length / older.length * 100;
+    const newerAccuracy = newer.filter((a) => a.isCorrect).length / newer.length * 100;
+    const diff = newerAccuracy - olderAccuracy;
+
+    if (diff > 5) return { direction: 'up' as const, label: 'Improving', detail: `+${Math.round(diff)}% accuracy in recent attempts`, olderAccuracy, newerAccuracy };
+    if (diff < -5) return { direction: 'down' as const, label: 'Declining', detail: `${Math.round(diff)}% accuracy in recent attempts`, olderAccuracy, newerAccuracy };
+    return { direction: 'stable' as const, label: 'Stable', detail: 'Consistent performance', olderAccuracy, newerAccuracy };
+  }, [questionAttempts]);
+
+  const trendConfig = {
+    up: { icon: TrendingUp, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/20', border: 'border-emerald-200 dark:border-emerald-800' },
+    down: { icon: TrendingDown, color: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-950/20', border: 'border-red-200 dark:border-red-800' },
+    stable: { icon: Minus, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/20', border: 'border-amber-200 dark:border-amber-800' },
+  };
+
+  const config = trendConfig[trend.direction];
+  const Icon = config.icon;
+
+  return (
+    <div className={`flex items-center gap-3 p-3 rounded-xl ${config.bg} border ${config.border}`}>
+      <Icon className={`h-5 w-5 ${config.color} shrink-0`} />
+      <div className="flex-1 min-w-0">
+        <p className={`font-semibold text-sm ${config.color}`}>{trend.label}</p>
+        <p className="text-xs text-muted-foreground">{trend.detail}</p>
+      </div>
+      {trend.olderAccuracy !== undefined && (
+        <div className="text-right shrink-0">
+          <p className="text-xs text-muted-foreground">
+            {Math.round(trend.olderAccuracy)}% → {Math.round(trend.newerAccuracy)}%
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Milestones Section
+function Milestones() {
+  const { totalQuestionsAnswered, correctAnswers, getOverallPercentage } = useProgressStore();
+  const accuracy = getOverallPercentage();
+
+  const milestones = useMemo(() => {
+    const items: { label: string; current: number; target: number; unit: string; icon: React.ElementType }[] = [];
+
+    // Questions milestones
+    const questionTargets = [50, 100, 200, 500];
+    const nextQTarget = questionTargets.find((t) => t > totalQuestionsAnswered);
+    if (nextQTarget) {
+      items.push({
+        label: `${nextQTarget - totalQuestionsAnswered} more questions to ${nextQTarget} total`,
+        current: totalQuestionsAnswered,
+        target: nextQTarget,
+        unit: 'questions',
+        icon: BookOpen,
+      });
+    }
+
+    // Accuracy milestones
+    const accuracyTargets = [70, 80, 90];
+    const nextATarget = accuracyTargets.find((t) => t > accuracy);
+    if (nextATarget && totalQuestionsAnswered > 0) {
+      items.push({
+        label: `${nextATarget - accuracy}% accuracy improvement to reach ${nextATarget}%`,
+        current: accuracy,
+        target: nextATarget,
+        unit: '%',
+        icon: Target,
+      });
+    }
+
+    // Study time milestones (in minutes)
+    const studyMinutes = Math.floor(useProgressStore.getState().totalStudyTimeSeconds / 60);
+    const timeTargets = [30, 60, 120, 300]; // minutes
+    const nextTTarget = timeTargets.find((t) => t > studyMinutes);
+    if (nextTTarget) {
+      items.push({
+        label: `${nextTTarget - studyMinutes} more minutes to ${nextTTarget >= 60 ? `${nextTTarget / 60}h` : `${nextTTarget}m`} study time`,
+        current: studyMinutes,
+        target: nextTTarget,
+        unit: 'min',
+        icon: Clock,
+      });
+    }
+
+    return items.slice(0, 3); // Show max 3 milestones
+  }, [totalQuestionsAnswered, accuracy]);
+
+  if (milestones.length === 0) return null;
+
+  return (
+    <div className="space-y-2">
+      {milestones.map((milestone, idx) => {
+        const progressPct = Math.min((milestone.current / milestone.target) * 100, 100);
+        const Icon = milestone.icon;
+        return (
+          <div key={idx} className="flex items-center gap-3 p-2.5 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors">
+            <div className="p-1.5 rounded-lg bg-teal-100 dark:bg-teal-900/30 shrink-0">
+              <Icon className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-medium truncate">{milestone.label}</p>
+              <div className="flex items-center gap-2 mt-1">
+                <Progress value={progressPct} className="h-1.5 flex-1" />
+                <span className="text-[10px] text-muted-foreground shrink-0">
+                  {milestone.current}/{milestone.target} {milestone.unit}
+                </span>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export function ProgressPage() {
   const {
@@ -39,8 +339,10 @@ export function ProgressPage() {
     getOverallPercentage,
     getQuestionsByCategory,
     scenarioAttempts,
+    questionAttempts,
     resetProgress,
   } = useProgressStore();
+  const { completedChallenges } = useDailyChallengeStore();
 
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [resetConfirmStep, setResetConfirmStep] = useState(0);
@@ -52,6 +354,13 @@ export function ProgressPage() {
     studyHours > 0 ? `${studyHours}h ${studyMinutes % 60}m` : `${studyMinutes}m`;
 
   const categoryStats = getQuestionsByCategory();
+
+  // Time studied this week
+  const weeklyStudyMinutes = useMemo(() => {
+    const now = new Date();
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    return questionAttempts.filter((a) => a.timestamp >= weekAgo.getTime()).length;
+  }, [questionAttempts]);
 
   const getScoreColor = (pct: number) => {
     if (pct >= 80) return 'text-emerald-600 dark:text-emerald-400';
@@ -65,6 +374,15 @@ export function ProgressPage() {
     return 'from-red-500 to-rose-500';
   };
 
+  // Dynamic gradient for accuracy gauge based on score
+  const getGaugeGradient = (pct: number) => {
+    if (pct < 50) return { start: '#ef4444', end: '#f97316' }; // red to orange
+    if (pct < 70) return { start: '#f59e0b', end: '#eab308' }; // amber to yellow
+    return { start: '#0d9488', end: '#059669' }; // teal to emerald
+  };
+
+  const gaugeColors = getGaugeGradient(accuracy);
+
   return (
     <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-6">
       <div className="animate-ems-slide-up">
@@ -77,9 +395,9 @@ export function ProgressPage() {
         </p>
       </div>
 
-      {/* Overall Stats - Gradient backgrounds, each different color */}
+      {/* Overall Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 border-0 bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 shadow-sm hover:shadow-md transition-all duration-300 animate-ems-slide-up stagger-1">
+        <Card className="p-4 border-0 bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up stagger-1">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
               <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
@@ -89,12 +407,11 @@ export function ProgressPage() {
           <p className="text-xs text-muted-foreground">Questions answered</p>
         </Card>
 
-        <Card className="p-4 border-0 bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-950/30 dark:to-green-950/30 shadow-sm hover:shadow-md transition-all duration-300 animate-ems-slide-up stagger-2">
+        <Card className="p-4 border-0 bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-950/30 dark:to-green-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up stagger-2">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-emerald-100 to-green-100 dark:from-emerald-900/40 dark:to-green-900/40">
               <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </div>
-            {/* Trophy/medal for high accuracy */}
             {accuracy >= 80 && (
               <Trophy className="h-4 w-4 text-amber-500 animate-ems-float" />
             )}
@@ -103,7 +420,7 @@ export function ProgressPage() {
           <p className="text-xs text-muted-foreground">Accuracy</p>
         </Card>
 
-        <Card className="p-4 border-0 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 shadow-sm hover:shadow-md transition-all duration-300 animate-ems-slide-up stagger-3">
+        <Card className="p-4 border-0 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up stagger-3">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-900/40 dark:to-amber-900/40">
               <Flame className={`h-4 w-4 text-orange-500 dark:text-orange-400 ${streakDays > 0 ? 'animate-ems-fire' : ''}`} />
@@ -118,7 +435,7 @@ export function ProgressPage() {
           <p className="text-xs text-muted-foreground">Day streak 🔥</p>
         </Card>
 
-        <Card className="p-4 border-0 bg-gradient-to-br from-sky-50 to-cyan-50 dark:from-sky-950/30 dark:to-cyan-950/30 shadow-sm hover:shadow-md transition-all duration-300 animate-ems-slide-up stagger-4">
+        <Card className="p-4 border-0 bg-gradient-to-br from-sky-50 to-cyan-50 dark:from-sky-950/30 dark:to-cyan-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up stagger-4">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-sky-100 to-cyan-100 dark:from-sky-900/40 dark:to-cyan-900/40">
               <Clock className="h-4 w-4 text-sky-600 dark:text-sky-400" />
@@ -129,26 +446,26 @@ export function ProgressPage() {
         </Card>
       </div>
 
-      {/* Overall Accuracy Gauge */}
+      {/* Overall Accuracy Gauge - Dynamic color */}
       <Card className="animate-ems-scale-in shadow-sm">
         <CardContent className="p-6">
           <div className="flex items-center gap-6">
-            {/* Circular progress indicator */}
+            {/* Circular progress indicator with dynamic gradient */}
             <div className="relative flex items-center justify-center shrink-0">
               <svg className="h-28 w-28 -rotate-90" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="8" className="text-muted/20" />
                 <circle
                   cx="50" cy="50" r="42" fill="none"
-                  stroke="url(#accuracyGrad)"
+                  stroke="url(#accuracyGradDynamic)"
                   strokeWidth="8"
                   strokeDasharray={`${accuracy * 2.64} 264`}
                   strokeLinecap="round"
                   className="transition-all duration-1000"
                 />
                 <defs>
-                  <linearGradient id="accuracyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#0d9488" />
-                    <stop offset="100%" stopColor="#059669" />
+                  <linearGradient id="accuracyGradDynamic" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor={gaugeColors.start} />
+                    <stop offset="100%" stopColor={gaugeColors.end} />
                   </linearGradient>
                 </defs>
               </svg>
@@ -171,13 +488,98 @@ export function ProgressPage() {
                   <div className="h-2 w-2 rounded-full bg-red-500" />
                   <span className="text-muted-foreground">{totalQuestionsAnswered - correctAnswers} incorrect</span>
                 </div>
+                <div className="flex items-center gap-2 text-xs mt-2">
+                  <div className={`h-2 w-2 rounded-full ${accuracy < 50 ? 'bg-red-500' : accuracy < 70 ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                  <span className="text-muted-foreground">
+                    {accuracy < 50 ? 'Needs improvement' : accuracy < 70 ? 'Getting there' : 'Great performance'}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Category Breakdown - Gradient fills with animated progress */}
+      {/* Performance Trend */}
+      <Card className="shadow-sm animate-ems-slide-up">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Activity className="h-4 w-4 text-teal-600" />
+            Performance Trend
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <PerformanceTrend />
+        </CardContent>
+      </Card>
+
+      {/* Study Streak Calendar */}
+      <Card className="shadow-sm animate-ems-slide-up">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-teal-600" />
+            Study Streak Calendar
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <StudyStreakCalendar />
+        </CardContent>
+      </Card>
+
+      {/* Weekly Activity + Time Studied This Week */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card className="shadow-sm animate-ems-slide-up">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-teal-600" />
+              Weekly Activity
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <WeeklyActivityChart />
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-sm animate-ems-slide-up">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Clock className="h-4 w-4 text-sky-600" />
+              This Week
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="text-center p-4 rounded-xl bg-gradient-to-br from-sky-50 to-cyan-50 dark:from-sky-950/20 dark:to-cyan-950/20">
+              <p className="text-3xl font-bold text-sky-700 dark:text-sky-400">{weeklyStudyMinutes}</p>
+              <p className="text-sm text-muted-foreground">questions answered this week</p>
+            </div>
+            <div className="text-center p-3 rounded-xl bg-muted/30">
+              <p className="text-lg font-semibold">{completedChallenges.length}</p>
+              <p className="text-xs text-muted-foreground">daily challenges completed</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Milestones */}
+      <Card className="shadow-sm animate-ems-slide-up">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Milestone className="h-4 w-4 text-teal-600" />
+            Next Milestones
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {totalQuestionsAnswered === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Start answering questions to track your milestones!
+            </p>
+          ) : (
+            <Milestones />
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Category Breakdown */}
       <Card className="animate-ems-slide-up shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
@@ -263,7 +665,7 @@ export function ProgressPage() {
         </CardContent>
       </Card>
 
-      {/* Reset Progress - Warning colors */}
+      {/* Reset Progress */}
       <Card className="border-red-200/60 dark:border-red-800/60 bg-gradient-to-r from-red-50/50 to-rose-50/50 dark:from-red-950/10 dark:to-rose-950/10 animate-ems-slide-up stagger-2">
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
@@ -292,7 +694,7 @@ export function ProgressPage() {
         </CardContent>
       </Card>
 
-      {/* Reset Dialog - Confirmation step with animation */}
+      {/* Reset Dialog */}
       <Dialog open={showResetDialog} onOpenChange={(open) => { setShowResetDialog(open); if (!open) setResetConfirmStep(0); }}>
         <DialogContent>
           <DialogHeader>

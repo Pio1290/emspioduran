@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   ClipboardCheck,
   Play,
@@ -17,6 +17,10 @@ import {
   BookOpen,
   Eye,
   Sparkles,
+  Target,
+  X,
+  HelpCircle,
+  Keyboard,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,7 +38,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { useAppStore, type AssessmentMode } from '@/lib/store/app-store';
+import { useAppStore, type AssessmentMode, type FocusInfo } from '@/lib/store/app-store';
 import { useAssessmentStore, type AssessmentQuestion } from '@/lib/store/assessment-store';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useStudyTimer } from '@/hooks/use-study-timer';
@@ -59,10 +63,12 @@ function formatTime(seconds: number): string {
 
 // ========== ASSESSMENT SETUP ==========
 function AssessmentSetup() {
-  const { assessmentMode, setAssessmentMode, selectedCategories, toggleCategory, selectedDifficulty, toggleDifficulty, setCurrentPage } = useAppStore();
+  const { assessmentMode, setAssessmentMode, selectedCategories, toggleCategory, selectedDifficulty, toggleDifficulty, setCurrentPage, focusInfo, setFocusInfo } = useAppStore();
   const { startSession } = useAssessmentStore();
+  const progressStore = useProgressStore();
   const [questionCount, setQuestionCount] = useState<QuestionCount>(20);
   const [timeLimit, setTimeLimit] = useState(30);
+  const [showFocusSummary, setShowFocusSummary] = useState(false);
 
   const questionCounts: { value: QuestionCount; label: string }[] = [
     { value: 10, label: '10' },
@@ -84,7 +90,109 @@ function AssessmentSetup() {
     { value: 'review', label: 'Review', description: 'Answer all, then review results', icon: Eye },
   ];
 
+  // Weak Area Focus analysis
+  const analyzeWeakAreas = useCallback(() => {
+    const categoryStats = progressStore.getQuestionsByCategory();
+    const weakCategories: { category: string; accuracy: number; total: number; correct: number }[] = [];
+
+    for (const [category, stats] of Object.entries(categoryStats)) {
+      const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+      if (accuracy < 70) {
+        weakCategories.push({ category, accuracy, total: stats.total, correct: stats.correct });
+      }
+    }
+
+    // If no weak categories found, use all categories sorted by accuracy
+    if (weakCategories.length === 0) {
+      for (const [category, stats] of Object.entries(categoryStats)) {
+        const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+        weakCategories.push({ category, accuracy, total: stats.total, correct: stats.correct });
+      }
+      weakCategories.sort((a, b) => a.accuracy - b.accuracy);
+    } else {
+      weakCategories.sort((a, b) => a.accuracy - b.accuracy);
+    }
+
+    return weakCategories;
+  }, [progressStore]);
+
+  const handleWeakAreaFocus = useCallback(() => {
+    const weakCategories = analyzeWeakAreas();
+
+    if (weakCategories.length === 0 || progressStore.totalQuestionsAnswered === 0) {
+      // No data yet, can't focus
+      return;
+    }
+
+    // Get questions from weak categories, prioritizing previously wrong ones
+    const focusQuestions: typeof questions = [];
+    const wrongQuestionIds = new Set(
+      progressStore.questionAttempts
+        .filter((a) => !a.isCorrect)
+        .map((a) => a.questionId)
+    );
+
+    // First, add questions the user got wrong from weak categories
+    const wrongFromWeak = questions.filter(
+      (q) =>
+        weakCategories.some((wc) => wc.category === q.category) &&
+        wrongQuestionIds.has(q.id)
+    );
+    focusQuestions.push(...shuffleArray(wrongFromWeak));
+
+    // Then fill up to 15 with other questions from weak categories
+    const remainingFromWeak = questions.filter(
+      (q) =>
+        weakCategories.some((wc) => wc.category === q.category) &&
+        !focusQuestions.some((fq) => fq.id === q.id)
+    );
+    focusQuestions.push(...shuffleArray(remainingFromWeak));
+
+    // Limit to 15
+    const finalQuestions = focusQuestions.slice(0, 15);
+
+    if (finalQuestions.length === 0) return;
+
+    // Build focus info for display
+    const focusCategoryBreakdown: { category: string; count: number; accuracy: number }[] = [];
+    for (const wc of weakCategories) {
+      const count = finalQuestions.filter((q) => q.category === wc.category).length;
+      if (count > 0) {
+        focusCategoryBreakdown.push({ category: wc.category, count, accuracy: wc.accuracy });
+      }
+    }
+
+    const summary = focusCategoryBreakdown
+      .map((fc) => `${fc.count} from ${fc.category} (${fc.accuracy}%)`)
+      .join(', ');
+
+    const newFocusInfo: FocusInfo = {
+      isFocus: true,
+      summary: `Focus: ${summary}`,
+      categories: focusCategoryBreakdown,
+    };
+
+    setFocusInfo(newFocusInfo);
+    setShowFocusSummary(true);
+
+    // Map to AssessmentQuestion
+    const assessmentQuestions: AssessmentQuestion[] = finalQuestions.map((q) => ({
+      id: q.id,
+      type: q.type,
+      category: q.category,
+      question: q.question,
+      options: q.options,
+      correctAnswer: q.correctAnswer,
+      explanation: q.explanation,
+    }));
+
+    startSession(assessmentQuestions, 'practice', undefined);
+  }, [analyzeWeakAreas, progressStore, setFocusInfo, startSession]);
+
   const handleStart = () => {
+    // Clear focus info for normal sessions
+    setFocusInfo({ isFocus: false, summary: '', categories: [] });
+
     // Filter questions
     let filtered = [...questions];
 
@@ -180,6 +288,27 @@ function AssessmentSetup() {
               )}
             </button>
           ))}
+
+          {/* Weak Area Focus Button */}
+          <Separator className="my-2" />
+          <button
+            onClick={handleWeakAreaFocus}
+            disabled={progressStore.totalQuestionsAnswered === 0}
+            className="w-full flex items-center gap-3 p-3 rounded-xl border-2 border-transparent transition-all duration-300 text-left bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/20 dark:to-orange-950/20 hover:from-amber-100 hover:to-orange-100 dark:hover:from-amber-950/30 dark:hover:to-orange-950/30 hover:border-amber-300 dark:hover:border-amber-700 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:from-amber-50 disabled:hover:to-orange-50"
+          >
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25">
+              <Target className="h-4 w-4" />
+            </div>
+            <div>
+              <p className="font-semibold text-sm">Weak Area Focus</p>
+              <p className="text-xs text-muted-foreground">
+                {progressStore.totalQuestionsAnswered === 0
+                  ? 'Complete some assessments first'
+                  : '15 questions targeting your weak spots'}
+              </p>
+            </div>
+            <div className="ml-auto h-2.5 w-2.5 rounded-full bg-amber-500 animate-ems-pulse-glow" />
+          </button>
         </CardContent>
       </Card>
 
@@ -310,13 +439,62 @@ function AssessmentSetup() {
         <Play className="h-5 w-5" />
         Start Assessment ({Math.min(questionCount || totalAvailable, totalAvailable)} questions)
       </Button>
+
+      {/* Focus Summary Dialog */}
+      <Dialog open={showFocusSummary} onOpenChange={setShowFocusSummary}>
+        <DialogContent className="max-w-md animate-ems-slide-up">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Target className="h-5 w-5 text-amber-500" />
+              Weak Area Focus
+            </DialogTitle>
+            <DialogDescription>
+              Your assessment has been configured to target your weakest categories.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            {focusInfo.categories.map((cat) => (
+              <div key={cat.category} className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/20">
+                <span className="text-sm font-medium">{cat.category}</span>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary" className="text-xs">{cat.count} Q</Badge>
+                  <Badge
+                    variant="outline"
+                    className={`text-xs ${
+                      cat.accuracy < 50
+                        ? 'border-red-400 text-red-600 dark:border-red-600 dark:text-red-400'
+                        : cat.accuracy < 70
+                        ? 'border-amber-400 text-amber-600 dark:border-amber-600 dark:text-amber-400'
+                        : 'border-emerald-400 text-emerald-600 dark:border-emerald-600 dark:text-emerald-400'
+                    }`}
+                  >
+                    {cat.accuracy}%
+                  </Badge>
+                </div>
+              </div>
+            ))}
+            <p className="text-xs text-muted-foreground text-center pt-2">
+              {focusInfo.summary}
+            </p>
+          </div>
+          <DialogFooter>
+            <Button
+              onClick={() => setShowFocusSummary(false)}
+              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white gap-2"
+            >
+              <Target className="h-4 w-4" />
+              Start Focus Session
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
 // ========== ACTIVE ASSESSMENT ==========
 function ActiveAssessment() {
-  const { assessmentMode } = useAppStore();
+  const { assessmentMode, focusInfo, setFocusInfo } = useAppStore();
   const {
     session,
     answerQuestion,
@@ -331,17 +509,20 @@ function ActiveAssessment() {
   const timer = useStudyTimer();
   const [showNavigator, setShowNavigator] = useState(false);
   const [showEndDialog, setShowEndDialog] = useState(false);
+  const [showShortcutsDialog, setShowShortcutsDialog] = useState(false);
   const [lastAnswerCorrect, setLastAnswerCorrect] = useState<boolean | null>(null);
 
   // Timer for timed mode
-  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [timeLeft, setTimeLeft] = useState<number | null>(() => {
+    if (assessmentMode === 'timed' && session?.timeRemaining) {
+      return session.timeRemaining;
+    }
+    return null;
+  });
 
   useEffect(() => {
     if (!session) return;
     timer.start();
-    if (assessmentMode === 'timed' && session.timeRemaining) {
-      setTimeLeft(session.timeRemaining);
-    }
   }, []);
 
   // Countdown for timed mode
@@ -351,7 +532,6 @@ function ActiveAssessment() {
       setTimeLeft((prev) => {
         if (prev === null || prev <= 1) {
           clearInterval(interval);
-          // Time's up - end session
           endSession();
           return 0;
         }
@@ -361,19 +541,22 @@ function ActiveAssessment() {
     return () => clearInterval(interval);
   }, [assessmentMode, timeLeft, endSession]);
 
-  if (!session) return null;
-
-  const { questions: sessionQuestions, currentIndex, answers, showExplanation, isComplete } = session;
+  // Derive session values (needed before conditional return for hooks)
+  const sessionQuestions = session?.questions ?? [];
+  const currentIndex = session?.currentIndex ?? 0;
+  const answers = session?.answers ?? {};
+  const showExplanation = session?.showExplanation ?? false;
+  const isComplete = session?.isComplete ?? false;
   const currentQ = sessionQuestions[currentIndex];
   const totalQuestions = sessionQuestions.length;
-  const progressPercent = ((currentIndex + 1) / totalQuestions) * 100;
+  const progressPercent = totalQuestions > 0 ? ((currentIndex + 1) / totalQuestions) * 100 : 0;
   const currentAnswer = answers[currentIndex];
   const hasAnsweredCurrent = currentIndex in answers;
   const isPracticeMode = assessmentMode === 'practice';
   const isReviewMode = assessmentMode === 'review';
 
   const handleSelectAnswer = (answerIndex: number) => {
-    if (hasAnsweredCurrent && isPracticeMode) return; // Already answered in practice mode
+    if (!session || (hasAnsweredCurrent && isPracticeMode)) return;
     answerQuestion(currentIndex, answerIndex);
     setLastAnswerCorrect(answerIndex === currentQ.correctAnswer);
 
@@ -388,6 +571,7 @@ function ActiveAssessment() {
   };
 
   const handleNext = () => {
+    if (!session) return;
     if (isPracticeMode && hasAnsweredCurrent) {
       toggleExplanation();
     }
@@ -406,6 +590,88 @@ function ActiveAssessment() {
     setShowEndDialog(false);
   };
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (!session) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't handle shortcuts when dialogs are open or when typing in inputs
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return;
+      if (showNavigator || showEndDialog || showShortcutsDialog) return;
+
+      const key = e.key.toLowerCase();
+
+      // Select answer: 1/2/3/4 or a/b/c/d
+      if (['1', '2', '3', '4'].includes(key) || ['a', 'b', 'c', 'd'].includes(key)) {
+        e.preventDefault();
+        const index = ['1', '2', '3', '4'].includes(key)
+          ? parseInt(key) - 1
+          : key.charCodeAt(0) - 97; // a=0, b=1, c=2, d=3
+        if (index < currentQ.options.length) {
+          handleSelectAnswer(index);
+        }
+        return;
+      }
+
+      // Enter or Space - Next question (after answering)
+      if (key === 'enter' || key === ' ') {
+        e.preventDefault();
+        if (hasAnsweredCurrent) {
+          if (isPracticeMode && !showExplanation) {
+            toggleExplanation();
+          } else {
+            handleNext();
+          }
+        }
+        return;
+      }
+
+      // Left Arrow - Previous question
+      if (key === 'arrowleft') {
+        e.preventDefault();
+        if (currentIndex > 0) {
+          handlePrevious();
+        }
+        return;
+      }
+
+      // Right Arrow - Next question
+      if (key === 'arrowright') {
+        e.preventDefault();
+        if (hasAnsweredCurrent) {
+          handleNext();
+        }
+        return;
+      }
+
+      // E - Toggle explanation (practice mode)
+      if (key === 'e' && isPracticeMode && hasAnsweredCurrent) {
+        e.preventDefault();
+        toggleExplanation();
+        return;
+      }
+
+      // N - Open question navigator
+      if (key === 'n') {
+        e.preventDefault();
+        setShowNavigator(true);
+        return;
+      }
+
+      // Escape - Show end assessment dialog
+      if (key === 'escape') {
+        e.preventDefault();
+        setShowEndDialog(true);
+        return;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentQ, hasAnsweredCurrent, showExplanation, isPracticeMode, currentIndex, showNavigator, showEndDialog, showShortcutsDialog, toggleExplanation, handleSelectAnswer, handleNext, handlePrevious]);
+
+  if (!session) return null;
+
   // If session is complete, show results
   if (isComplete) {
     return <AssessmentResults />;
@@ -413,6 +679,15 @@ function ActiveAssessment() {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4">
+      {/* Focus Mode Badge */}
+      {focusInfo.isFocus && (
+        <div className="flex items-center justify-center animate-ems-slide-up">
+          <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 gap-1.5 px-3 py-1 shadow-md shadow-amber-500/20">
+            <Target className="h-3.5 w-3.5" />
+            Focus Session
+          </Badge>
+        </div>
+      )}
       {/* Progress Bar - Gradient */}
       <div className="space-y-2 animate-ems-fade-in">
         <div className="flex items-center justify-between text-sm">
@@ -488,6 +763,15 @@ function ActiveAssessment() {
                 : 'Scenario-Based'}
             </Badge>
             <div className="flex-1" />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowShortcutsDialog(true)}
+              className="h-8 gap-1 hover:bg-teal-50 dark:hover:bg-teal-950/20"
+              title="Keyboard shortcuts"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+            </Button>
             <Button
               variant="ghost"
               size="sm"
@@ -688,6 +972,81 @@ function ActiveAssessment() {
         </Dialog>
       )}
 
+      {/* Keyboard Shortcuts Dialog */}
+      <Dialog open={showShortcutsDialog} onOpenChange={setShowShortcutsDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Keyboard className="h-5 w-5 text-teal-600" />
+              Keyboard Shortcuts
+            </DialogTitle>
+            <DialogDescription>
+              Use these shortcuts to navigate the assessment faster.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Answer Selection</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-0.5">
+                    <span className="kbd-key">1</span><span className="kbd-key">2</span><span className="kbd-key">3</span><span className="kbd-key">4</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">Select option</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-0.5">
+                    <span className="kbd-key">A</span><span className="kbd-key">B</span><span className="kbd-key">C</span><span className="kbd-key">D</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">Select option</span>
+                </div>
+              </div>
+            </div>
+            <Separator />
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Navigation</p>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Next question</span>
+                  <div className="flex gap-0.5">
+                    <span className="kbd-key">Enter</span>
+                    <span className="text-xs text-muted-foreground">or</span>
+                    <span className="kbd-key">→</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Previous question</span>
+                  <span className="kbd-key">←</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Question navigator</span>
+                  <span className="kbd-key">N</span>
+                </div>
+              </div>
+            </div>
+            <Separator />
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Other</p>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Toggle explanation</span>
+                  <span className="kbd-key">E</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">End assessment</span>
+                  <span className="kbd-key">Esc</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowShortcutsDialog(false)}>
+              Got it!
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* End Assessment Dialog */}
       <Dialog open={showEndDialog} onOpenChange={setShowEndDialog}>
         <DialogContent>
@@ -714,7 +1073,7 @@ function ActiveAssessment() {
 
 // ========== ASSESSMENT RESULTS ==========
 function AssessmentResults() {
-  const { setCurrentPage } = useAppStore();
+  const { setCurrentPage, focusInfo, setFocusInfo } = useAppStore();
   const { session, resetSession, getCurrentScore } = useAssessmentStore();
   const { addQuestionAttempt } = useProgressStore();
   const timer = useStudyTimer();
@@ -886,12 +1245,23 @@ function AssessmentResults() {
         </Card>
       )}
 
+      {/* Focus Mode Badge in Results */}
+      {focusInfo.isFocus && (
+        <div className="flex items-center justify-center animate-ems-slide-up">
+          <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 gap-1.5 px-3 py-1 shadow-md shadow-amber-500/20">
+            <Target className="h-3.5 w-3.5" />
+            Focus Session Complete
+          </Badge>
+        </div>
+      )}
+
       {/* Action Buttons */}
       <div className="flex gap-3 animate-ems-slide-up stagger-2">
         <Button
           variant="outline"
           onClick={() => {
             resetSession();
+            setFocusInfo({ isFocus: false, summary: '', categories: [] });
             setCurrentPage('home');
           }}
           className="flex-1 gap-2"
@@ -902,6 +1272,7 @@ function AssessmentResults() {
         <Button
           onClick={() => {
             resetSession();
+            setFocusInfo({ isFocus: false, summary: '', categories: [] });
           }}
           className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
         >

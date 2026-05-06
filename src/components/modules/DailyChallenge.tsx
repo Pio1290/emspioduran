@@ -15,11 +15,17 @@ import {
   Trophy,
   Calendar,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useAppStore } from '@/lib/store/app-store';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
@@ -34,7 +40,6 @@ function seededRandom(seed: string) {
     hash = ((hash << 5) - hash) + char;
     hash |= 0;
   }
-  // Simple LCG
   let state = Math.abs(hash) || 1;
   return function () {
     state = (state * 1664525 + 1013904223) & 0x7fffffff;
@@ -45,7 +50,6 @@ function seededRandom(seed: string) {
 function getDailyQuestions(dateStr: string, count: number = 10) {
   const rng = seededRandom(dateStr + '-ems-nc2');
   const shuffled = [...questions];
-  // Fisher-Yates with seeded random
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -68,6 +72,120 @@ function formatTime(seconds: number): string {
 
 function getTodayString(): string {
   return new Date().toISOString().split('T')[0];
+}
+
+// Star display component with filled/empty star icons
+function StarRating({ stars, maxStars = 3, size = 'sm' }: { stars: number; maxStars?: number; size?: 'sm' | 'md' | 'lg' }) {
+  const sizeClasses = {
+    sm: 'h-3.5 w-3.5',
+    md: 'h-5 w-5',
+    lg: 'h-8 w-8',
+  };
+  return (
+    <span className="flex items-center gap-0.5">
+      {Array.from({ length: maxStars }).map((_, i) => (
+        <Star
+          key={i}
+          className={`${sizeClasses[size]} ${
+            i < stars
+              ? 'text-amber-500 fill-amber-500'
+              : 'text-muted-foreground/30'
+          } transition-all duration-200`}
+        />
+      ))}
+    </span>
+  );
+}
+
+// Calendar Heat Map Component - last 30 days
+function CalendarHeatMap() {
+  const { completedChallenges } = useDailyChallengeStore();
+  const today = new Date();
+
+  // Build a set of completed dates and their stars
+  const completedMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const c of completedChallenges) {
+      map[c.date] = c.stars;
+    }
+    return map;
+  }, [completedChallenges]);
+
+  // Generate last 30 days
+  const days = useMemo(() => {
+    const result: { date: string; dayLabel: string; stars: number; isToday: boolean; isFuture: boolean }[] = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const dateStr = d.toISOString().split('T')[0];
+      const isToday = i === 0;
+      result.push({
+        date: dateStr,
+        dayLabel: d.toLocaleDateString('en-US', { weekday: 'narrow' }),
+        stars: completedMap[dateStr] ?? -1, // -1 = not completed
+        isToday,
+        isFuture: false,
+      });
+    }
+    return result;
+  }, [today, completedMap]);
+
+  // Get color intensity based on stars
+  const getCellColor = (stars: number, isToday: boolean) => {
+    if (stars === -1) {
+      return isToday
+        ? 'bg-amber-100 dark:bg-amber-900/30 border-2 border-amber-400 dark:border-amber-600'
+        : 'bg-muted/30 dark:bg-muted/20';
+    }
+    if (stars === 0) return 'bg-red-200 dark:bg-red-900/40';
+    if (stars === 1) return 'bg-amber-200 dark:bg-amber-900/40';
+    if (stars === 2) return 'bg-emerald-200 dark:bg-emerald-900/40';
+    return 'bg-emerald-400 dark:bg-emerald-600'; // 3 stars
+  };
+
+  return (
+    <TooltipProvider delayDuration={200}>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <span>Last 30 days</span>
+          <div className="flex items-center gap-1.5">
+            <span>Less</span>
+            <div className="flex gap-0.5">
+              <div className="w-3 h-3 rounded-sm bg-muted/30 dark:bg-muted/20" />
+              <div className="w-3 h-3 rounded-sm bg-red-200 dark:bg-red-900/40" />
+              <div className="w-3 h-3 rounded-sm bg-amber-200 dark:bg-amber-900/40" />
+              <div className="w-3 h-3 rounded-sm bg-emerald-200 dark:bg-emerald-900/40" />
+              <div className="w-3 h-3 rounded-sm bg-emerald-400 dark:bg-emerald-600" />
+            </div>
+            <span>More</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-10 gap-1 sm:grid-cols-15">
+          {days.map((day) => (
+            <Tooltip key={day.date}>
+              <TooltipTrigger asChild>
+                <div
+                  className={`heatmap-cell aspect-square ${getCellColor(day.stars, day.isToday)} cursor-default`}
+                  title={`${day.date}${day.stars >= 0 ? ` — ${day.stars} star${day.stars !== 1 ? 's' : ''}` : ' — Not completed'}`}
+                />
+              </TooltipTrigger>
+              <TooltipContent side="top" className="text-xs">
+                <p className="font-medium">
+                  {new Date(day.date + 'T00:00:00').toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </p>
+                <p className="text-muted-foreground">
+                  {day.stars >= 0 ? `${day.stars} star${day.stars !== 1 ? 's' : ''} earned` : 'Not completed'}
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
+      </div>
+    </TooltipProvider>
+  );
 }
 
 // ========== DAILY CHALLENGE SETUP ==========
@@ -109,7 +227,12 @@ function DailyChallengeSetup() {
               <Zap className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold">Daily Challenge</h1>
+              <h1 className="text-2xl font-bold flex items-center gap-2">
+                Daily Challenge
+                {currentStreak >= 3 && (
+                  <Flame className="h-6 w-6 animate-ems-fire-burst" />
+                )}
+              </h1>
               <p className="text-amber-100 text-sm flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
                 {new Date().toLocaleDateString('en-US', {
@@ -125,20 +248,25 @@ function DailyChallengeSetup() {
         </CardContent>
       </Card>
 
-      {/* Stats */}
+      {/* Stats with streak fire */}
       <div className="grid grid-cols-2 gap-3">
-        <Card className="p-4">
+        <Card className="p-4 hover-lift">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30">
-              <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
+              <Flame className={`h-4 w-4 text-orange-500 dark:text-orange-400 ${currentStreak >= 3 ? 'animate-ems-fire' : ''}`} />
             </div>
             <span className="text-xs text-muted-foreground font-medium">Current Streak</span>
           </div>
-          <p className="text-2xl font-bold">{currentStreak}</p>
+          <div className="flex items-center gap-2">
+            <p className="text-2xl font-bold">{currentStreak}</p>
+            {currentStreak >= 3 && (
+              <span className="text-lg animate-ems-fire-burst">🔥</span>
+            )}
+          </div>
           <p className="text-xs text-muted-foreground">day{currentStreak !== 1 ? 's' : ''}</p>
         </Card>
 
-        <Card className="p-4">
+        <Card className="p-4 hover-lift">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-1.5 rounded-md bg-amber-50 dark:bg-amber-900/30">
               <Trophy className="h-4 w-4 text-amber-500 dark:text-amber-400" />
@@ -149,6 +277,19 @@ function DailyChallengeSetup() {
           <p className="text-xs text-muted-foreground">day{bestStreak !== 1 ? 's' : ''}</p>
         </Card>
       </div>
+
+      {/* Calendar Heat Map */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-amber-500" />
+            Activity Calendar
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <CalendarHeatMap />
+        </CardContent>
+      </Card>
 
       {/* Today's Status */}
       {todayCompleted && todayData ? (
@@ -166,9 +307,8 @@ function DailyChallengeSetup() {
               </div>
             </div>
             <div className="flex items-center gap-4 text-sm">
-              <span className="flex items-center gap-1">
-                <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-                {todayData.stars}/3 stars
+              <span className="flex items-center gap-1.5">
+                <StarRating stars={todayData.stars} size="md" />
               </span>
               <span className="flex items-center gap-1 text-muted-foreground">
                 <Trophy className="h-4 w-4" />
@@ -195,7 +335,9 @@ function DailyChallengeSetup() {
               </p>
               <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <Star className="h-3.5 w-3.5" /> 70%=1★ 85%=2★ 95%=3★
+                  <StarRating stars={1} size="sm" /> 70%&nbsp;&nbsp;
+                  <StarRating stars={2} size="sm" /> 85%&nbsp;&nbsp;
+                  <StarRating stars={3} size="sm" /> 95%
                 </span>
               </div>
               <Button
@@ -218,7 +360,7 @@ function DailyChallengeSetup() {
             <CardTitle className="text-base">Recent Challenges</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
+            <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
               {[...completedChallenges]
                 .reverse()
                 .slice(0, 10)
@@ -237,18 +379,7 @@ function DailyChallengeSetup() {
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="flex items-center gap-0.5">
-                        {Array.from({ length: 3 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-3.5 w-3.5 ${
-                              i < challenge.stars
-                                ? 'text-amber-500 fill-amber-500'
-                                : 'text-muted-foreground/30'
-                            }`}
-                          />
-                        ))}
-                      </span>
+                      <StarRating stars={challenge.stars} />
                       <Badge variant="secondary" className="text-xs">
                         {challenge.score}/{challenge.totalQuestions}
                       </Badge>
@@ -325,7 +456,6 @@ function DailyChallengeActive() {
       setCurrentIndex(currentIndex + 1);
       setShowExplanation(false);
     } else {
-      // Complete the challenge
       setIsComplete(true);
       finishChallenge();
     }
@@ -400,17 +530,8 @@ function DailyChallengeActive() {
       <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
         <Card className="border-0 bg-gradient-to-br from-amber-500 to-orange-600 text-white">
           <CardContent className="p-6 text-center">
-            <div className="flex justify-center gap-1 mb-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Star
-                  key={i}
-                  className={`h-8 w-8 ${
-                    i < stars
-                      ? 'text-white fill-white'
-                      : 'text-white/30'
-                  }`}
-                />
-              ))}
+            <div className="flex justify-center mb-3">
+              <StarRating stars={stars} size="lg" />
             </div>
             <p className="text-sm text-amber-100 mb-1">Daily Challenge Complete!</p>
             <p className="text-5xl font-bold mb-2">{percentage}%</p>
@@ -437,7 +558,7 @@ function DailyChallengeActive() {
             <CardTitle className="text-base">Review Your Answers</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3 max-h-96 overflow-y-auto">
+            <div className="space-y-3 max-h-96 overflow-y-auto custom-scrollbar">
               {dailyQuestions.map((q, idx) => {
                 const userAnswer = answers[idx];
                 const isCorrect = userAnswer === q.correctAnswer;

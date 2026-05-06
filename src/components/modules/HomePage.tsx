@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import {
   ClipboardCheck,
   Activity,
@@ -17,8 +18,10 @@ import {
   Bookmark,
   Trophy,
   Star,
+  Quote,
+  PlayCircle,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -30,6 +33,56 @@ import { useAchievementStore } from '@/lib/store/achievement-store';
 import { usePWA } from '@/hooks/use-pwa';
 import { questionCategories } from '@/lib/data';
 
+// EMS Motivational Quotes - date-based selection
+const motivationalQuotes = [
+  { text: "The best EMTs are not those who know everything, but those who never stop learning.", author: "EMS Wisdom" },
+  { text: "In an emergency, your training kicks in — make sure you've trained enough.", author: "Paramedic Proverb" },
+  { text: "Every patient deserves a provider who has studied when no one was watching.", author: "EMS Instructor" },
+  { text: "Knowledge in EMS isn't just about passing exams — it's about saving lives.", author: "Field Medic" },
+  { text: "The difference between a good EMT and a great one is 15 minutes of study every day.", author: "EMS Chief" },
+  { text: "When seconds count, your preparation determines the outcome.", author: "Emergency Medicine Principle" },
+  { text: "Stay ready so you don't have to get ready.", author: "First Responder Motto" },
+  { text: "Your competence is someone's lifeline. Never stop improving.", author: "EMS Educator" },
+  { text: "The call comes at 3 AM. Will you be ready?", author: "Night Shift Wisdom" },
+  { text: "Train hard, study harder — because patients don't get practice runs.", author: "EMS Training Academy" },
+  { text: "Today's review is tomorrow's confident response.", author: "EMS Reviewer" },
+  { text: "Competence builds confidence; confidence builds calm; calm saves lives.", author: "Emergency Care Principle" },
+];
+
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good Morning';
+  if (hour < 18) return 'Good Afternoon';
+  return 'Good Evening';
+}
+
+function getDailyQuote(): { text: string; author: string } {
+  const today = new Date();
+  const dayOfYear = Math.floor(
+    (today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24)
+  );
+  return motivationalQuotes[dayOfYear % motivationalQuotes.length];
+}
+
+// Generate particle positions for the hero background
+function generateParticles(count: number): { x: number; y: number; delay: number; size: number }[] {
+  const particles: { x: number; y: number; delay: number; size: number }[] = [];
+  let seed = 42;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) & 0x7fffffff;
+    return seed / 0x7fffffff;
+  };
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: nextRand() * 100,
+      y: nextRand() * 100,
+      delay: nextRand() * 5,
+      size: nextRand() * 3 + 1,
+    });
+  }
+  return particles;
+}
+
 export function HomePage() {
   const { setCurrentPage } = useAppStore();
   const {
@@ -40,6 +93,8 @@ export function HomePage() {
     bookmarkedQuestionIds,
     getOverallPercentage,
     getQuestionsByCategory,
+    questionAttempts,
+    lastStudyDate,
   } = useProgressStore();
   const { isTodayCompleted, currentStreak } = useDailyChallengeStore();
   const { achievements, unlockedCount, totalCount } = useAchievementStore();
@@ -62,6 +117,22 @@ export function HomePage() {
     .filter((a) => a.unlockedAt !== null)
     .sort((a, b) => (b.unlockedAt ?? 0) - (a.unlockedAt ?? 0))
     .slice(0, 3);
+
+  // Daily quote
+  const dailyQuote = useMemo(() => getDailyQuote(), []);
+
+  // Particles for hero background
+  const particles = useMemo(() => generateParticles(15), []);
+
+  // Find last studied category for "Continue where you left off"
+  const lastStudiedCategory = useMemo(() => {
+    if (questionAttempts.length === 0) return null;
+    const lastAttempt = questionAttempts[questionAttempts.length - 1];
+    const category = lastAttempt.questionId.split('-')[0];
+    return questionCategories.find((c) => c === category) || null;
+  }, [questionAttempts, questionCategories]);
+
+  const hasRecentActivity = lastStudyDate !== null && lastStudiedCategory !== null;
 
   const quickActions = [
     {
@@ -96,14 +167,31 @@ export function HomePage() {
 
   return (
     <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-6">
-      {/* Welcome Hero */}
+      {/* Welcome Hero with Particle Animation */}
       <Card className="border-0 bg-gradient-to-br from-teal-600 to-emerald-700 text-white overflow-hidden relative">
+        {/* Particle animation layer */}
+        <div className="absolute inset-0 overflow-hidden">
+          {particles.map((p, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full bg-white/20 animate-ems-particle"
+              style={{
+                left: `${p.x}%`,
+                top: `${p.y}%`,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                animationDelay: `${p.delay}s`,
+              }}
+            />
+          ))}
+        </div>
+        {/* Dot pattern overlay */}
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDUpIi8+PC9zdmc+')] opacity-50" />
         <CardContent className="p-6 relative z-10">
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold mb-1">
-                🚑 EMS NC II Reviewer
+                🚑 {getGreeting()}, Future EMT!
               </h1>
               <p className="text-teal-100 text-sm md:text-base">
                 Prepare for your TESDA Emergency Medical Services NC II certification
@@ -120,9 +208,35 @@ export function HomePage() {
         </CardContent>
       </Card>
 
-      {/* Quick Stats */}
+      {/* Continue Where You Left Off */}
+      {hasRecentActivity && (
+        <Card
+          className="cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[0.98] overflow-hidden group border-teal-200 dark:border-teal-800 bg-gradient-to-r from-teal-50/50 to-emerald-50/50 dark:from-teal-950/20 dark:to-emerald-950/20 animate-ems-slide-up"
+          onClick={() => setCurrentPage('assessment')}
+        >
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shrink-0">
+                <PlayCircle className="h-5 w-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-sm">Continue Where You Left Off</h3>
+                <p className="text-xs text-muted-foreground">
+                  Last studied: <span className="font-medium text-teal-700 dark:text-teal-400">{lastStudiedCategory}</span>
+                  {lastStudyDate && (
+                    <span> — {new Date(lastStudyDate).toLocaleDateString()}</span>
+                  )}
+                </p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Quick Stats with hover lift */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4">
+        <Card className="p-4 hover-lift">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-1.5 rounded-md bg-teal-50 dark:bg-teal-900/30">
               <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
@@ -133,7 +247,7 @@ export function HomePage() {
           <p className="text-xs text-muted-foreground">questions total</p>
         </Card>
 
-        <Card className="p-4">
+        <Card className="p-4 hover-lift">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30">
               <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -146,7 +260,7 @@ export function HomePage() {
           </p>
         </Card>
 
-        <Card className="p-4">
+        <Card className="p-4 hover-lift">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30">
               <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
@@ -157,10 +271,10 @@ export function HomePage() {
           <p className="text-xs text-muted-foreground">day{streakDays !== 1 ? 's' : ''}</p>
         </Card>
 
-        <Card className="p-4">
+        <Card className="p-4 hover-lift">
           <div className="flex items-center gap-2 mb-2">
-            <div className="p-1.5 rounded-md bg-blue-50 dark:bg-blue-900/30">
-              <Clock className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+            <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-900/30">
+              <Clock className="h-4 w-4 text-sky-500 dark:text-sky-400" />
             </div>
             <span className="text-xs text-muted-foreground font-medium">Study Time</span>
           </div>
@@ -208,7 +322,7 @@ export function HomePage() {
             </div>
             {currentStreak > 0 && (
               <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Flame className="h-3.5 w-3.5 text-orange-500" />
+                <Flame className={`h-3.5 w-3.5 text-orange-500 ${currentStreak >= 3 ? 'animate-ems-fire' : ''}`} />
                 <span>{currentStreak} day streak</span>
               </div>
             )}
@@ -249,7 +363,7 @@ export function HomePage() {
           {quickActions.map((action) => (
             <Card
               key={action.page}
-              className="cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[0.98] overflow-hidden group"
+              className="cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[0.98] overflow-hidden group hover-lift"
               onClick={() => setCurrentPage(action.page)}
             >
               <CardContent className="p-4">
@@ -393,6 +507,23 @@ export function HomePage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Motivational Quote - Daily selection */}
+      <Card className="border-teal-200/50 dark:border-teal-800/50 bg-gradient-to-r from-teal-50/30 to-emerald-50/30 dark:from-teal-950/10 dark:to-emerald-950/10">
+        <CardContent className="p-5">
+          <div className="flex items-start gap-3">
+            <Quote className="h-5 w-5 text-teal-500 dark:text-teal-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm italic text-foreground/80 leading-relaxed">
+                &ldquo;{dailyQuote.text}&rdquo;
+              </p>
+              <p className="text-xs text-muted-foreground mt-2">
+                — {dailyQuote.author}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* PWA Install Prompt */}
       {isInstallable && (
