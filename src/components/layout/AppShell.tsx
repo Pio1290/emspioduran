@@ -43,6 +43,7 @@ import {
 import { useAppStore, type Page } from '@/lib/store/app-store';
 import { usePWA } from '@/hooks/use-pwa';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useTranslation } from '@/lib/i18n';
 
 // Eagerly load HomePage (default route)
 import { HomePage } from '@/components/modules/HomePage';
@@ -71,43 +72,16 @@ const StudyPlanner = lazy(() => import('@/components/modules/StudyPlanner').then
 
 // Module loading fallback with skeleton spinner
 function ModuleLoader() {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-center min-h-[50vh]">
       <div className="flex flex-col items-center gap-3">
         <Loader2 className="h-8 w-8 text-teal-500 animate-spin" />
-        <p className="text-sm text-muted-foreground">Loading module...</p>
+        <p className="text-sm text-muted-foreground">{t.app.loading}</p>
       </div>
     </div>
   );
 }
-
-const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
-  { page: 'home', label: 'Home', icon: Home },
-  { page: 'assessment', label: 'Assess', icon: ClipboardCheck },
-  { page: 'practice-exam', label: 'Exam', icon: Award },
-  { page: 'scenarios', label: 'Scenarios', icon: Activity },
-  { page: 'daily-challenge', label: 'Daily', icon: Zap },
-  { page: 'acronyms', label: 'Acronyms', icon: BookOpen },
-];
-
-const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
-  { page: 'study-planner', label: 'Study Planner', icon: CalendarDays },
-  { page: 'ems-calculator', label: 'Calculator', icon: Calculator },
-  { page: 'case-studies', label: 'Case Studies', icon: FileText },
-  { page: 'procedures', label: 'Procedures', icon: ClipboardList },
-  { page: 'study-review', label: 'Study Review', icon: GraduationCap },
-  { page: 'study-timer', label: 'Study Timer', icon: Timer },
-  { page: 'drug-reference', label: 'Drug Reference', icon: Pill },
-  { page: 'procedure-simulation', label: 'Simulations', icon: Brain },
-  { page: 'study-stats', label: 'Study Stats', icon: BarChart3 },
-  { page: 'leaderboard', label: 'Leaderboard', icon: Trophy },
-  { page: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
-  { page: 'progress', label: 'Progress', icon: BarChart3 },
-  { page: 'radio', label: 'Radio', icon: Radio },
-  { page: 'settings', label: 'Settings', icon: Settings },
-];
-
-const allNavItems = [...mainNavItems, ...moreNavItems];
 
 // Lazy component map — avoids re-creating lazy components on every render
 const LAZY_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
@@ -152,6 +126,36 @@ export function AppShell() {
   const { isOnline, isInstallable, install } = usePWA();
   const { theme, setTheme } = useTheme();
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
+
+  // Nav items defined inside component so they can reference translation keys
+  const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
+    { page: 'home', label: t.nav.home, icon: Home },
+    { page: 'assessment', label: t.nav.assess, icon: ClipboardCheck },
+    { page: 'practice-exam', label: t.nav.exam, icon: Award },
+    { page: 'scenarios', label: t.nav.scenarios, icon: Activity },
+    { page: 'daily-challenge', label: t.nav.daily, icon: Zap },
+    { page: 'acronyms', label: t.nav.acronyms, icon: BookOpen },
+  ];
+
+  const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
+    { page: 'study-planner', label: t.nav.studyPlanner, icon: CalendarDays },
+    { page: 'ems-calculator', label: t.nav.calculator, icon: Calculator },
+    { page: 'case-studies', label: t.nav.caseStudies, icon: FileText },
+    { page: 'procedures', label: t.nav.procedures, icon: ClipboardList },
+    { page: 'study-review', label: t.nav.studyReview, icon: GraduationCap },
+    { page: 'study-timer', label: t.nav.studyTimer, icon: Timer },
+    { page: 'drug-reference', label: t.nav.drugReference, icon: Pill },
+    { page: 'procedure-simulation', label: t.nav.simulations, icon: Brain },
+    { page: 'study-stats', label: t.nav.studyStats, icon: BarChart3 },
+    { page: 'leaderboard', label: t.nav.leaderboard, icon: Trophy },
+    { page: 'bookmarks', label: t.nav.bookmarks, icon: Bookmark },
+    { page: 'progress', label: t.nav.progress, icon: BarChart3 },
+    { page: 'radio', label: t.nav.radio, icon: Radio },
+    { page: 'settings', label: t.nav.settings, icon: Settings },
+  ];
+
+  const allNavItems = useMemo(() => [...mainNavItems, ...moreNavItems], [mainNavItems, moreNavItems]);
 
   // Close sidebar on page change
   useEffect(() => {
@@ -186,7 +190,7 @@ export function AppShell() {
             <span className="flex items-center gap-2 font-bold text-base md:text-lg">
               <span className="text-xl">🚑</span>
               <span className="text-white">
-                EMS NC II Reviewer
+                {t.app.title}
               </span>
             </span>
           </div>
@@ -208,7 +212,7 @@ export function AppShell() {
                 <WifiOff className="h-3 w-3" />
               )}
               <span className="hidden sm:inline">
-                {isOnline ? 'Online' : 'Offline'}
+                {isOnline ? t.app.online : t.app.offline}
               </span>
             </Badge>
 
@@ -238,7 +242,7 @@ export function AppShell() {
                     <SheetTitle className="flex items-center gap-2">
                       <span>🚑</span>
                       <span className="bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
-                        EMS NC II Reviewer
+                        {t.app.title}
                       </span>
                     </SheetTitle>
                   </SheetHeader>
@@ -276,7 +280,7 @@ export function AppShell() {
                         className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
                       >
                         <Download className="h-4 w-4" />
-                        Install App
+                        {t.app.installApp}
                       </Button>
                     </div>
                   )}
@@ -327,7 +331,7 @@ export function AppShell() {
                   size="sm"
                 >
                   <Download className="h-4 w-4" />
-                  Install App
+                  {t.app.installApp}
                 </Button>
               </div>
             )}
@@ -392,7 +396,7 @@ export function AppShell() {
                 >
                   <MoreHorizontal className="h-5 w-5" />
                   <span className="text-[10px] font-medium leading-tight">
-                    More
+                    {t.app.more}
                   </span>
                 </button>
               </SheetTrigger>
@@ -434,13 +438,13 @@ export function AppShell() {
       {isInstallable && !isMobile && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 animate-ems-slide-up">
           <div className="glass-card rounded-full px-1 py-1 flex items-center gap-2 shadow-xl shadow-teal-500/10">
-            <span className="text-sm pl-3 text-muted-foreground hidden sm:inline">Study offline?</span>
+            <span className="text-sm pl-3 text-muted-foreground hidden sm:inline">{t.app.studyOffline}</span>
             <Button
               onClick={install}
               className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 rounded-full shadow-lg shadow-teal-500/25 animate-ems-breathing-glow btn-ripple"
             >
               <Download className="h-4 w-4" />
-              Install EMS NC II Reviewer
+              {t.app.install}
             </Button>
           </div>
         </div>

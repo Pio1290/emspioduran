@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store/app-store';
+import { useTranslation } from '@/lib/i18n';
 
 interface TourStep {
   title: string;
@@ -12,37 +13,6 @@ interface TourStep {
   emoji: string;
   targetId?: string;
 }
-
-const tourSteps: TourStep[] = [
-  {
-    title: 'Welcome!',
-    description: 'Your pocket guide to acing the TESDA certification exam.',
-    emoji: '🚑',
-  },
-  {
-    title: 'Self-Assessment',
-    description: 'Test your knowledge with 200+ questions across 10 categories. Choose Practice, Timed, or Review mode.',
-    emoji: '📝',
-    targetId: 'tour-nav-assessment',
-  },
-  {
-    title: 'Daily Challenge',
-    description: 'Complete a new set of questions every day to build your streak and earn stars!',
-    emoji: '⭐',
-    targetId: 'tour-nav-daily',
-  },
-  {
-    title: 'Acronyms Flashcards',
-    description: 'Study 107 EMS acronyms with interactive flashcards. Mark what you know and focus on what you don\'t.',
-    emoji: '📇',
-    targetId: 'tour-nav-acronyms',
-  },
-  {
-    title: 'Get Started!',
-    description: 'Start exploring and good luck on your exam!',
-    emoji: '🎯',
-  },
-];
 
 // Hydration-safe mounted check
 const emptySubscribe = () => () => {};
@@ -143,10 +113,42 @@ function ConfettiEffect() {
 }
 
 export function OnboardingTour() {
+  const { t } = useTranslation();
   const { hasCompletedOnboarding, setHasCompletedOnboarding } = useAppStore();
   const mounted = useIsMounted();
   const [currentStep, setCurrentStep] = useState(0);
   const [spotlightRect, setSpotlightRect] = useState<DOMRect | null>(null);
+
+  const tourSteps: TourStep[] = [
+    {
+      title: t.onboarding.welcome,
+      description: t.onboarding.welcomeDesc,
+      emoji: '🚑',
+    },
+    {
+      title: t.onboarding.assess,
+      description: t.onboarding.assessDesc,
+      emoji: '📝',
+      targetId: 'tour-nav-assessment',
+    },
+    {
+      title: t.onboarding.scenarios,
+      description: t.onboarding.scenariosDesc,
+      emoji: '⭐',
+      targetId: 'tour-nav-daily',
+    },
+    {
+      title: t.onboarding.study,
+      description: t.onboarding.studyDesc,
+      emoji: '📇',
+      targetId: 'tour-nav-acronyms',
+    },
+    {
+      title: t.onboarding.ready,
+      description: t.onboarding.readyDesc,
+      emoji: '🎯',
+    },
+  ];
 
   // Add data-tour-id attributes to nav items when tour is active
   useEffect(() => {
@@ -200,7 +202,7 @@ export function OnboardingTour() {
     } else {
       setHasCompletedOnboarding(true);
     }
-  }, [currentStep, setHasCompletedOnboarding]);
+  }, [currentStep, setHasCompletedOnboarding, tourSteps.length]);
 
   const handleSkip = useCallback(() => {
     setHasCompletedOnboarding(true);
@@ -355,7 +357,7 @@ export function OnboardingTour() {
                   onClick={handleSkip}
                   className="text-xs text-muted-foreground hover:text-foreground transition-colors min-h-[44px] px-2"
                 >
-                  Skip Tour
+                  {t.onboarding.skip} Tour
                 </button>
                 <Button
                   onClick={handleNext}
@@ -367,11 +369,11 @@ export function OnboardingTour() {
                 >
                   {isLastStep ? (
                     <>
-                      Let&apos;s Go! <span>🚀</span>
+                      {t.onboarding.getStarted} <span>🚀</span>
                     </>
                   ) : (
                     <>
-                      Next <span>→</span>
+                      {t.onboarding.next} <span>→</span>
                     </>
                   )}
                 </Button>

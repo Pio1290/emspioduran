@@ -20,6 +20,7 @@ import {
   ChevronRight,
   Star,
 } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 
 interface SimChoice {
   id: string;
@@ -561,6 +562,7 @@ function useMounted() {
 type SimScreen = 'selection' | 'simulation' | 'completion';
 
 export function ProcedureSimulation() {
+  const { t } = useTranslation();
   const mounted = useMounted();
 
   const [screen, setScreen] = useState<SimScreen>('selection');
@@ -674,10 +676,10 @@ export function ProcedureSimulation() {
             <Brain className="h-8 w-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-700 bg-clip-text text-transparent">
-            Procedure Simulation
+            {t.simulation.title}
           </h1>
           <p className="text-muted-foreground text-sm">
-            Interactive decision-tree scenarios with branching paths
+            {t.simulation.subtitle}
           </p>
         </div>
 
@@ -757,7 +759,7 @@ export function ProcedureSimulation() {
               onClick={handleBackToSelection}
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              ← Back to Scenarios
+              ← {t.common.back}
             </button>
             <Badge variant="outline" className="text-xs">
               {selectedScenario.icon} {selectedScenario.title}
@@ -852,7 +854,7 @@ export function ProcedureSimulation() {
                         : 'bg-rose-100/50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300'
                     }`}>
                       <p className="font-medium mb-1">
-                        {showCorrect ? '✓ Correct!' : '✗ Incorrect'}
+                        {showCorrect ? `✓ ${t.simulation.correct}` : `✗ ${t.simulation.incorrect}`}
                       </p>
                       <p>{choice.feedback}</p>
                     </div>
@@ -873,8 +875,8 @@ export function ProcedureSimulation() {
               >
                 <ArrowRight className="h-4 w-4" />
                 {currentStep.choices.find((c) => c.isCorrect)?.nextStepId
-                  ? 'Next Step'
-                  : 'View Results'}
+                  ? t.simulation.nextStep
+                  : t.simulation.startSimulation}
               </Button>
             ) : (
               <Button
@@ -882,7 +884,7 @@ export function ProcedureSimulation() {
                 className="flex-1 gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg btn-ripple"
               >
                 <RotateCcw className="h-4 w-4" />
-                Try Again {currentStepRetries > 0 && `(${currentStepRetries} retries)`}
+                {t.simulation.tryAgain} {currentStepRetries > 0 && `(${currentStepRetries} retries)`}
               </Button>
             )}
           </div>
@@ -925,7 +927,7 @@ export function ProcedureSimulation() {
         <Card className="border-teal-200/50 dark:border-teal-800/50 overflow-hidden">
           <div className="bg-gradient-to-r from-teal-600 to-emerald-700 p-6 text-center text-white">
             <Trophy className="h-12 w-12 mx-auto mb-3" />
-            <h2 className="text-2xl font-bold">Simulation Complete!</h2>
+            <h2 className="text-2xl font-bold">{t.simulation.title}</h2>
             <p className="text-sm text-white/80 mt-1">{selectedScenario.title}</p>
           </div>
           <CardContent className="p-6">
@@ -1020,7 +1022,7 @@ export function ProcedureSimulation() {
             onClick={() => startScenario(selectedScenario)}
             className="flex-1 gap-2 bg-gradient-to-r from-teal-600 to-emerald-700 hover:from-teal-700 hover:to-emerald-800 text-white btn-ripple"
           >
-            <RotateCcw className="h-4 w-4" /> Try Again
+            <RotateCcw className="h-4 w-4" /> {t.simulation.tryAgain}
           </Button>
           <Button
             variant="outline"

@@ -29,6 +29,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n';
 
 type SortOrder = 'asc' | 'desc';
 type ViewMode = 'list' | 'flashcards' | 'smart-review';
@@ -289,6 +290,7 @@ function FlashcardMode({
   selectedCategory: string;
   isSmartReview?: boolean;
 }) {
+  const { t } = useTranslation();
   const [cardIndex, setCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [shuffled, setShuffled] = useState(false);
@@ -414,17 +416,17 @@ function FlashcardMode({
         {isSmartReview ? (
           <>
             <Sparkles className="h-12 w-12 text-teal-500/50 mb-4" />
-            <p className="text-lg font-medium text-muted-foreground">No acronyms due for review!</p>
+            <p className="text-lg font-medium text-muted-foreground">{t.acronyms.noDueCards}</p>
             <p className="text-sm text-muted-foreground/70 mt-1">
-              Great job! Check back later for your next review session.
+              {t.acronyms.noDueCardsDesc}
             </p>
           </>
         ) : (
           <>
             <Filter className="h-12 w-12 text-muted-foreground/50 mb-4" />
-            <p className="text-lg font-medium text-muted-foreground">No acronyms match your filter</p>
+            <p className="text-lg font-medium text-muted-foreground">{t.acronyms.noDueCards}</p>
             <p className="text-sm text-muted-foreground/70 mt-1">
-              Try adjusting your search or category filter
+              {t.acronyms.noDueCardsDesc}
             </p>
           </>
         )}
@@ -438,7 +440,7 @@ function FlashcardMode({
       <div className="w-full max-w-lg space-y-2 animate-ems-slide-up">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">
-            {isSmartReview ? 'Smart Review' : `${reviewedCount}/${filteredAcronyms.length} reviewed`}, {knownCount} known
+            {isSmartReview ? t.acronyms.smartReview : `${reviewedCount}/${filteredAcronyms.length} reviewed`}, {knownCount} known
           </span>
           <div className="flex items-center gap-1">
             <Badge
@@ -481,7 +483,7 @@ function FlashcardMode({
             }
           >
             {showOnlyUnknown ? <EyeOff className="h-3.5 w-3.5 mr-1" /> : <Eye className="h-3.5 w-3.5 mr-1" />}
-            Don&apos;t Know Only ({unknownCount})
+            {t.acronyms.dontKnow} ({unknownCount})
           </Button>
         </div>
       )}
@@ -543,7 +545,7 @@ function FlashcardMode({
                         {currentCard.acronym}
                       </h2>
                       <p className="text-sm text-muted-foreground animate-ems-fade-in">
-                        Tap to flip and reveal
+                        {t.acronyms.flipToReveal}
                       </p>
                       {/* Status indicator */}
                       {(isCurrentKnown || isCurrentUnknown) && (
@@ -555,7 +557,7 @@ function FlashcardMode({
                               : 'border-red-400 text-red-600 dark:border-red-600 dark:text-red-400'
                           }`}
                         >
-                          {isCurrentKnown ? '✓ Known' : '✗ Don\'t Know'}
+                          {isCurrentKnown ? `✓ ${t.acronyms.know}` : `✗ ${t.acronyms.dontKnow}`}
                         </Badge>
                       )}
                     </div>
@@ -623,7 +625,7 @@ function FlashcardMode({
           className={`gap-1.5 border-teal-200 dark:border-teal-800 hover:bg-teal-50 dark:hover:bg-teal-950/20 ${shuffled ? 'animate-ems-shake' : ''}`}
         >
           <Shuffle className="h-4 w-4" />
-          Shuffle
+          {t.acronyms.shuffle}
         </Button>
 
         {isFlipped && currentCard && (
@@ -638,7 +640,7 @@ function FlashcardMode({
               className="gap-1.5 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20"
             >
               <ThumbsUp className="h-4 w-4" />
-              Know
+              {t.acronyms.know}
             </Button>
             <Button
               variant="outline"
@@ -650,7 +652,7 @@ function FlashcardMode({
               className="gap-1.5 border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20"
             >
               <ThumbsDown className="h-4 w-4" />
-              Don&apos;t Know
+              {t.acronyms.dontKnow}
             </Button>
           </>
         )}
@@ -665,6 +667,7 @@ function SmartReviewList({
 }: {
   onStartReview: (acronyms: Acronym[]) => void;
 }) {
+  const { t } = useTranslation();
   const [srVersion, setSrVersion] = useState(0);
   const initRef = useRef(false);
   const mounted = useSyncExternalStore(
@@ -740,19 +743,19 @@ function SmartReviewList({
           <div className="grid grid-cols-4 gap-2">
             <div className="text-center p-2 rounded-lg bg-red-50 dark:bg-red-950/20">
               <p className="text-lg font-bold text-red-600 dark:text-red-400">{dueAcronyms.length}</p>
-              <p className="text-[10px] text-muted-foreground">Overdue</p>
+              <p className="text-[10px] text-muted-foreground">{t.acronyms.dueForReview}</p>
             </div>
             <div className="text-center p-2 rounded-lg bg-amber-50 dark:bg-amber-950/20">
               <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{dueSoonAcronyms.length}</p>
-              <p className="text-[10px] text-muted-foreground">Due Soon</p>
+              <p className="text-[10px] text-muted-foreground">{t.acronyms.smartReview}</p>
             </div>
             <div className="text-center p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/20">
               <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{reviewedAcronyms.length}</p>
-              <p className="text-[10px] text-muted-foreground">Reviewed</p>
+              <p className="text-[10px] text-muted-foreground">{t.acronyms.cardsReviewed}</p>
             </div>
             <div className="text-center p-2 rounded-lg bg-muted/30">
               <p className="text-lg font-bold text-muted-foreground">{newAcronyms.length}</p>
-              <p className="text-[10px] text-muted-foreground">New</p>
+              <p className="text-[10px] text-muted-foreground">{t.acronyms.category}</p>
             </div>
           </div>
         </CardContent>
@@ -766,7 +769,7 @@ function SmartReviewList({
           size="lg"
         >
           <Brain className="h-5 w-5" />
-          Review Now ({dueAcronyms.length} due)
+          {t.acronyms.reviewNow} ({dueAcronyms.length})
         </Button>
       )}
 
@@ -837,9 +840,9 @@ function SmartReviewList({
       {dueAcronyms.length === 0 && dueSoonAcronyms.length === 0 && (
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <Sparkles className="h-10 w-10 text-emerald-500/50 mb-3" />
-          <p className="text-sm font-medium text-muted-foreground">All caught up!</p>
+          <p className="text-sm font-medium text-muted-foreground">{t.acronyms.noDueCards}</p>
           <p className="text-xs text-muted-foreground/70 mt-1">
-            Review some flashcards first to build your review schedule.
+            {t.acronyms.noDueCardsDesc}
           </p>
         </div>
       )}
@@ -871,6 +874,7 @@ function SmartReviewList({
 // ============ MAIN COMPONENT ============
 export function AcronymsDatabase() {
   const { searchQuery, setSearchQuery } = useAppStore();
+  const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
   const [selectedAcronym, setSelectedAcronym] = useState<Acronym | null>(null);
@@ -966,17 +970,17 @@ export function AcronymsDatabase() {
       <div className="p-4 space-y-4 animate-ems-slide-up">
         <div className="flex items-center gap-2">
           <BookOpen className="h-6 w-6 text-teal-600 shrink-0" />
-          <h1 className="text-2xl font-bold text-foreground">EMS Acronyms</h1>
+          <h1 className="text-2xl font-bold text-foreground">{t.acronyms.title}</h1>
           {/* Due for review badge */}
           {dueCount > 0 && (
             <Badge className="bg-gradient-to-r from-red-500 to-rose-500 text-white border-0 gap-1 animate-ems-pulse-glow">
               <Brain className="h-3 w-3" />
-              {dueCount} for review
+              {dueCount} {t.acronyms.dueForReview}
             </Badge>
           )}
         </div>
         <p className="text-sm text-muted-foreground">
-          Comprehensive database of {acronyms.length} EMS acronyms and abbreviations
+          {t.acronyms.subtitle}
         </p>
 
         {/* View Mode Toggle - 3 tabs */}
@@ -989,7 +993,7 @@ export function AcronymsDatabase() {
                 : 'bg-muted/50 text-muted-foreground hover:bg-muted'
             }`}
           >
-            📋 List
+            📋 {t.acronyms.category}
           </button>
           <button
             onClick={() => setViewMode('flashcards')}
@@ -999,7 +1003,7 @@ export function AcronymsDatabase() {
                 : 'bg-muted/50 text-muted-foreground hover:bg-muted'
             }`}
           >
-            🃏 Flashcards
+            🃏 {t.acronyms.flashcardMode}
           </button>
           <button
             onClick={() => {
@@ -1012,7 +1016,7 @@ export function AcronymsDatabase() {
                 : 'bg-muted/50 text-muted-foreground hover:bg-muted'
             }`}
           >
-            🧠 Smart
+            🧠 {t.acronyms.smartReview}
             {dueCount > 0 && (
               <span className={`absolute -top-1 -right-1 h-5 w-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
                 viewMode === 'smart-review'
@@ -1030,7 +1034,7 @@ export function AcronymsDatabase() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search acronyms, full form, or definition..."
+              placeholder={t.acronyms.search}
               value={searchQuery}
               onChange={handleSearchChange}
               className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500 ems-search-glow"
@@ -1111,9 +1115,9 @@ export function AcronymsDatabase() {
           {filteredAcronyms.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <Search className="h-12 w-12 text-muted-foreground/50 mb-4" />
-              <p className="text-lg font-medium text-muted-foreground">No acronyms found</p>
+              <p className="text-lg font-medium text-muted-foreground">{t.acronyms.noDueCards}</p>
               <p className="text-sm text-muted-foreground/70 mt-1">
-                Try adjusting your search or category filter
+                {t.acronyms.noDueCardsDesc}
               </p>
             </div>
           ) : (

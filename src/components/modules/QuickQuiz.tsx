@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useAppStore } from '@/lib/store/app-store';
+import { useTranslation } from '@/lib/i18n';
 import { questions } from '@/lib/data';
 import type { Question } from '@/lib/data';
 
@@ -42,6 +43,7 @@ function getRandomQuestion(excludeId?: string): Question {
 
 export function QuickQuiz() {
   const { setCurrentPage } = useAppStore();
+  const { t, isFilipino } = useTranslation();
   const { quickQuizCorrect, quickQuizTotal, quickQuizStreak, addQuickQuizResult } = useProgressStore();
 
   const [currentQuestion, setCurrentQuestion] = useState<Question>(() => getRandomQuestion());
@@ -95,13 +97,13 @@ export function QuickQuiz() {
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-bold flex items-center gap-2">
             <Zap className="h-5 w-5" />
-            Quick Quiz
+            {t.nav.assess === 'Pagsusulit' ? 'Mabilis na Quiz' : 'Quick Quiz'}
           </CardTitle>
           <div className="flex items-center gap-2">
             {quickQuizStreak >= 2 && (
               <Badge className="bg-white/20 text-white border-0 gap-1 animate-ems-fire">
                 <Flame className="h-3 w-3" />
-                {quickQuizStreak} streak
+                {quickQuizStreak} {t.home.dayStreak.toLowerCase()}
               </Badge>
             )}
             <Badge className="bg-white/20 text-white border-0 text-xs">
@@ -195,12 +197,12 @@ export function QuickQuiz() {
               {isCorrect ? (
                 <>
                   <CheckCircle2 className="h-4 w-4" />
-                  Correct!
+                  {t.assessment.correct}
                 </>
               ) : (
                 <>
                   <XCircle className="h-4 w-4" />
-                  Incorrect — The answer is: {currentQuestion.options[currentQuestion.correctAnswer]}
+                  {t.assessment.incorrect} — {t.assessment.correctAnswer}: {currentQuestion.options[currentQuestion.correctAnswer]}
                 </>
               )}
             </div>
@@ -215,7 +217,7 @@ export function QuickQuiz() {
           <div className="flex items-center gap-1.5 text-sm text-orange-600 dark:text-orange-400 animate-ems-fade-in">
             <Flame className="h-4 w-4 animate-ems-fire" />
             <span className="font-medium">
-              🔥 {quickQuizStreak} correct in a row!
+              🔥 {quickQuizStreak} {isFilipino ? 'tama nang sunod-sunod!' : 'correct in a row!'}
             </span>
           </div>
         )}
@@ -229,7 +231,7 @@ export function QuickQuiz() {
             className="text-xs gap-1.5 flex-1 min-h-[44px]"
           >
             <SkipForward className="h-3.5 w-3.5" />
-            Skip
+            {t.common.loading === 'Naglo-load...' ? 'Laktawan' : 'Skip'}
           </Button>
           <Button
             variant="default"
@@ -238,7 +240,7 @@ export function QuickQuiz() {
             className="text-xs gap-1.5 flex-1 min-h-[44px] bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white"
           >
             <ClipboardCheck className="h-3.5 w-3.5" />
-            Full Assessment
+            {t.home.startAssessment}
             <ArrowRight className="h-3 w-3" />
           </Button>
         </div>

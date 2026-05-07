@@ -20,6 +20,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 
 type TimerPhase = 'idle' | 'focusing' | 'short_break' | 'long_break' | 'paused';
 
@@ -239,6 +240,7 @@ function useMounted() {
 
 export function StudyTimer() {
   const mounted = useMounted();
+  const { t } = useTranslation();
 
   const [core, dispatch] = useReducer(timerReducer, {
     phase: 'idle' as TimerPhase,
@@ -302,11 +304,11 @@ export function StudyTimer() {
 
   const getStateLabel = () => {
     switch (phase) {
-      case 'focusing': return 'Focus Time';
-      case 'short_break': return 'Short Break';
-      case 'long_break': return 'Long Break';
-      case 'paused': return 'Paused';
-      default: return 'Ready to Focus';
+      case 'focusing': return t.timer.focus;
+      case 'short_break': return t.timer.shortBreak;
+      case 'long_break': return t.timer.longBreak;
+      case 'paused': return t.timer.pause;
+      default: return t.timer.start;
     }
   };
 
@@ -342,10 +344,10 @@ export function StudyTimer() {
           <Timer className="h-8 w-8 text-white" />
         </div>
         <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-700 bg-clip-text text-transparent">
-          Study Session Timer
+          {t.timer.title}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Pomodoro-style focused study sessions for EMS NC II
+          {t.timer.subtitle}
         </p>
       </div>
 
@@ -426,11 +428,11 @@ export function StudyTimer() {
               }`}
             >
               {phase === 'idle' ? (
-                <><Play className="h-4 w-4" /> Start Focus</>
+                <><Play className="h-4 w-4" /> {t.timer.start}</>
               ) : phase === 'paused' ? (
-                <><Play className="h-4 w-4" /> Resume</>
+                <><Play className="h-4 w-4" /> {t.timer.focus}</>
               ) : (
-                <><Pause className="h-4 w-4" /> Pause</>
+                <><Pause className="h-4 w-4" /> {t.timer.pause}</>
               )}
             </Button>
 
@@ -440,13 +442,13 @@ export function StudyTimer() {
 
             {(phase === 'short_break' || phase === 'long_break') && (
               <Button variant="outline" onClick={handleSkip} className="gap-2 border-amber-300 dark:border-amber-700 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20">
-                <SkipForward className="h-4 w-4" /> Skip Break
+                <SkipForward className="h-4 w-4" /> {t.timer.shortBreak}
               </Button>
             )}
 
             {phase === 'focusing' && (
               <Button variant="outline" onClick={handleEndEarly} className="gap-2 border-rose-300 dark:border-rose-700 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/20">
-                <Coffee className="h-4 w-4" /> End Early
+                <Coffee className="h-4 w-4" /> {t.timer.reset}
               </Button>
             )}
           </div>
@@ -459,21 +461,21 @@ export function StudyTimer() {
           <CardContent className="p-3 text-center">
             <Flame className="h-5 w-5 mx-auto text-orange-500 mb-1" />
             <p className="text-lg font-bold">{stats.todayFocusSessions}</p>
-            <p className="text-xs text-muted-foreground">Sessions Today</p>
+            <p className="text-xs text-muted-foreground">{t.timer.sessions}</p>
           </CardContent>
         </Card>
         <Card className="border-teal-200/50 dark:border-teal-800/50">
           <CardContent className="p-3 text-center">
             <Clock className="h-5 w-5 mx-auto text-teal-500 mb-1" />
             <p className="text-lg font-bold">{stats.todayFocusMinutes}m</p>
-            <p className="text-xs text-muted-foreground">Focus Today</p>
+            <p className="text-xs text-muted-foreground">{t.timer.focus}</p>
           </CardContent>
         </Card>
         <Card className="border-teal-200/50 dark:border-teal-800/50">
           <CardContent className="p-3 text-center">
             <Calendar className="h-5 w-5 mx-auto text-emerald-500 mb-1" />
             <p className="text-lg font-bold">{stats.weeklyFocusMinutes}m</p>
-            <p className="text-xs text-muted-foreground">This Week</p>
+            <p className="text-xs text-muted-foreground">{t.timer.shortBreak}</p>
           </CardContent>
         </Card>
       </div>
@@ -483,16 +485,16 @@ export function StudyTimer() {
         <CardContent className="p-4">
           <div className="flex items-center gap-2 mb-3">
             <Trophy className="h-5 w-5 text-amber-500" />
-            <span className="font-semibold text-sm">Lifetime Stats</span>
+            <span className="font-semibold text-sm">{t.timer.sessions}</span>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="text-center p-2 rounded-lg bg-teal-50 dark:bg-teal-900/10">
               <p className="text-xl font-bold text-teal-700 dark:text-teal-400">{stats.totalFocusSessions}</p>
-              <p className="text-xs text-muted-foreground">Total Sessions</p>
+              <p className="text-xs text-muted-foreground">{t.timer.sessions}</p>
             </div>
             <div className="text-center p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/10">
               <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">{Math.round(stats.totalFocusMinutes / 60)}h {stats.totalFocusMinutes % 60}m</p>
-              <p className="text-xs text-muted-foreground">Total Focus Time</p>
+              <p className="text-xs text-muted-foreground">{t.timer.focus}</p>
             </div>
           </div>
           {stats.totalFocusSessions > 0 && (

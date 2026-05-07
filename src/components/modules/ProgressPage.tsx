@@ -42,6 +42,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useProgressStore } from '@/lib/store/progress-store';
+import { useTranslation } from '@/lib/i18n';
 import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
 import { questionCategories, questions } from '@/lib/data';
 import { useMounted } from '@/hooks/use-mounted';
@@ -50,6 +51,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 // Study Streak Calendar - GitHub-style contribution graph with month navigation
 function StudyStreakCalendar() {
   const { questionAttempts } = useProgressStore();
+  const { t } = useTranslation();
   const { completedChallenges } = useDailyChallengeStore();
   const [calendarOffset, setCalendarOffset] = useState(0);
   const today = new Date();
@@ -236,9 +238,10 @@ function WeeklyActivityChart() {
 // Performance Trend Indicator
 function PerformanceTrend() {
   const { questionAttempts } = useProgressStore();
+  const { t } = useTranslation();
 
   const trend = useMemo(() => {
-    if (questionAttempts.length < 10) return { direction: 'stable' as const, label: 'Not enough data', detail: 'Answer 10+ questions to see trends' };
+    if (questionAttempts.length < 10) return { direction: 'stable' as const, label: t.progress.stable, detail: 'Answer 10+ questions to see trends' };
 
     // Split attempts into older and newer halves
     const mid = Math.floor(questionAttempts.length / 2);
@@ -249,10 +252,10 @@ function PerformanceTrend() {
     const newerAccuracy = newer.filter((a) => a.isCorrect).length / newer.length * 100;
     const diff = newerAccuracy - olderAccuracy;
 
-    if (diff > 5) return { direction: 'up' as const, label: 'Improving', detail: `+${Math.round(diff)}% accuracy in recent attempts`, olderAccuracy, newerAccuracy };
-    if (diff < -5) return { direction: 'down' as const, label: 'Declining', detail: `${Math.round(diff)}% accuracy in recent attempts`, olderAccuracy, newerAccuracy };
-    return { direction: 'stable' as const, label: 'Stable', detail: 'Consistent performance', olderAccuracy, newerAccuracy };
-  }, [questionAttempts]);
+    if (diff > 5) return { direction: 'up' as const, label: t.progress.improving, detail: `+${Math.round(diff)}% accuracy in recent attempts`, olderAccuracy, newerAccuracy };
+    if (diff < -5) return { direction: 'down' as const, label: t.progress.declining, detail: `${Math.round(diff)}% accuracy in recent attempts`, olderAccuracy, newerAccuracy };
+    return { direction: 'stable' as const, label: t.progress.stable, detail: 'Consistent performance', olderAccuracy, newerAccuracy };
+  }, [questionAttempts, t]);
 
   const trendConfig = {
     up: { icon: TrendingUp, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/20', border: 'border-emerald-200 dark:border-emerald-800' },
@@ -374,6 +377,7 @@ export function ProgressPage() {
   } = useProgressStore();
   const { completedChallenges } = useDailyChallengeStore();
   const mounted = useMounted();
+  const { t } = useTranslation();
 
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [resetConfirmStep, setResetConfirmStep] = useState(0);
@@ -448,10 +452,10 @@ export function ProgressPage() {
       <div className="animate-ems-slide-up">
         <h1 className="text-2xl font-bold flex items-center gap-2 ems-hero-text">
           <BarChart3 className="h-6 w-6 text-teal-600" />
-          Progress
+          {t.progress.title}
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Track your study progress and performance
+          {t.progress.subtitle}
         </p>
       </div>
 
@@ -478,7 +482,7 @@ export function ProgressPage() {
             </div>
           </div>
           <p className="text-3xl font-extrabold ems-stat-gradient">{totalQuestionsAnswered}</p>
-          <p className="text-xs text-muted-foreground">Questions answered</p>
+          <p className="text-xs text-muted-foreground">{t.progress.questionsAnswered}</p>
         </Card>
 
         <Card className="p-4 border-0 bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-950/30 dark:to-green-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up ems-stagger-2 ems-card-depth ems-corner-accent">
@@ -491,7 +495,7 @@ export function ProgressPage() {
             )}
           </div>
           <p className={`text-3xl font-extrabold ${getScoreColor(accuracy)}`}>{accuracy}%</p>
-          <p className="text-xs text-muted-foreground">Accuracy</p>
+          <p className="text-xs text-muted-foreground">{t.progress.overallAccuracy}</p>
         </Card>
 
         <Card className="p-4 border-0 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up ems-stagger-3 ems-card-depth ems-corner-accent">
@@ -506,7 +510,7 @@ export function ProgressPage() {
               <Zap className="h-5 w-5 text-amber-500 fill-amber-500 animate-ems-fire" />
             )}
           </div>
-          <p className="text-xs text-muted-foreground">Day streak 🔥</p>
+          <p className="text-xs text-muted-foreground">{t.progress.studyStreak} 🔥</p>
         </Card>
 
         <Card className="p-4 border-0 bg-gradient-to-br from-sky-50 to-cyan-50 dark:from-sky-950/30 dark:to-cyan-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up ems-stagger-4 ems-card-depth ems-corner-accent">
@@ -516,7 +520,7 @@ export function ProgressPage() {
             </div>
           </div>
           <p className="text-3xl font-extrabold ems-stat-gradient">{studyDisplay}</p>
-          <p className="text-xs text-muted-foreground">Study time</p>
+          <p className="text-xs text-muted-foreground">{t.progress.totalStudyTime}</p>
         </Card>
       </div>
       )}
@@ -546,11 +550,11 @@ export function ProgressPage() {
               </svg>
               <div className="absolute text-center">
                 <p className={`text-2xl font-bold ${getScoreColor(accuracy)}`}>{accuracy}%</p>
-                <p className="text-[10px] text-muted-foreground">Accuracy</p>
+                <p className="text-[10px] text-muted-foreground">{t.progress.overallAccuracy}</p>
               </div>
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-sm mb-1">Overall Performance</h3>
+              <h3 className="font-semibold text-sm mb-1">{t.progress.overallAccuracy}</h3>
               <p className="text-xs text-muted-foreground mb-3">
                 {correctAnswers} correct out of {totalQuestionsAnswered} questions answered
               </p>
@@ -589,7 +593,7 @@ export function ProgressPage() {
               <p className={`text-lg font-bold ${
                 accuracy >= 90 ? 'text-emerald-600 dark:text-emerald-400' : accuracy >= 80 ? 'text-teal-600 dark:text-teal-400' : accuracy >= 70 ? 'text-amber-600 dark:text-amber-400' : accuracy >= 60 ? 'text-orange-600 dark:text-orange-400' : 'text-red-600 dark:text-red-400'
               }`}>
-                {accuracy >= 90 ? 'Outstanding' : accuracy >= 80 ? 'Very Good' : accuracy >= 70 ? 'Good' : accuracy >= 60 ? 'Fair' : 'Needs Improvement'}
+                {accuracy >= 90 ? t.progress.outstanding : accuracy >= 80 ? t.progress.veryGood : accuracy >= 70 ? t.progress.good : accuracy >= 60 ? t.progress.fair : t.progress.needsImprovement}
               </p>
               <p className="text-xs text-muted-foreground">
                 {accuracy >= 70 ? 'You meet TESDA competency standards' : 'Continue studying to meet TESDA standards'}
@@ -604,7 +608,7 @@ export function ProgressPage() {
         <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-amber-500" />
-            Study Recommendations
+            {t.progress.recommendations}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -668,7 +672,7 @@ export function ProgressPage() {
         <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Activity className="h-4 w-4 text-teal-600" />
-            Performance Trend
+            {t.progress.performanceTrend}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -685,7 +689,7 @@ export function ProgressPage() {
         <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Calendar className="h-4 w-4 text-teal-600" />
-            Study Streak Calendar
+            {t.progress.studyStreakCalendar}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -705,7 +709,7 @@ export function ProgressPage() {
           <CardHeader className="pb-3 ems-card-header-gradient">
             <CardTitle className="text-base flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-teal-600" />
-              Weekly Activity
+              {t.progress.weeklyActivity}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -744,7 +748,7 @@ export function ProgressPage() {
         <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Milestone className="h-4 w-4 text-teal-600" />
-            Next Milestones
+            {t.progress.nextMilestone}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -801,7 +805,7 @@ export function ProgressPage() {
         <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Target className="h-4 w-4 text-teal-600" />
-            Difficulty Breakdown
+            {t.progress.difficultyBreakdown}
           </CardTitle>
         </CardHeader>
         <CardContent>

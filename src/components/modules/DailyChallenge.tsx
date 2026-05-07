@@ -29,6 +29,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useAppStore } from '@/lib/store/app-store';
+import { useTranslation } from '@/lib/i18n';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
 import { useAchievementStore } from '@/lib/store/achievement-store';
@@ -196,6 +197,7 @@ function DailyChallengeSetup() {
   const { setCurrentPage } = useAppStore();
   const { currentStreak, bestStreak, isTodayCompleted, getTodayChallenge, completedChallenges } =
     useDailyChallengeStore();
+  const { t } = useTranslation();
   const [startDate, setStartDate] = useState(false);
 
   const todayStr = getTodayString();
@@ -231,7 +233,7 @@ function DailyChallengeSetup() {
             </div>
             <div>
               <h1 className="text-2xl font-bold flex items-center gap-2">
-                Daily Challenge
+                {t.daily.title}
                 {currentStreak >= 3 && (
                   <Flame className="h-6 w-6 animate-ems-fire-burst" />
                 )}
@@ -258,7 +260,7 @@ function DailyChallengeSetup() {
             <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30 group-hover:scale-110 transition-transform">
               <Flame className={`h-4 w-4 text-orange-500 dark:text-orange-400 ${currentStreak >= 3 ? 'ems-fire-grow' : currentStreak >= 1 ? 'animate-ems-fire' : ''}`} style={{ transformOrigin: 'bottom center' }} />
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Current Streak</span>
+            <span className="text-xs text-muted-foreground font-medium">{t.daily.streak}</span>
           </div>
           <div className="flex items-center gap-2">
             <p className="text-2xl font-bold">{currentStreak}</p>
@@ -274,7 +276,7 @@ function DailyChallengeSetup() {
             <div className="p-1.5 rounded-md bg-amber-50 dark:bg-amber-900/30 group-hover:scale-110 transition-transform">
               <Trophy className="h-4 w-4 text-amber-500 dark:text-amber-400" />
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Best Streak</span>
+            <span className="text-xs text-muted-foreground font-medium">{t.daily.streak}</span>
           </div>
           <p className="text-2xl font-bold">{bestStreak}</p>
           <p className="text-xs text-muted-foreground">day{bestStreak !== 1 ? 's' : ''}</p>
@@ -290,7 +292,7 @@ function DailyChallengeSetup() {
               <div className="p-1.5 rounded-md bg-amber-50 dark:bg-amber-900/30">
                 <Target className="h-4 w-4 text-amber-500 dark:text-amber-400" />
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Today's Focus</span>
+              <span className="text-xs text-muted-foreground font-medium">{t.daily.subtitle}</span>
             </div>
             {(() => {
               const { getQuestionsByCategory } = useProgressStore.getState();
@@ -329,7 +331,7 @@ function DailyChallengeSetup() {
               <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30">
                 <Trophy className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Beat Your Best</span>
+              <span className="text-xs text-muted-foreground font-medium">{t.daily.starRating}</span>
             </div>
             {(() => {
               const challenges = useDailyChallengeStore.getState().completedChallenges;
@@ -376,7 +378,7 @@ function DailyChallengeSetup() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Calendar className="h-4 w-4 text-amber-500" />
-            Activity Calendar
+            {t.daily.title}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -392,7 +394,7 @@ function DailyChallengeSetup() {
               <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
               <div>
                 <h3 className="font-semibold text-emerald-700 dark:text-emerald-300">
-                  Today&apos;s Challenge Complete!
+                  {t.daily.completed}
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   Come back tomorrow for a new challenge
@@ -421,7 +423,7 @@ function DailyChallengeSetup() {
               <div className="p-3 rounded-full bg-amber-50 dark:bg-amber-900/20 w-fit mx-auto">
                 <Zap className="h-8 w-8 text-amber-500 dark:text-amber-400" />
               </div>
-              <h3 className="font-semibold">Ready for Today&apos;s Challenge?</h3>
+              <h3 className="font-semibold">{t.daily.subtitle}</h3>
               <p className="text-sm text-muted-foreground">
                 10 questions selected just for today. Answer them all to earn stars and keep your
                 streak going!
@@ -439,7 +441,7 @@ function DailyChallengeSetup() {
                 size="lg"
               >
                 <Zap className="h-5 w-5" />
-                Start Daily Challenge
+                {t.daily.startChallenge}
               </Button>
             </div>
           </CardContent>
@@ -450,7 +452,7 @@ function DailyChallengeSetup() {
       {completedChallenges.length > 0 && (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Recent Challenges</CardTitle>
+            <CardTitle className="text-base">{t.daily.title}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
@@ -490,7 +492,7 @@ function DailyChallengeSetup() {
         className="w-full gap-2"
       >
         <Home className="h-4 w-4" />
-        Back to Home
+        {t.assessment.backToHome}
       </Button>
     </div>
   );
@@ -502,6 +504,7 @@ function DailyChallengeActive() {
   const { addQuestionAttempt } = useProgressStore();
   const { addCompletedChallenge, currentStreak } = useDailyChallengeStore();
   const { checkAndUnlockAchievements } = useAchievementStore();
+  const { t } = useTranslation();
 
   const todayStr = getTodayString();
   const dailyQuestions = useMemo(() => getDailyQuestions(todayStr, 10), [todayStr]);
@@ -642,7 +645,7 @@ function DailyChallengeActive() {
             <div className="flex justify-center mb-3">
               <StarRating stars={stars} size="lg" />
             </div>
-            <p className="text-sm text-amber-100 mb-1">Daily Challenge Complete!</p>
+            <p className="text-sm text-amber-100 mb-1">{t.daily.completed}</p>
             <p className="text-5xl font-bold mb-2">{percentage}%</p>
             <p className="text-amber-100">
               {correct} of {totalQuestions} correct
@@ -664,7 +667,7 @@ function DailyChallengeActive() {
         {/* Question Review */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Review Your Answers</CardTitle>
+            <CardTitle className="text-base">{t.exam.review}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3 max-h-96 overflow-y-auto custom-scrollbar">
@@ -707,14 +710,14 @@ function DailyChallengeActive() {
             className="flex-1 gap-2"
           >
             <Home className="h-4 w-4" />
-            Back to Home
+            {t.assessment.backToHome}
           </Button>
           <Button
             onClick={() => setCurrentPage('achievements')}
             className="flex-1 bg-amber-500 hover:bg-amber-600 text-white gap-2"
           >
             <Trophy className="h-4 w-4" />
-            View Achievements
+            {t.achievements.title}
           </Button>
         </div>
       </div>
@@ -857,7 +860,7 @@ function DailyChallengeActive() {
           className="gap-1"
         >
           <ChevronLeft className="h-4 w-4" />
-          Previous
+          {t.assessment.previous}
         </Button>
 
         <Button

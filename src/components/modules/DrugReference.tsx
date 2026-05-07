@@ -25,6 +25,7 @@ import {
   Stethoscope,
   ChevronDown,
 } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 
 type DrugCategory = 'Cardiac' | 'Respiratory' | 'Analgesic' | 'Neurological' | 'Antidote' | 'Other';
 
@@ -411,6 +412,7 @@ function useMounted() {
 }
 
 export function DrugReference() {
+  const { t } = useTranslation();
   const mounted = useMounted();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<DrugCategory | 'All'>('All');
@@ -466,10 +468,10 @@ export function DrugReference() {
           <Pill className="h-8 w-8 text-white" />
         </div>
         <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-700 bg-clip-text text-transparent">
-          EMS Drug Reference
+          {t.drugs.title}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Quick reference for {DRUGS.length} essential EMS medications
+          {t.drugs.subtitle}
         </p>
       </div>
 
@@ -477,7 +479,7 @@ export function DrugReference() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search by name, brand, or classification..."
+          placeholder={t.drugs.search}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-10 ems-search-glow"
@@ -530,7 +532,7 @@ export function DrugReference() {
           className={showBookmarksOnly ? 'bg-amber-500 text-white' : ''}
         >
           {showBookmarksOnly ? <BookmarkCheck className="h-4 w-4 mr-1" /> : <Bookmark className="h-4 w-4 mr-1" />}
-          {showBookmarksOnly ? `Bookmarked (${bookmarks.length})` : 'Bookmarks'}
+          {showBookmarksOnly ? `${t.drugs.bookmark} (${bookmarks.length})` : t.drugs.bookmark}
         </Button>
       </div>
 
@@ -540,8 +542,8 @@ export function DrugReference() {
           {filteredDrugs.length === 0 ? (
             <div className="col-span-full text-center py-8">
               <Pill className="h-12 w-12 mx-auto text-muted-foreground/30 mb-2" />
-              <p className="text-muted-foreground text-sm">No medications found</p>
-              <p className="text-muted-foreground/60 text-xs mt-1">Try adjusting your search or filters</p>
+              <p className="text-muted-foreground text-sm">{t.common.noResults}</p>
+              <p className="text-muted-foreground/60 text-xs mt-1">&nbsp;</p>
             </div>
           ) : (
             filteredDrugs.map((drug) => {
@@ -603,8 +605,8 @@ export function DrugReference() {
           {filteredDrugs.length === 0 ? (
             <div className="text-center py-8">
               <Pill className="h-12 w-12 mx-auto text-muted-foreground/30 mb-2" />
-              <p className="text-muted-foreground text-sm">No medications found</p>
-              <p className="text-muted-foreground/60 text-xs mt-1">Try adjusting your search or filters</p>
+              <p className="text-muted-foreground text-sm">{t.common.noResults}</p>
+              <p className="text-muted-foreground/60 text-xs mt-1">&nbsp;</p>
             </div>
           ) : (
             <Accordion type="multiple" className="space-y-2">
@@ -666,7 +668,7 @@ export function DrugReference() {
                       <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/10">
                         <div className="flex items-center gap-1.5 mb-1">
                           <Heart className="h-3.5 w-3.5 text-emerald-500" />
-                          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Indications</p>
+                          <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{t.drugs.indications}</p>
                         </div>
                         <ul className="space-y-0.5">
                           {drug.indications.map((ind, i) => (
@@ -682,7 +684,7 @@ export function DrugReference() {
                       <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-900/10">
                         <div className="flex items-center gap-1.5 mb-1">
                           <AlertCircle className="h-3.5 w-3.5 text-rose-500" />
-                          <p className="text-xs font-medium text-rose-700 dark:text-rose-400">Contraindications</p>
+                          <p className="text-xs font-medium text-rose-700 dark:text-rose-400">{t.drugs.contraindications}</p>
                         </div>
                         <ul className="space-y-0.5">
                           {drug.contraindications.map((con, i) => (
@@ -718,7 +720,7 @@ export function DrugReference() {
 
                       {/* Side Effects */}
                       <div className="p-2 rounded-lg bg-amber-50 dark:bg-amber-900/10">
-                        <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mb-1">Side Effects</p>
+                        <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mb-1">{t.drugs.sideEffects}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {(drug.sideEffects ?? []).map((se, i) => (
                             <Badge key={i} variant="outline" className="text-xs bg-amber-100/50 dark:bg-amber-900/20">
@@ -733,7 +735,7 @@ export function DrugReference() {
                         <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/10">
                           <div className="flex items-center gap-1.5 mb-1">
                             <Info className="h-3.5 w-3.5 text-blue-500" />
-                            <p className="text-xs font-medium text-blue-700 dark:text-blue-400">Special Notes</p>
+                            <p className="text-xs font-medium text-blue-700 dark:text-blue-400">{t.drugs.notes}</p>
                           </div>
                           <p className="text-sm">{drug.specialNotes}</p>
                         </div>

@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useTranslation } from '@/lib/i18n';
 
 // Hydration-safe mount check
 function useMounted() {
@@ -88,6 +89,7 @@ function formatDate(timestamp: number): string {
 
 // ============ COMPONENT ============
 export function Leaderboard() {
+  const { t } = useTranslation();
   const mounted = useMounted();
   const [refreshKey, setRefreshKey] = useState(0);
   const [isNewBest, setIsNewBest] = useState(false);
@@ -160,7 +162,7 @@ export function Leaderboard() {
   if (!mounted) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-pulse text-muted-foreground">Loading leaderboard...</div>
+        <div className="animate-pulse text-muted-foreground">{t.common.loading}</div>
       </div>
     );
   }
@@ -176,19 +178,19 @@ export function Leaderboard() {
             </div>
             <div>
               <h1 className="text-2xl font-bold bg-gradient-to-r from-amber-500 to-yellow-600 bg-clip-text text-transparent">
-                Leaderboard
+                {t.leaderboard.title}
               </h1>
               <p className="text-sm text-muted-foreground">
-                Track your timed quiz performance
+                {t.leaderboard.subtitle}
               </p>
             </div>
           </div>
         </div>
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Trophy className="h-16 w-16 text-muted-foreground/20 mb-4" />
-          <h2 className="text-lg font-semibold text-muted-foreground">No Scores Yet</h2>
+          <h2 className="text-lg font-semibold text-muted-foreground">{t.common.noResults}</h2>
           <p className="text-sm text-muted-foreground/70 mt-1">
-            Complete a timed assessment to see your scores here!
+            {t.leaderboard.subtitle}
           </p>
         </div>
       </div>
@@ -205,10 +207,10 @@ export function Leaderboard() {
           </div>
           <div>
             <h1 className="text-2xl font-bold bg-gradient-to-r from-amber-500 to-yellow-600 bg-clip-text text-transparent">
-              Leaderboard
+              {t.leaderboard.title}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Track your timed quiz performance
+              {t.leaderboard.subtitle}
             </p>
           </div>
         </div>
@@ -224,7 +226,7 @@ export function Leaderboard() {
               </div>
               <div className="flex-1">
                 <p className="text-sm font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wide">
-                  Personal Best
+                  {t.leaderboard.personalBest}
                 </p>
                 <p className="text-3xl font-bold">{personalBest.score}%</p>
                 <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">

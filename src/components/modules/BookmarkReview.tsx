@@ -27,6 +27,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { useAppStore } from '@/lib/store/app-store';
+import { useTranslation } from '@/lib/i18n';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useAssessmentStore, type AssessmentQuestion } from '@/lib/store/assessment-store';
 import { questions } from '@/lib/data';
@@ -45,6 +46,7 @@ function BookmarkList() {
   const { setCurrentPage } = useAppStore();
   const { bookmarkedQuestionIds, toggleBookmark } = useProgressStore();
   const { startSession } = useAssessmentStore();
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showStartDialog, setShowStartDialog] = useState(false);
@@ -87,10 +89,10 @@ function BookmarkList() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Bookmark className="h-6 w-6 text-teal-600" />
-            Bookmarked Questions
+            {t.bookmarks.title}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
-            Review questions you&apos;ve saved for later
+            {t.bookmarks.subtitle}
           </p>
         </div>
 
@@ -99,16 +101,16 @@ function BookmarkList() {
             <div className="p-3 rounded-full bg-muted w-fit mx-auto mb-3">
               <Bookmark className="h-8 w-8 text-muted-foreground" />
             </div>
-            <h3 className="font-semibold mb-1">No Bookmarked Questions</h3>
+            <h3 className="font-semibold mb-1">{t.bookmarks.noBookmarks}</h3>
             <p className="text-sm text-muted-foreground mb-4">
-              While taking assessments, tap the bookmark icon to save questions for later review.
+              {t.bookmarks.noBookmarksDesc}
             </p>
             <Button
               onClick={() => setCurrentPage('assessment')}
               className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
             >
               <Play className="h-4 w-4" />
-              Start an Assessment
+              {t.bookmarks.startAssessment}
             </Button>
           </CardContent>
         </Card>
@@ -132,7 +134,7 @@ function BookmarkList() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Bookmark className="h-6 w-6 text-teal-600" />
-            Bookmarked Questions
+            {t.bookmarks.title}
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
             {bookmarkedQuestions.length} question{bookmarkedQuestions.length !== 1 ? 's' : ''} saved
@@ -143,7 +145,7 @@ function BookmarkList() {
           className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
         >
           <Play className="h-4 w-4" />
-          Practice All
+          {t.bookmarks.startAssessment}
         </Button>
       </div>
 
@@ -151,7 +153,7 @@ function BookmarkList() {
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
-          placeholder="Search bookmarked questions..."
+          placeholder={t.bookmarks.subtitle}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="pl-9"
@@ -254,14 +256,14 @@ function BookmarkList() {
         className="w-full gap-2"
       >
         <Home className="h-4 w-4" />
-        Back to Home
+        {t.assessment.backToHome}
       </Button>
 
       {/* Start Assessment Dialog */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Practice Bookmarked Questions</DialogTitle>
+            <DialogTitle>{t.bookmarks.title}</DialogTitle>
             <DialogDescription>
               Start a practice assessment with your {bookmarkedQuestions.length} bookmarked
               questions. You&apos;ll see explanations after each answer.
@@ -276,7 +278,7 @@ function BookmarkList() {
               className="bg-teal-600 hover:bg-teal-700 text-white gap-2"
             >
               <Play className="h-4 w-4" />
-              Start Practice
+              {t.bookmarks.startAssessment}
             </Button>
           </DialogFooter>
         </DialogContent>

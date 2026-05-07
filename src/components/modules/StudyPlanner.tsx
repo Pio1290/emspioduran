@@ -23,6 +23,7 @@ import {
   Sparkles,
   AlertCircle,
 } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 
 interface StudyTask {
   id: string;
@@ -173,6 +174,7 @@ const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 export function StudyPlanner() {
+  const { t } = useTranslation();
   const [plans, setPlans] = useState<Record<string, DayPlan>>(loadPlans);
   const [viewMode, setViewMode] = useState<ViewMode>('week');
   const [weekOffset, setWeekOffset] = useState(0);
@@ -308,9 +310,9 @@ export function StudyPlanner() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <CalendarDays className="h-6 w-6" />
-              <h1 className="text-2xl font-bold ems-hero-text">Study Planner</h1>
+              <h1 className="text-2xl font-bold ems-hero-text">{t.planner.title}</h1>
             </div>
-            <p className="text-white/80 text-sm">Organize your TESDA EMS NC II preparation schedule</p>
+            <p className="text-white/80 text-sm">{t.planner.subtitle}</p>
           </div>
           <div className="flex items-center gap-2">
             <Badge className="bg-white/20 text-white border-0 gap-1">
@@ -346,7 +348,7 @@ export function StudyPlanner() {
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            Week
+            {t.planner.weekly}
           </button>
           <button
             onClick={() => setViewMode('month')}
@@ -356,7 +358,7 @@ export function StudyPlanner() {
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            Month
+            {t.planner.monthly}
           </button>
         </div>
 
@@ -374,7 +376,7 @@ export function StudyPlanner() {
             <ChevronRight className="h-4 w-4" />
           </Button>
           <Button variant="ghost" size="sm" className="text-teal-600" onClick={() => { setWeekOffset(0); setMonthYear({ year: new Date().getFullYear(), month: new Date().getMonth() }); }}>
-            Today
+            {t.planner.today}
           </Button>
         </div>
       </div>
@@ -470,7 +472,7 @@ export function StudyPlanner() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg flex items-center gap-2">
               <CalendarDays className="h-5 w-5 text-teal-600" />
-              {selectedDate === today ? 'Today' : new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+              {selectedDate === today ? t.planner.today : new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
             </CardTitle>
             <div className="flex items-center gap-2">
               <Button
@@ -480,7 +482,7 @@ export function StudyPlanner() {
                 onClick={() => setShowTemplatePicker(!showTemplatePicker)}
               >
                 <Sparkles className="h-3 w-3" />
-                Templates
+                {t.planner.templates}
               </Button>
               <Button
                 variant="outline"
@@ -496,7 +498,7 @@ export function StudyPlanner() {
                 }}
               >
                 <Plus className="h-3 w-3" />
-                Add Task
+                {t.planner.addTask}
               </Button>
             </div>
           </div>
@@ -544,8 +546,8 @@ export function StudyPlanner() {
           {selectedPlan.tasks.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <CalendarDays className="h-10 w-10 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">No study tasks planned for this day</p>
-              <p className="text-xs mt-1">Use templates or add tasks to start planning</p>
+              <p className="text-sm">{t.common.noResults}</p>
+              <p className="text-xs mt-1">&nbsp;</p>
             </div>
           ) : (
             <div className="space-y-2 max-h-80 overflow-y-auto custom-scrollbar">

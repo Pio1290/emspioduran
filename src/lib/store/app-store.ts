@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { Language } from '@/lib/i18n/types';
 
 export type Page = 'home' | 'assessment' | 'scenarios' | 'acronyms' | 'radio' | 'progress' | 'settings' | 'daily-challenge' | 'bookmarks' | 'achievements' | 'study-review' | 'practice-exam' | 'procedures' | 'study-stats' | 'leaderboard' | 'study-timer' | 'drug-reference' | 'procedure-simulation' | 'ems-calculator' | 'case-studies' | 'study-planner';
 
@@ -52,6 +53,10 @@ interface AppState {
   // Onboarding
   hasCompletedOnboarding: boolean;
   setHasCompletedOnboarding: (completed: boolean) => void;
+
+  // Language
+  language: Language;
+  setLanguage: (lang: Language) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -102,11 +107,16 @@ export const useAppStore = create<AppState>()(
       // Onboarding
       hasCompletedOnboarding: false,
       setHasCompletedOnboarding: (completed) => set({ hasCompletedOnboarding: completed }),
+
+      // Language
+      language: 'en' as Language,
+      setLanguage: (lang) => set({ language: lang }),
     }),
     {
       name: 'ems-app-settings',
       partialize: (state) => ({
         hasCompletedOnboarding: state.hasCompletedOnboarding,
+        language: state.language,
       }),
     }
   )

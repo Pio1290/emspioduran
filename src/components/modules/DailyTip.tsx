@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { Lightbulb, Share2, ChevronRight, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n';
 
 const emsTips: string[] = [
   'Always check scene safety before entering. Your safety comes first!',
@@ -56,6 +57,7 @@ function getDayOfYear(): number {
 }
 
 export function DailyTip() {
+  const { t, isFilipino } = useTranslation();
   const [tipOffset, setTipOffset] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -90,7 +92,7 @@ export function DailyTip() {
       <CardHeader className="p-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
         <CardTitle className="text-base font-bold flex items-center gap-2">
           <Sparkles className="h-5 w-5" />
-          Did You Know?
+          {isFilipino ? 'Alam Mo Ba?' : 'Did You Know?'}
         </CardTitle>
       </CardHeader>
 
@@ -116,7 +118,7 @@ export function DailyTip() {
         {/* Tip counter */}
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">
-            Tip {tipIndex + 1} of {emsTips.length}
+            Tip {tipIndex + 1} {isFilipino ? 'sa' : 'of'} {emsTips.length}
           </span>
           <div className="flex items-center gap-1.5">
             <div className="flex gap-0.5">
@@ -143,7 +145,7 @@ export function DailyTip() {
             className="text-xs gap-1.5 flex-1 min-h-[44px]"
           >
             <Share2 className="h-3.5 w-3.5" />
-            {copied ? 'Copied!' : 'Share Tip'}
+            {copied ? (isFilipino ? 'Nakopya!' : 'Copied!') : (isFilipino ? 'Ibahagi' : 'Share Tip')}
           </Button>
           <Button
             variant="default"
@@ -151,7 +153,7 @@ export function DailyTip() {
             onClick={handleNextTip}
             className="text-xs gap-1.5 flex-1 min-h-[44px] bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
           >
-            Next Tip
+            {isFilipino ? 'Susunod na Tip' : 'Next Tip'}
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>
         </div>

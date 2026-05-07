@@ -50,6 +50,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useAchievementStore } from '@/lib/store/achievement-store';
 import { useAppStore } from '@/lib/store/app-store';
+import { useTranslation } from '@/lib/i18n';
+import type { Language } from '@/lib/i18n/types';
 
 type FontSize = 'small' | 'medium' | 'large';
 
@@ -66,6 +68,7 @@ export function SettingsPage() {
   const { achievements, resetAchievements: resetAchievementsStore } = useAchievementStore();
   const { setHasCompletedOnboarding } = useAppStore();
   const { toast } = useToast();
+  const { t, language, setLanguage, isFilipino } = useTranslation();
 
   const isDark = theme === 'dark';
 
@@ -274,10 +277,10 @@ export function SettingsPage() {
       <div className="animate-ems-slide-up">
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Settings className="h-6 w-6 text-muted-foreground" />
-          Settings
+          {t.settings.title}
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Customize your study experience
+          {t.settings.subtitle}
         </p>
       </div>
 
@@ -293,26 +296,74 @@ export function SettingsPage() {
               </svg>
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-lg font-bold">Future EMT</h2>
-              <p className="text-teal-100 text-xs">TESDA EMS NC II Assessment Reviewer</p>
+              <h2 className="text-lg font-bold">{t.settings.futureEmt}</h2>
+              <p className="text-teal-100 text-xs">{t.settings.appSubtitle}</p>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3 mt-4">
             <div className="p-2.5 rounded-xl bg-white/15 text-center">
               <p className="text-xl font-bold">{totalQuestionsAnswered}</p>
-              <p className="text-[10px] text-teal-100">Questions</p>
+              <p className="text-[10px] text-teal-100">{t.settings.questions}</p>
             </div>
             <div className="p-2.5 rounded-xl bg-white/15 text-center">
               <p className="text-xl font-bold flex items-center justify-center gap-1">
                 {streakDays}<Flame className="h-4 w-4" />
               </p>
-              <p className="text-[10px] text-teal-100">Day Streak</p>
+              <p className="text-[10px] text-teal-100">{t.settings.dayStreak}</p>
             </div>
             <div className="p-2.5 rounded-xl bg-white/15 text-center">
               <p className="text-xl font-bold">{studyMinutes >= 60 ? `${Math.floor(studyMinutes / 60)}h` : `${studyMinutes}m`}</p>
-              <p className="text-[10px] text-teal-100">Study Time</p>
+              <p className="text-[10px] text-teal-100">{t.settings.studyTime}</p>
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Language */}
+      <Card className="animate-ems-slide-up stagger-1 shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-rose-100 to-red-100 dark:from-rose-900/40 dark:to-red-900/40">
+              <svg className="h-4 w-4 text-rose-600 dark:text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            {t.settings.language}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex gap-2">
+            {([
+              { code: 'en' as Language, label: t.settings.english, flag: '🇺🇸', desc: 'English' },
+              { code: 'fil' as Language, label: t.settings.filipinoTagalog, flag: '🇵🇭', desc: 'Filipino' },
+            ]).map((lang) => (
+              <button
+                key={lang.code}
+                onClick={() => setLanguage(lang.code)}
+                className={`flex-1 p-3 rounded-xl border-2 transition-all duration-200 text-center ${
+                  language === lang.code
+                    ? 'border-teal-500 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20 shadow-md shadow-teal-500/10'
+                    : 'border-transparent bg-muted/50 hover:border-teal-200 dark:hover:border-teal-800'
+                }`}
+              >
+                <span className="text-2xl block mb-1">{lang.flag}</span>
+                <span className={`font-medium text-sm block ${language === lang.code ? 'ems-gradient-text' : 'text-muted-foreground'}`}>
+                  {lang.label}
+                </span>
+                <span className="text-[10px] text-muted-foreground block mt-0.5">{lang.desc}</span>
+              </button>
+            ))}
+          </div>
+          {isFilipino && (
+            <div className="p-2.5 rounded-xl bg-gradient-to-r from-rose-50/50 to-red-50/50 dark:from-rose-950/20 dark:to-red-950/20 border border-rose-200/50 dark:border-rose-800/30">
+              <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                <span>🇵🇭</span>
+                Ang interface ay naka-set sa Filipino/Tagalog. Ang ilang terminong medikal ay mananatili sa English.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -327,7 +378,7 @@ export function SettingsPage() {
                 <Sun className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               )}
             </div>
-            Appearance
+            {t.settings.appearance}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -340,10 +391,10 @@ export function SettingsPage() {
               </div>
               <div>
                 <Label htmlFor="dark-mode" className="cursor-pointer font-medium">
-                  Dark Mode
+                  {t.settings.darkMode}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  {isDark ? 'Easy on the eyes' : 'Bright and clear'}
+                  {isDark ? t.settings.easyOnEyes : t.settings.brightAndClear}
                 </p>
               </div>
             </div>
@@ -364,9 +415,9 @@ export function SettingsPage() {
                   <Type className="h-4 w-4 text-teal-600 dark:text-teal-400" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium">Question Font Size</p>
+                  <p className="text-sm font-medium">{t.settings.questionFontSize}</p>
                   <p className="text-xs text-muted-foreground">
-                    Adjust text size for questions
+                    {t.settings.adjustTextSize}
                   </p>
                 </div>
               </div>
@@ -400,7 +451,7 @@ export function SettingsPage() {
             <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-100 to-yellow-100 dark:from-amber-900/40 dark:to-yellow-900/40">
               <Bell className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </div>
-            Study Preferences
+            {t.settings.studyPreferences}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -412,10 +463,10 @@ export function SettingsPage() {
               </div>
               <div>
                 <Label htmlFor="study-reminder" className="cursor-pointer font-medium">
-                  Study Reminder
+                  {t.settings.studyReminder}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  {studyReminder ? `Daily reminder at ${reminderTime}` : 'Get reminded to study daily'}
+                  {studyReminder ? `${t.settings.dailyReminderAt} ${reminderTime}` : t.settings.getReminded}
                 </p>
               </div>
             </div>
@@ -429,7 +480,7 @@ export function SettingsPage() {
           {/* Reminder Time (visible when reminder is on) */}
           {studyReminder && (
             <div className="flex items-center justify-between p-2 rounded-xl animate-ems-slide-up">
-              <span className="text-sm text-muted-foreground">Reminder Time</span>
+              <span className="text-sm text-muted-foreground">{t.settings.reminderTime}</span>
               <input
                 type="time"
                 value={reminderTime}
@@ -448,7 +499,7 @@ export function SettingsPage() {
             <div className="p-1.5 rounded-lg bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
               <Smartphone className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             </div>
-            App Settings
+            {t.settings.appSettings}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -464,14 +515,14 @@ export function SettingsPage() {
                 </div>
               )}
               <div>
-                <p className="text-sm font-medium">Connection Status</p>
+                <p className="text-sm font-medium">{t.settings.connectionStatus}</p>
                 <p className="text-xs text-muted-foreground">
-                  {isOnline ? 'Online — all features available' : 'Offline — using cached content'}
+                  {isOnline ? t.settings.onlineAllFeatures : t.settings.offlineCached}
                 </p>
               </div>
             </div>
             <Badge variant={isOnline ? 'default' : 'destructive'} className={`text-xs ${isOnline ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-0' : ''}`}>
-              {isOnline ? 'Online' : 'Offline'}
+              {isOnline ? t.app.online : t.app.offline}
             </Badge>
           </div>
 
@@ -483,16 +534,16 @@ export function SettingsPage() {
                 <Shield className="h-4 w-4 text-teal-500" />
               </div>
               <div>
-                <p className="text-sm font-medium">Offline Support</p>
+                <p className="text-sm font-medium">{t.settings.offlineSupport}</p>
                 <p className="text-xs text-muted-foreground">
                   {offlineReady
-                    ? 'Content cached for offline use'
-                    : 'Caching in progress...'}
+                    ? t.settings.contentCached
+                    : t.settings.cachingInProgress}
                 </p>
               </div>
             </div>
             <Badge variant="secondary" className={`text-xs ${offlineReady ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-0' : ''}`}>
-              {offlineReady ? 'Ready' : 'Pending'}
+              {offlineReady ? t.settings.ready : t.settings.pending}
             </Badge>
           </div>
 
@@ -505,9 +556,9 @@ export function SettingsPage() {
                 <Compass className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               </div>
               <div>
-                <p className="text-sm font-medium">Restart Tour</p>
+                <p className="text-sm font-medium">{t.settings.restartTour}</p>
                 <p className="text-xs text-muted-foreground">
-                  Replay the onboarding guide
+                  {t.settings.replayOnboarding}
                 </p>
               </div>
             </div>
@@ -517,7 +568,7 @@ export function SettingsPage() {
               className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/20 gap-1"
             >
               <Compass className="h-3.5 w-3.5" />
-              Restart
+              {t.settings.restart}
             </Button>
           </div>
 
@@ -530,13 +581,13 @@ export function SettingsPage() {
                 <Download className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               </div>
               <div>
-                <p className="text-sm font-medium">Install App</p>
+                <p className="text-sm font-medium">{t.settings.installApp}</p>
                 <p className="text-xs text-muted-foreground">
                   {isInstalled
-                    ? 'App is installed on your device'
+                    ? t.settings.installedOnDevice
                     : isInstallable
-                    ? 'Install for offline access'
-                    : 'Open in a supported browser to install'}
+                    ? t.settings.installForOffline
+                    : t.settings.openSupportedBrowser}
                 </p>
               </div>
             </div>
@@ -552,7 +603,7 @@ export function SettingsPage() {
             )}
             {isInstalled && (
               <Badge className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-0">
-                ✓ Installed
+                ✓ {t.settings.ready}
               </Badge>
             )}
           </div>
@@ -566,11 +617,11 @@ export function SettingsPage() {
             <div className="p-1.5 rounded-lg bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
               <Database className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             </div>
-            Data Management
+            {t.settings.dataManagement}
           </CardTitle>
           {lastBackupDate && (
             <CardDescription className="text-xs">
-              Last backup: {new Date(lastBackupDate).toLocaleDateString()} at {new Date(lastBackupDate).toLocaleTimeString()}
+              {t.settings.lastBackup}: {new Date(lastBackupDate).toLocaleDateString()} at {new Date(lastBackupDate).toLocaleTimeString()}
             </CardDescription>
           )}
         </CardHeader>
@@ -582,9 +633,9 @@ export function SettingsPage() {
                 <Download className="h-4 w-4 text-teal-600 dark:text-teal-400" />
               </div>
               <div>
-                <p className="text-sm font-medium">Export Data</p>
+                <p className="text-sm font-medium">{t.settings.exportData}</p>
                 <p className="text-xs text-muted-foreground">
-                  Download a backup of all your study progress
+                  {t.settings.downloadBackup}
                 </p>
               </div>
             </div>
@@ -595,7 +646,7 @@ export function SettingsPage() {
               className="text-teal-600 dark:text-teal-400 border-teal-200 dark:border-teal-800 hover:bg-teal-50 dark:hover:bg-teal-950/20 gap-1"
             >
               <Download className="h-3.5 w-3.5" />
-              Export
+              {t.settings.export}
             </Button>
           </div>
 
@@ -606,9 +657,9 @@ export function SettingsPage() {
                 <Upload className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               </div>
               <div>
-                <p className="text-sm font-medium">Import Data</p>
+                <p className="text-sm font-medium">{t.settings.importData}</p>
                 <p className="text-xs text-muted-foreground">
-                  Restore from a previously exported backup
+                  {t.settings.restoreBackup}
                 </p>
               </div>
             </div>
@@ -619,7 +670,7 @@ export function SettingsPage() {
               className="text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800 hover:bg-amber-50 dark:hover:bg-amber-950/20 gap-1"
             >
               <Upload className="h-3.5 w-3.5" />
-              Import
+              {t.settings.import}
             </Button>
           </div>
 
@@ -632,9 +683,9 @@ export function SettingsPage() {
                 <Trash2 className="h-4 w-4 text-red-500" />
               </div>
               <div>
-                <p className="text-sm font-medium">Reset Achievements</p>
+                <p className="text-sm font-medium">{t.settings.resetAchievements}</p>
                 <p className="text-xs text-muted-foreground">
-                  {unlockedCount} of {achievements.length} unlocked — clear all progress
+                  {unlockedCount} of {achievements.length} {t.settings.unlocked} — {t.settings.clearAllProgress}
                 </p>
               </div>
             </div>
@@ -645,7 +696,7 @@ export function SettingsPage() {
               className="text-red-600 dark:text-red-400 border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-950/20 gap-1"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Reset
+              {t.settings.reset}
             </Button>
           </div>
         </CardContent>
@@ -658,7 +709,7 @@ export function SettingsPage() {
             <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-100 to-orange-100 dark:from-indigo-900/40 dark:to-purple-900/40">
               {isDark ? <Moon className="h-4 w-4 text-indigo-400" /> : <Sun className="h-4 w-4 text-amber-600" />}
             </div>
-            Theme Preview
+            {t.settings.themePreview}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -675,7 +726,7 @@ export function SettingsPage() {
                   <div className="h-1.5 flex-1 bg-gray-100 rounded" />
                 </div>
               </div>
-              <p className="text-xs text-center mt-1.5 font-medium">Light</p>
+              <p className="text-xs text-center mt-1.5 font-medium">{t.settings.light}</p>
             </div>
             <div
               className={`ems-theme-preview rounded-xl p-3 cursor-pointer ${isDark ? 'border-teal-500 shadow-md shadow-teal-500/10' : ''}`}
@@ -689,7 +740,7 @@ export function SettingsPage() {
                   <div className="h-1.5 flex-1 bg-gray-800 rounded" />
                 </div>
               </div>
-              <p className="text-xs text-center mt-1.5 font-medium">Dark</p>
+              <p className="text-xs text-center mt-1.5 font-medium">{t.settings.dark}</p>
             </div>
           </div>
         </CardContent>
@@ -702,7 +753,7 @@ export function SettingsPage() {
             <div className="p-1.5 rounded-lg bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
               <Sparkles className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             </div>
-            What&apos;s New
+            {t.settings.whatsNew}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2.5">
@@ -731,14 +782,14 @@ export function SettingsPage() {
             <div className="p-1.5 rounded-lg bg-gradient-to-br from-slate-100 to-gray-100 dark:from-slate-800/40 dark:to-gray-800/40">
               <Info className="h-4 w-4 text-slate-600 dark:text-slate-400" />
             </div>
-            About
+            {t.settings.about}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">App Name</span>
+              <span className="text-sm text-muted-foreground">{t.settings.appName}</span>
             </div>
             <span className="text-sm font-medium">EMS NC II Reviewer</span>
           </div>
@@ -746,7 +797,7 @@ export function SettingsPage() {
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-2">
               <Code className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Version</span>
+              <span className="text-sm text-muted-foreground">{t.settings.version}</span>
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="text-xs">2.0.0</Badge>
@@ -764,43 +815,41 @@ export function SettingsPage() {
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Questions</span>
+              <span className="text-sm text-muted-foreground">{t.settings.questions}</span>
             </div>
-            <span className="text-sm font-medium">{totalQuestionsAnswered} answered</span>
+            <span className="text-sm font-medium">{totalQuestionsAnswered} {t.settings.answeredCount}</span>
           </div>
           <Separator />
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Scenarios</span>
+              <span className="text-sm text-muted-foreground">{t.nav.scenarios}</span>
             </div>
-            <span className="text-sm font-medium">{scenarioAttempts.length} completed</span>
+            <span className="text-sm font-medium">{scenarioAttempts.length} {t.settings.scenariosCompleted}</span>
           </div>
           <Separator />
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Study Time</span>
+              <span className="text-sm text-muted-foreground">{t.settings.studyTimeMinutes}</span>
             </div>
             <span className="text-sm font-medium">
-              {Math.floor(totalStudyTimeSeconds / 60)} minutes
+              {Math.floor(totalStudyTimeSeconds / 60)} {t.settings.minutes}
             </span>
           </div>
           <Separator />
           <div className="p-3 rounded-xl bg-muted/30">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              A comprehensive study tool designed for aspiring Emergency Medical Services professionals
-              preparing for the TESDA NC II certification exam. Features 200+ questions across 10 categories,
-              interactive scenarios, acronym flashcards, radio communication guides, and daily challenges.
+              {t.settings.appDescription}
             </p>
           </div>
           <Separator />
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Credits</span>
+              <span className="text-sm text-muted-foreground">{t.settings.credits}</span>
             </div>
-            <span className="text-xs text-muted-foreground">Built for Filipino EMS students</span>
+            <span className="text-xs text-muted-foreground">{t.settings.builtForFilipino}</span>
           </div>
         </CardContent>
       </Card>
@@ -818,11 +867,13 @@ export function SettingsPage() {
             </span>
           </div>
           <p className="text-xs text-muted-foreground text-center max-w-xs">
-            Built for offline-capable study and review. Designed to help aspiring Emergency Medical Services professionals prepare for TESDA NC II certification.
+            {isFilipino
+              ? 'Ginawa para sa offline-capable na pag-aaral at pagsuri. Dinisenyo upang tulungan ang mga nangangarap na maging Emergency Medical Services professionals na maghanda sa TESDA NC II certification.'
+              : 'Built for offline-capable study and review. Designed to help aspiring Emergency Medical Services professionals prepare for TESDA NC II certification.'}
           </p>
           <div className="flex items-center gap-1 text-xs text-muted-foreground/60">
             <Heart className="h-3 w-3 text-red-400 fill-red-400" />
-            Made for Filipino EMS students
+            {isFilipino ? 'Ginawa para sa mga Pilipinong EMS estudyante' : 'Made for Filipino EMS students'}
           </div>
         </div>
       </div>
@@ -833,20 +884,19 @@ export function SettingsPage() {
           <DialogHeader>
             <DialogTitle className="text-red-600 dark:text-red-400 flex items-center gap-2">
               <Trash2 className="h-5 w-5" />
-              Reset All Achievements?
+              {t.settings.resetAllAchievements}
             </DialogTitle>
             <DialogDescription>
-              This will lock all {unlockedCount} unlocked achievements and clear your progress.
-              You will need to earn them again through normal use. This cannot be undone.
+              {t.settings.resetWarning}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setShowResetAchievementsDialog(false)}>
-              Cancel
+              {t.settings.cancel}
             </Button>
             <Button variant="destructive" onClick={handleResetAchievements} className="gap-1">
               <Trash2 className="h-4 w-4" />
-              Reset Achievements
+              {t.settings.resetAchievementsBtn}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -858,17 +908,16 @@ export function SettingsPage() {
           <DialogHeader>
             <DialogTitle className="text-amber-600 dark:text-amber-400 flex items-center gap-2">
               <AlertTriangle className="h-5 w-5" />
-              Restore Backup Data?
+              {t.settings.restoreBackupData}
             </DialogTitle>
             <DialogDescription>
-              This will overwrite your current study progress, achievements, bookmarks, and all other app data with the data from the backup file.
-              This action cannot be undone.
+              {t.settings.restoreWarning}
             </DialogDescription>
           </DialogHeader>
           {pendingImportData && (
             <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
               <p className="text-xs font-medium text-amber-800 dark:text-amber-300 mb-1">
-                Backup contains:
+                {t.settings.backupContains}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {Object.keys(pendingImportData).map((key) => (
@@ -882,14 +931,14 @@ export function SettingsPage() {
           )}
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => { setShowImportDialog(false); setPendingImportData(null); }}>
-              Cancel
+              {t.settings.cancel}
             </Button>
             <Button
               onClick={handleConfirmImport}
               className="gap-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
             >
               <Upload className="h-4 w-4" />
-              Restore Backup
+              {t.settings.restoreBackupBtn}
             </Button>
           </DialogFooter>
         </DialogContent>

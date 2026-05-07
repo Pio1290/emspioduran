@@ -36,6 +36,8 @@ import { useMounted } from '@/hooks/use-mounted';
 import { questionCategories } from '@/lib/data';
 import { QuickQuiz } from '@/components/modules/QuickQuiz';
 import { DailyTip } from '@/components/modules/DailyTip';
+import { useTranslation } from '@/lib/i18n';
+import type { Translations } from '@/lib/i18n';
 
 // EMS Motivational Quotes - date-based selection
 const motivationalQuotes = [
@@ -53,11 +55,11 @@ const motivationalQuotes = [
   { text: "Competence builds confidence; confidence builds calm; calm saves lives.", author: "Emergency Care Principle" },
 ];
 
-function getGreeting(): string {
+function getGreeting(t: Translations['home']): string {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning';
-  if (hour < 18) return 'Good Afternoon';
-  return 'Good Evening';
+  if (hour < 12) return t.goodMorning;
+  if (hour < 18) return t.goodAfternoon;
+  return t.goodEvening;
 }
 
 function getDailyQuote(): { text: string; author: string } {
@@ -90,6 +92,7 @@ function generateParticles(count: number): { x: number; y: number; delay: number
 export function HomePage() {
   const { setCurrentPage } = useAppStore();
   const mounted = useMounted();
+  const { t } = useTranslation();
   const {
     totalQuestionsAnswered,
     correctAnswers,
@@ -141,29 +144,29 @@ export function HomePage() {
 
   const quickActions = [
     {
-      label: 'Start Assessment',
-      description: 'Test your knowledge',
+      label: t.home.startAssessment,
+      description: t.home.testYourKnowledge,
       icon: ClipboardCheck,
       page: 'assessment' as const,
       color: 'from-teal-500 to-emerald-600',
     },
     {
-      label: 'Pre-Hospital Scenarios',
-      description: 'Practice decision-making',
+      label: t.home.preHospitalScenarios,
+      description: t.home.practiceDecisionMaking,
       icon: Activity,
       page: 'scenarios' as const,
       color: 'from-red-500 to-rose-600',
     },
     {
-      label: 'EMS Acronyms',
-      description: 'Learn key abbreviations',
+      label: t.home.emsAcronyms,
+      description: t.home.learnKeyAbbreviations,
       icon: BookOpen,
       page: 'acronyms' as const,
       color: 'from-amber-500 to-orange-600',
     },
     {
-      label: 'Radio Comms',
-      description: 'Communication protocols',
+      label: t.home.radioComms,
+      description: t.home.communicationProtocols,
       icon: Radio,
       page: 'radio' as const,
       color: 'from-violet-500 to-purple-600',
@@ -218,18 +221,17 @@ export function HomePage() {
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold mb-1 ems-hero-text">
-                🚑 {getGreeting()}, Future EMT!
+                🚑 {getGreeting(t.home)}, {t.home.greeting}
               </h1>
               <p className="text-teal-100 text-sm md:text-base">
-                Prepare for your TESDA Emergency Medical Services NC II certification
-                with interactive quizzes, scenarios, and study guides.
+                {t.home.subtitle}
               </p>
             </div>
           </div>
           {!isOnline && (
             <div className="mt-3 flex items-center gap-2 bg-white/10 rounded-lg px-3 py-2 text-sm">
               <WifiOff className="h-4 w-4" />
-              <span>You&apos;re offline — cached content still available</span>
+              <span>{t.home.offlineNotice}</span>
             </div>
           )}
         </CardContent>
@@ -267,9 +269,9 @@ export function HomePage() {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm">Continue Where You Left Off</h3>
+                <h3 className="font-semibold text-sm">{t.home.continueWhereLeftOff}</h3>
                 <p className="text-xs text-muted-foreground">
-                  Last studied: <span className="font-medium text-teal-700 dark:text-teal-400">{lastStudiedCategory}</span>
+                  {t.home.lastStudied}: <span className="font-medium text-teal-700 dark:text-teal-400">{lastStudiedCategory}</span>
                   {lastStudyDate && (
                     <span> — {new Date(lastStudyDate).toLocaleDateString()}</span>
                   )}
@@ -308,10 +310,10 @@ export function HomePage() {
                 <div className="p-1.5 rounded-md bg-teal-50 dark:bg-teal-900/30 group-hover:scale-110 transition-transform">
                   <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
                 </div>
-                <span className="text-xs text-muted-foreground font-medium">Answered</span>
+                <span className="text-xs text-muted-foreground font-medium">{t.home.answered}</span>
               </div>
               <p className="text-2xl font-bold ems-stat-gradient relative">{totalQuestionsAnswered}</p>
-              <p className="text-xs text-muted-foreground relative">questions total</p>
+              <p className="text-xs text-muted-foreground relative">{t.home.questionsTotal}</p>
             </Card>
 
             <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group relative overflow-hidden">
@@ -320,11 +322,11 @@ export function HomePage() {
                 <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform">
                   <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 </div>
-                <span className="text-xs text-muted-foreground font-medium">Accuracy</span>
+                <span className="text-xs text-muted-foreground font-medium">{t.home.accuracy}</span>
               </div>
               <p className="text-2xl font-bold ems-stat-gradient relative">{accuracy}%</p>
               <p className="text-xs text-muted-foreground relative">
-                {correctAnswers}/{totalQuestionsAnswered} correct
+                {correctAnswers}/{totalQuestionsAnswered} {t.home.correct}
               </p>
             </Card>
 
@@ -334,10 +336,10 @@ export function HomePage() {
                 <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30 group-hover:scale-110 transition-transform">
                   <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
                 </div>
-                <span className="text-xs text-muted-foreground font-medium">Streak</span>
+                <span className="text-xs text-muted-foreground font-medium">{t.home.streak}</span>
               </div>
               <p className="text-2xl font-bold ems-stat-gradient relative">{streakDays}</p>
-              <p className="text-xs text-muted-foreground relative">day{streakDays !== 1 ? 's' : ''}</p>
+              <p className="text-xs text-muted-foreground relative">{streakDays !== 1 ? t.home.days : t.home.day}</p>
             </Card>
 
             <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group relative overflow-hidden">
@@ -346,10 +348,10 @@ export function HomePage() {
                 <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-900/30 group-hover:scale-110 transition-transform">
                   <Clock className="h-4 w-4 text-sky-500 dark:text-sky-400" />
                 </div>
-                <span className="text-xs text-muted-foreground font-medium">Study Time</span>
+                <span className="text-xs text-muted-foreground font-medium">{t.home.studyTime}</span>
               </div>
               <p className="text-2xl font-bold ems-stat-gradient relative">{studyDisplay}</p>
-              <p className="text-xs text-muted-foreground relative">total time</p>
+              <p className="text-xs text-muted-foreground relative">{t.home.totalTime}</p>
             </Card>
           </div>
         )}
@@ -379,15 +381,15 @@ export function HomePage() {
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-sm flex items-center gap-1.5">
-                  Daily Challenge
+                  {t.home.dailyChallenge}
                   {dailyCompleted && (
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   )}
                 </h3>
                 <p className="text-xs text-muted-foreground">
                   {dailyCompleted
-                    ? "Today's challenge completed! ✓"
-                    : "Today's challenge awaits!"}
+                    ? t.home.todayCompleted
+                    : t.home.todayAwaits}
                 </p>
               </div>
               <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -395,7 +397,7 @@ export function HomePage() {
             {currentStreak > 0 && (
               <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Flame className={`h-3.5 w-3.5 text-orange-500 ${currentStreak >= 3 ? 'animate-ems-fire' : ''}`} />
-                <span>{currentStreak} day streak</span>
+                <span>{currentStreak} {t.home.dayStreak}</span>
               </div>
             )}
           </CardContent>
@@ -412,11 +414,11 @@ export function HomePage() {
                 <Bookmark className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-sm">Bookmarked Questions</h3>
+                <h3 className="font-semibold text-sm">{t.home.bookmarkedQuestions}</h3>
                 <p className="text-xs text-muted-foreground">
                   {bookmarkedQuestionIds.length > 0
-                    ? `${bookmarkedQuestionIds.length} question${bookmarkedQuestionIds.length !== 1 ? 's' : ''} saved`
-                    : 'Save questions for later'}
+                    ? `${bookmarkedQuestionIds.length} ${t.home.questionsSaved}`
+                    : t.home.saveQuestionsLater}
                 </p>
               </div>
               <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
@@ -429,7 +431,7 @@ export function HomePage() {
       <div>
         <h2 className="text-lg font-semibold mb-3 flex items-center gap-2 ems-section-heading">
           <TrendingUp className="h-5 w-5 ems-gradient-text" />
-          Quick Actions
+          {t.home.quickActions}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 ems-card-group">
           {quickActions.map((action) => (
@@ -491,10 +493,10 @@ export function HomePage() {
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-sm flex items-center gap-1.5">
                   <Target className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                  Exam Readiness
+                  {t.home.examReadiness}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {accuracy >= 80 ? 'You\'re well prepared!' : accuracy >= 60 ? 'Almost there, keep going!' : accuracy >= 40 ? 'More practice needed' : 'Just getting started'}
+                  {accuracy >= 80 ? t.home.wellPrepared : accuracy >= 60 ? t.home.almostThere : accuracy >= 40 ? t.home.morePracticeNeeded : t.home.justGettingStarted}
                 </p>
                 <div className="mt-2">
                   <Badge
@@ -502,7 +504,7 @@ export function HomePage() {
                       accuracy >= 80 ? 'ems-grade-outstanding' : accuracy >= 60 ? 'ems-grade-very-good' : accuracy >= 40 ? 'ems-grade-good' : accuracy >= 20 ? 'ems-grade-fair' : 'ems-grade-needs-improvement'
                     }`}
                   >
-                    {accuracy >= 80 ? 'Outstanding' : accuracy >= 60 ? 'Very Good' : accuracy >= 40 ? 'Good' : accuracy >= 20 ? 'Fair' : 'Needs Work'}
+                    {accuracy >= 80 ? t.home.outstanding : accuracy >= 60 ? t.home.veryGood : accuracy >= 40 ? t.home.good : accuracy >= 20 ? t.home.fair : t.home.needsWork}
                   </Badge>
                 </div>
               </div>
@@ -540,10 +542,10 @@ export function HomePage() {
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-sm flex items-center gap-1.5">
                   <Zap className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-                  Today&apos;s Progress
+                  {t.home.todaysProgress}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Daily goal: 10 questions
+                  {t.home.dailyGoal}
                 </p>
                 <div className="mt-2">
                   <Progress
@@ -585,7 +587,7 @@ export function HomePage() {
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-semibold flex items-center gap-2">
             <Trophy className="h-5 w-5 text-amber-500" />
-            Achievements
+            {t.home.achievements}
           </h2>
           <Button
             variant="ghost"
@@ -593,7 +595,7 @@ export function HomePage() {
             onClick={() => setCurrentPage('achievements')}
             className="text-xs gap-1 text-teal-600 dark:text-teal-400"
           >
-            View All
+            {t.home.viewAll}
             <ArrowRight className="h-3 w-3" />
           </Button>
         </div>
@@ -603,7 +605,7 @@ export function HomePage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium">
-                {unlockedAchievements}/{totalAchievements} Unlocked
+                {unlockedAchievements}/{totalAchievements} {t.home.unlocked}
               </span>
               <span className="text-sm font-semibold text-amber-600 dark:text-amber-400">
                 {achievementPct}%
@@ -641,14 +643,14 @@ export function HomePage() {
           <Card>
             <CardContent className="p-4 text-center">
               <p className="text-sm text-muted-foreground">
-                Start answering questions to unlock your first achievement!
+                {t.home.startAnswering}
               </p>
               <Button
                 variant="link"
                 onClick={() => setCurrentPage('assessment')}
                 className="text-teal-600 dark:text-teal-400 text-sm mt-1"
               >
-                Start an Assessment
+                {t.home.startAssessment}
               </Button>
             </CardContent>
           </Card>
@@ -658,7 +660,7 @@ export function HomePage() {
       {/* Category Progress */}
       <div>
         <h2 className="text-lg font-semibold mb-3 flex items-center gap-2 ems-section-heading ems-gradient-text">
-          📊 Category Progress
+          📊 {t.home.categoryProgress}
         </h2>
         <Card className="overflow-hidden ems-glow-hover">
           <div className="absolute inset-0 ems-dot-pattern opacity-30 pointer-events-none" />
@@ -678,7 +680,7 @@ export function HomePage() {
                         variant="secondary"
                         className="text-xs"
                       >
-                        {stats.total} attempted
+                        {stats.total} {t.home.attempted}
                       </Badge>
                       <span className="text-xs font-semibold text-teal-600 dark:text-teal-400 w-10 text-right">
                         {stats.total > 0 ? `${percentage}%` : '—'}
@@ -695,7 +697,7 @@ export function HomePage() {
             })}
             {Object.keys(categoryStats).length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-4">
-                No questions attempted yet. Start an assessment to track your progress!
+                {t.home.noQuestionsYet}
               </p>
             )}
           </CardContent>
@@ -729,9 +731,9 @@ export function HomePage() {
                 <Download className="h-5 w-5 text-teal-600 dark:text-teal-400" />
               </div>
               <div className="flex-1">
-                <h3 className="font-semibold text-sm">Install for Offline Access</h3>
+                <h3 className="font-semibold text-sm">{t.home.installOffline}</h3>
                 <p className="text-xs text-muted-foreground">
-                  Study anywhere, even without internet connection
+                  {t.home.studyAnywhere}
                 </p>
               </div>
               <Button
@@ -739,7 +741,7 @@ export function HomePage() {
                 size="sm"
                 className="bg-teal-600 hover:bg-teal-700 text-white ems-press-down ems-focus-ring"
               >
-                Install
+                {t.home.install}
               </Button>
             </div>
           </CardContent>

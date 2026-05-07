@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { useTranslation } from '@/lib/i18n';
 
 // ==========================================
 // Types
@@ -590,6 +591,7 @@ function CaseStudyPlayer({ caseStudy, onComplete, onBack }: {
   onComplete: (scores: number[], time: number) => void;
   onBack: () => void;
 }) {
+  const { t } = useTranslation();
   const [phase, setPhase] = useState(0);
   const [phaseAnswers, setPhaseAnswers] = useState<number[]>([]);
   const [selectedTreatments, setSelectedTreatments] = useState<Set<number>>(new Set());
@@ -764,7 +766,7 @@ function CaseStudyPlayer({ caseStudy, onComplete, onBack }: {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Activity className="h-4 w-4 text-teal-500" /> Vital Signs
+              <Activity className="h-4 w-4 text-teal-500" /> {t.caseStudies.vitalSigns}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4">
@@ -778,7 +780,7 @@ function CaseStudyPlayer({ caseStudy, onComplete, onBack }: {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Syringe className="h-4 w-4 text-teal-500" /> Select Correct Treatments
+              <Syringe className="h-4 w-4 text-teal-500" /> {t.caseStudies.treatment}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 space-y-2">
@@ -910,6 +912,7 @@ function CaseComplete({ caseStudy, scores, time }: {
 // Main Component
 // ==========================================
 export function CaseStudies() {
+  const { t } = useTranslation();
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
   const [completedCase, setCompletedCase] = useState<string | null>(null);
   const [finalScores, setFinalScores] = useState<number[]>([]);
@@ -943,7 +946,7 @@ export function CaseStudies() {
             setSelectedCase(null);
           }}
         >
-          Back to Case Studies
+          Back to {t.caseStudies.title}
         </Button>
       </div>
     );
@@ -982,8 +985,8 @@ export function CaseStudies() {
             <FileText className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">Interactive Case Studies</h1>
-            <p className="text-white/80 text-sm">Walk through real EMS scenarios step by step</p>
+            <h1 className="text-xl font-bold">{t.caseStudies.title}</h1>
+            <p className="text-white/80 text-sm">{t.caseStudies.subtitle}</p>
           </div>
         </div>
       </div>
@@ -992,7 +995,7 @@ export function CaseStudies() {
       <Card>
         <CardContent className="p-4">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Completed</span>
+            <span className="text-muted-foreground">{t.caseStudies.assessment}</span>
             <span className="font-bold text-teal-600 dark:text-teal-400">
               {Object.keys(progress).filter((k) => progress[k]?.completed).length} / {CASE_STUDIES.length}
             </span>

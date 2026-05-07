@@ -22,6 +22,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { questions, questionCategories, difficultyLevels } from '@/lib/data';
+import { useTranslation } from '@/lib/i18n';
 
 const categoryColorMap: Record<string, { bg: string; border: string; dot: string; text: string }> = {
   'Patient Assessment': { bg: 'bg-teal-50 dark:bg-teal-950/20', border: 'border-teal-300 dark:border-teal-700', dot: 'bg-teal-500', text: 'text-teal-700 dark:text-teal-400' },
@@ -55,6 +56,7 @@ export function StudyReview() {
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const { t } = useTranslation();
 
   const toggleCategory = (category: string) => {
     setSelectedCategories((prev) =>
@@ -126,17 +128,17 @@ export function StudyReview() {
       <div className="p-4 space-y-4 animate-ems-slide-up">
         <div className="flex items-center gap-2">
           <GraduationCap className="h-6 w-6 text-teal-600 shrink-0" />
-          <h1 className="text-2xl font-bold text-foreground">Study Review</h1>
+          <h1 className="text-2xl font-bold text-foreground">{t.studyReview.title}</h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Browse all {questions.length} questions with answers and explanations visible
+          {t.studyReview.subtitle}
         </p>
 
         {/* Search bar */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search questions, explanations, or keywords..."
+            placeholder={t.studyReview.search}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500"
@@ -156,7 +158,7 @@ export function StudyReview() {
             }
           >
             <Filter className="h-3.5 w-3.5" />
-            Filters
+            {t.studyReview.filter}
             {(selectedCategories.length > 0 || selectedDifficulty.length > 0) && (
               <Badge variant="secondary" className="ml-1 h-5 w-5 p-0 flex items-center justify-center text-xs bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-400">
                 {selectedCategories.length + selectedDifficulty.length}
@@ -173,12 +175,12 @@ export function StudyReview() {
             {showAllAnswers ? (
               <>
                 <EyeOff className="h-3.5 w-3.5" />
-                Hide All
+                {t.studyReview.collapseAll}
               </>
             ) : (
               <>
                 <Eye className="h-3.5 w-3.5" />
-                Show All
+                {t.studyReview.expandAll}
               </>
             )}
           </Button>
@@ -264,9 +266,9 @@ export function StudyReview() {
         {filteredQuestions.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <BookOpen className="h-12 w-12 text-muted-foreground/50 mb-4" />
-            <p className="text-lg font-medium text-muted-foreground">No questions found</p>
+            <p className="text-lg font-medium text-muted-foreground">{t.common.noResults}</p>
             <p className="text-sm text-muted-foreground/70 mt-1">
-              Try adjusting your search or filters
+              {t.studyReview.subtitle}
             </p>
           </div>
         ) : (

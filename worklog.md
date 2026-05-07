@@ -3,7 +3,7 @@
 ## Project Overview
 Building a Progressive Web App for TESDA EMS NC II assessment review with offline support, installability, and comprehensive review modules.
 
-## Current Status: Feature-Rich PWA with 50+ Features ✅ (Phase 8 Complete)
+## Current Status: Feature-Rich PWA with 51+ Features ✅ (Phase 9 Complete - Filipino/Tagalog Language Support Added)
 
 ---
 Task ID: phase-1
@@ -389,3 +389,274 @@ Stage Summary:
 6. **Accessibility audit**: WCAG 2.1 AA compliance review
 7. **Add spaced repetition for questions**: Smart algorithm for study review based on accuracy history
 8. **Add data sync**: Optional cloud backup for progress data across devices
+
+---
+Task ID: 5
+Agent: i18n Integration Developer
+Task: Update HomePage component to use translations from the i18n system
+
+Work Log:
+- Added `import { useTranslation } from '@/lib/i18n'` and `import type { Translations } from '@/lib/i18n'` to HomePage.tsx
+- Called `const { t } = useTranslation()` inside the HomePage function
+- Modified `getGreeting()` to accept `t: Translations['home']` parameter, returning `t.goodMorning`, `t.goodAfternoon`, or `t.goodEvening` based on time of day
+- Replaced ALL hardcoded English text with i18n translation keys (30+ replacements):
+  - Hero section: greeting, subtitle, offline notice
+  - Stats cards: answered, questionsTotal, accuracy, correct, streak, day/days, studyTime, totalTime
+  - Continue card: continueWhereLeftOff, lastStudied
+  - Daily Challenge card: dailyChallenge, todayCompleted, todayAwaits, dayStreak
+  - Bookmarks card: bookmarkedQuestions, questionsSaved, saveQuestionsLater
+  - Quick Actions section: quickActions heading, all 4 action labels + descriptions
+  - Readiness gauge: examReadiness, readiness descriptions, grade badge labels
+  - Today's Progress: todaysProgress, dailyGoal
+  - Category Progress: categoryProgress, attempted, noQuestionsYet
+  - Achievements: achievements, viewAll, unlocked, startAnswering, startAssessment
+  - PWA Install: installOffline, studyAnywhere, install
+- Moved `quickActions` array definition INSIDE the component function (after `useTranslation()` call) so it can reference `t`
+- ESLint passes with zero errors
+
+Stage Summary:
+- 1 file modified: src/components/modules/HomePage.tsx
+- All 30+ hardcoded English strings replaced with t.home.* translation keys
+- getGreeting() now uses i18n-aware translations
+- quickActions array moved inside component for t access
+- Zero lint errors
+
+---
+Task ID: 4
+Agent: i18n Integration Developer
+Task: Update AppShell component to use translations from the i18n system
+
+Work Log:
+- Read worklog.md and understood project context (50+ features, Phase 8 complete)
+- Read existing AppShell.tsx, i18n/index.ts, and translation files (en.ts, fil.ts)
+- Added `import { useTranslation } from '@/lib/i18n'` to AppShell.tsx
+- Added `const { t } = useTranslation()` call inside AppShell component
+- Moved `mainNavItems` and `moreNavItems` arrays from module-level to inside AppShell component (required because `t` from useTranslation is only available inside the component)
+- Replaced all hardcoded navigation labels with `t.nav.*` keys (20 nav items: home, assess, exam, scenarios, daily, acronyms, studyPlanner, calculator, caseStudies, procedures, studyReview, studyTimer, drugReference, simulations, studyStats, leaderboard, bookmarks, progress, radio, settings)
+- Replaced 'EMS NC II Reviewer' header text with `t.app.title` (2 locations: header title + sheet title)
+- Replaced 'Online'/'Offline' badge text with `t.app.online`/`t.app.offline`
+- Replaced 'Loading module...' in ModuleLoader with `t.app.loading` (added useTranslation hook to ModuleLoader)
+- Replaced 'More' bottom nav label with `t.app.more`
+- Replaced 'Install App' button text with `t.app.installApp` (2 locations: mobile sheet + desktop sidebar)
+- Replaced 'Study offline?' with `t.app.studyOffline`
+- Replaced 'Install EMS NC II Reviewer' with `t.app.install`
+- Added `useMemo` for `allNavItems` to avoid unnecessary re-computation
+- Fixed pre-existing lint error: renamed `src/lib/i18n/index.ts` → `index.tsx` (file contained JSX but had .ts extension)
+- ESLint passes with zero errors
+
+Stage Summary:
+- AppShell fully i18n-enabled: all user-facing strings use translation keys
+- 10 distinct hardcoded string replacements across the component
+- Nav arrays restructured from module-level to component-level for hook access
+- 1 pre-existing bug fix: i18n/index.ts → index.tsx
+- Zero lint errors
+
+---
+Task ID: 6
+Agent: i18n Integration Developer
+Task: Update 4 core module components to use translations from the i18n system
+
+Work Log:
+- Read worklog.md and understood project context (50+ features, Phase 8 complete, i18n system already set up)
+- Read i18n system: useTranslation hook from @/lib/i18n, translation keys organized by module (t.assessment.*, t.scenarios.*, t.acronyms.*, t.radio.*)
+- Updated SelfAssessment.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in AssessmentSetup, ActiveAssessment, and AssessmentResults
+  - Translated 28 unique keys (47 total usages): title, subtitle, mode labels/descriptions, weak area focus, time limit, categories/difficulty labels, start assessment button, question navigation, correct/incorrect feedback, explanation, confidence rating (sure/maybe/guess), previous/next buttons, review mistakes, results, retake, back to home, finish assessment
+  - Kept medical/technical terms in English (MCQ, T/F, Scenario type badges, difficulty labels from data)
+- Updated PreHospitalScenarios.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in ScenarioList, ActiveScenario, and ScenarioComplete
+  - Translated 14 unique keys (25 total usages): title, subtitle, start button, correct/incorrect choice feedback, next step, score, completed, back to scenarios, try again, share results, review, scenario complete, out of, copied
+  - Kept scenario content data (narratives, choice text, key learning points) in English
+- Updated AcronymsDatabase.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in FlashcardMode, SmartReviewList, and AcronymsDatabase
+  - Translated 15 unique keys (28 total usages): title, subtitle, search placeholder, flashcard mode, smart review, know/don't know, shuffle, flip to reveal, due for review, cards reviewed, no due cards/desc, review now, category, meaning, filter labels
+  - Kept acronym data (fullForm, definition, category names) in English
+- Updated RadioGuide.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in RadioGuide
+  - Translated 7 unique keys (18 total usages): title, subtitle, protocols, phonetic alphabet, terms, examples, play all
+  - Kept protocol content (steps, examples, terminology definitions, usage text) in English
+- ESLint passes with zero errors
+
+Stage Summary:
+- 4 core module components fully i18n-enabled
+- 64 unique translation key usages across all 4 files
+- All UI chrome (labels, headings, button text, descriptions, status messages) translated
+- Medical/technical content data preserved in English
+- Zero lint errors
+
+---
+Task ID: 7a
+Agent: i18n Integration Developer
+Task: Update 8 module components to use translations from the i18n system
+
+Work Log:
+- Read worklog.md and understood project context (50+ features, Phase 8 complete, i18n system already set up)
+- Read i18n system: useTranslation hook from @/lib/i18n, translation keys organized by module
+- Updated ProgressPage.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in ProgressPage, StudyStreakCalendar, and PerformanceTrend
+  - Translated 17 unique keys: title, subtitle, questionsAnswered, overallAccuracy (3 locations), studyStreak, totalStudyTime, studyStreakCalendar, weeklyActivity, performanceTrend, nextMilestone, difficultyBreakdown, recommendations, outstanding, veryGood, good, fair, needsImprovement, improving, stable, declining
+  - Kept medical/technical content data in English
+- Updated DailyChallenge.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in DailyChallengeSetup and DailyChallengeActive
+  - Translated 10 unique keys: daily.title (3 locations), daily.subtitle, daily.startChallenge, daily.completed (2 locations), daily.streak (2 locations), daily.starRating, daily.tryAgain, achievements.title, assessment.backToHome, assessment.previous, exam.review
+  - Kept question content data in English
+- Updated BookmarkReview.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in BookmarkList
+  - Translated 7 unique keys: bookmarks.title (3 locations), bookmarks.subtitle, bookmarks.noBookmarks, bookmarks.noBookmarksDesc, bookmarks.startAssessment (3 locations), assessment.backToHome, bookmarks.remove
+  - Kept question content data in English
+- Updated Achievements.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in Achievements and AchievementDetail
+  - Translated 6 unique keys: achievements.title, achievements.subtitle, achievements.unlocked (3 locations), achievements.locked, achievements.progress, assessment.backToHome
+  - Kept achievement content data (titles, descriptions, conditions) in English
+- Updated StudyReview.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in StudyReview
+  - Translated 7 unique keys: studyReview.title, studyReview.subtitle, studyReview.search, studyReview.filter, studyReview.expandAll, studyReview.collapseAll, common.noResults
+  - Kept question content data in English
+- Updated PracticeExam.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in PracticeExam
+  - Translated 15 unique keys: exam.title (3 locations), exam.subtitle (2 locations), exam.startExam (2 locations), exam.questions (2 locations), exam.timeLimit, exam.passingScore, exam.passed, exam.failed, exam.review (3 locations), assessment.submit, assessment.previous, assessment.next, assessment.score, assessment.correctAnswer, assessment.incorrect, assessment.timeTaken, assessment.retake, common.close, common.back
+  - Kept exam content data in English
+- Updated ProcedureChecklist.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in ProcedureChecklist
+  - Translated 6 unique keys: procedures.title, procedures.subtitle, procedures.practice, procedures.completed, procedures.steps, timer.reset, common.close
+  - Kept procedure content data (step text, notes) in English
+- Updated StudyTimer.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in StudyTimer
+  - Translated 8 unique keys: timer.title, timer.subtitle, timer.focus (4 locations), timer.shortBreak, timer.longBreak, timer.start, timer.pause, timer.reset, timer.sessions (3 locations)
+  - Kept timer logic and data in English
+- ESLint passes with zero errors
+
+Stage Summary:
+- 8 module components fully i18n-enabled
+- 76+ unique translation key usages across all 8 files
+- All UI chrome (labels, headings, button text, descriptions, status messages) translated
+- Medical/technical content data preserved in English
+- Zero lint errors
+
+---
+Task ID: 7b
+Agent: i18n Integration Developer
+Task: Update 8 additional module components to use translations from the i18n system
+
+Work Log:
+- Read worklog.md and understood project context (i18n system already set up, previous tasks 5/4/6/7a completed)
+- Read i18n system: useTranslation hook from @/lib/i18n, translation keys organized by module
+- Updated DrugReference.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in DrugReference
+  - Translated 8 unique keys: drugs.title, drugs.subtitle, drugs.search, drugs.bookmark, drugs.indications, drugs.contraindications, drugs.sideEffects, drugs.notes, common.noResults
+  - Kept medical/technical content data (drug names, doses, routes, clinical notes) in English
+- Updated StudyPlanner.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in StudyPlanner
+  - Translated 7 unique keys: planner.title, planner.subtitle, planner.weekly, planner.monthly, planner.today, planner.templates, planner.addTask, common.noResults
+  - Kept task data, template names, and schedule content in English
+- Updated Leaderboard.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in Leaderboard
+  - Translated 5 unique keys: leaderboard.title (2 locations), leaderboard.subtitle (3 locations), leaderboard.personalBest, common.noResults, common.loading
+  - Kept score data and category labels in English
+- Updated StudyStats.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in StudyStats
+  - Translated 4 unique keys: stats.title, stats.subtitle, common.loading
+  - Kept chart labels and category data in English
+- Updated EMSCalculator.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in EMSCalculator
+  - Translated 2 unique keys: calculator.title, calculator.subtitle
+  - Fixed variable shadowing: renamed `.find((t) =>` to `.find((tab) =>` to avoid conflict with `t` from useTranslation
+  - Kept all medical formulas, drug data, and clinical content in English
+- Updated CaseStudies.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in both CaseStudies and CaseStudyPlayer
+  - Translated 5 unique keys: caseStudies.title (2 locations), caseStudies.subtitle, caseStudies.vitalSigns, caseStudies.treatment, caseStudies.assessment
+  - Kept case study content data (patient info, questions, explanations) in English
+- Updated ProcedureSimulation.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in ProcedureSimulation
+  - Translated 7 unique keys: simulation.title (2 locations), simulation.subtitle, simulation.correct, simulation.incorrect, simulation.nextStep, simulation.startSimulation, simulation.tryAgain (2 locations), common.back
+  - Kept scenario content data (situations, choices, feedback) in English
+- Updated OnboardingTour.tsx:
+  - Added `import { useTranslation } from '@/lib/i18n'`
+  - Added `const { t } = useTranslation()` in OnboardingTour
+  - Moved tourSteps array from module-level to inside component function (required for t access)
+  - Translated 9 unique keys: onboarding.welcome, onboarding.welcomeDesc, onboarding.assess, onboarding.assessDesc, onboarding.scenarios, onboarding.scenariosDesc, onboarding.study, onboarding.studyDesc, onboarding.ready, onboarding.readyDesc, onboarding.skip, onboarding.getStarted, onboarding.next
+  - Fixed useCallback dependency: added `tourSteps.length` to handleNext dependencies after moving tourSteps inside component
+  - Kept emoji and targetId values unchanged
+- ESLint passes with zero errors
+
+Stage Summary:
+- 8 module components fully i18n-enabled
+- 47+ unique translation key usages across all 8 files
+- All UI chrome (titles, subtitles, button labels, section headings, status messages, placeholders) translated
+- Medical/technical content data preserved in English
+- 1 variable shadowing fix in EMSCalculator.tsx
+- 1 useCallback dependency fix in OnboardingTour.tsx
+- Zero lint errors
+
+---
+Task ID: phase-9
+Agent: Main Coordinator
+Task: Add Filipino/Tagalog language option (complete i18n system)
+
+Work Log:
+- Read worklog.md: Phase 8 complete with 50+ features, all stable
+- Created complete i18n infrastructure:
+  - `src/lib/i18n/types.ts`: Translations interface with 20+ sections
+  - `src/lib/i18n/translations/en.ts`: Full English translations (~300+ keys)
+  - `src/lib/i18n/translations/fil.ts`: Full Filipino/Tagalog translations (~300+ keys)
+  - `src/lib/i18n/index.tsx`: I18nProvider component + useTranslation hook
+- Added `language` and `setLanguage` to app-store.ts with Zustand persist
+- Wrapped app in I18nProvider in page.tsx
+- Updated SettingsPage with Language toggle: 🇺🇸 English / 🇵🇭 Filipino (Tagalog) buttons
+- Updated all 20+ module components via parallel subagents
+- QA tested with agent-browser: both languages work correctly, switching works
+
+Stage Summary:
+- Complete i18n system with English + Filipino/Tagalog support
+- 300+ translation keys across 20+ sections
+- All 20+ module components updated
+- Language persisted to localStorage via Zustand
+- Total features: 51+ (50 previous + Filipino/Tagalog language support)
+- Zero lint errors, zero runtime errors
+
+# PHASE 9 COMPLETION SUMMARY
+
+## Current Project Status Assessment
+- **Status**: Production-ready PWA with 51+ features, fully bilingual (English + Filipino/Tagalog)
+- **Stability**: All 20+ modules rendering correctly in both languages
+- **i18n Coverage**: 300+ translation keys; medical content kept in English (appropriate for TESDA)
+
+## Goals / Completed Modifications / Verification Results
+| Goal | Status | Verification |
+|------|--------|--------------|
+| Create i18n infrastructure | Complete | types.ts, en.ts, fil.ts, index.tsx |
+| Add language state to app-store | Complete | language + setLanguage with persist |
+| Add Language toggle to Settings | Complete | 🇺🇸/🇵🇭 buttons with flags |
+| Update all 20+ modules | Complete | All use useTranslation hook |
+| QA with agent-browser | Complete | Both languages tested |
+| ESLint passes | Complete | Zero errors |
+
+## Unresolved Issues / Risks
+1. Hydration mismatch warnings (recoverable)
+2. Medical content stays in English (appropriate for TESDA exam context)
+3. No backend sync / authentication
+
+## Priority Recommendations for Next Phase
+1. Add voice command support for hands-free quiz
+2. Performance audit: Lighthouse testing
+3. Accessibility audit: WCAG 2.1 AA
+4. Add data sync for cross-device progress

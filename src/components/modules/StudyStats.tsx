@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { questionCategories } from '@/lib/data';
+import { useTranslation } from '@/lib/i18n';
 
 // Hydration-safe mount check
 function useMounted() {
@@ -52,6 +53,7 @@ function getDayOfWeek(dateStr: string): number {
 }
 
 export function StudyStats() {
+  const { t } = useTranslation();
   const mounted = useMounted();
   const {
     questionAttempts,
@@ -238,7 +240,7 @@ export function StudyStats() {
   if (!mounted) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-pulse text-muted-foreground">Loading stats...</div>
+        <div className="animate-pulse text-muted-foreground">{t.common.loading}</div>
       </div>
     );
   }
@@ -253,10 +255,10 @@ export function StudyStats() {
           </div>
           <div>
             <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
-              Study Statistics
+              {t.stats.title}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Comprehensive analytics of your study progress
+              {t.stats.subtitle}
             </p>
           </div>
         </div>

@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { useAppStore } from '@/lib/store/app-store';
 import { useAchievementStore, type Achievement } from '@/lib/store/achievement-store';
+import { useTranslation } from '@/lib/i18n';
 import { useProgressStore } from '@/lib/store/progress-store';
 
 const categoryLabels: Record<string, string> = {
@@ -214,7 +215,7 @@ function AchievementDetail({
                   : ''
               }
             >
-              {isUnlocked ? 'Unlocked' : 'Locked'}
+              {isUnlocked ? t.achievements.unlocked : t.achievements.locked}
             </Badge>
             <Badge variant="outline" className="text-xs">
               {categoryLabels[achievement.category]}
@@ -267,6 +268,7 @@ export function Achievements() {
   const { setCurrentPage } = useAppStore();
   const { achievements, unlockedCount, totalCount } = useAchievementStore();
   const progressStore = useProgressStore();
+  const { t } = useTranslation();
   const [selectedAchievement, setSelectedAchievement] = useState<Achievement | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const mounted = useSyncExternalStore(
@@ -297,10 +299,10 @@ export function Achievements() {
       <div className="animate-ems-slide-up">
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Trophy className="h-6 w-6 text-amber-500" />
-          Achievements
+          {t.achievements.title}
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Track your progress and earn rewards
+          {t.achievements.subtitle}
         </p>
       </div>
 
@@ -320,7 +322,7 @@ export function Achievements() {
         <CardContent className="p-6 relative z-10">
           <div className="flex items-center justify-between mb-3">
             <div>
-              <p className="text-sm text-amber-100">Total Unlocked</p>
+              <p className="text-sm text-amber-100">{t.achievements.unlocked}</p>
               <p className="text-4xl font-bold">
                 {mounted ? <AnimatedCounter target={unlocked} /> : unlocked}
                 <span className="text-lg text-amber-200">/{total}</span>
@@ -330,7 +332,7 @@ export function Achievements() {
               <p className="text-3xl font-bold">
                 {mounted ? <AnimatedCounter target={percentage} /> : percentage}%
               </p>
-              <p className="text-sm text-amber-100">complete</p>
+              <p className="text-sm text-amber-100">{t.achievements.progress}</p>
             </div>
           </div>
           <div className="w-full bg-white/20 rounded-full h-3 overflow-hidden">
@@ -373,7 +375,7 @@ export function Achievements() {
         className="w-full gap-2 micro-hover-scale"
       >
         <Home className="h-4 w-4" />
-        Back to Home
+        {t.assessment.backToHome}
       </Button>
 
       {/* Achievement Detail Dialog */}

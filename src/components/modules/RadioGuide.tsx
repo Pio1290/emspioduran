@@ -12,6 +12,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Radio, BookOpen, MessageSquare, ListChecks, Search, Phone, CheckCircle2, RadioTower, Signal, Volume2, VolumeX, Pause } from 'lucide-react';
+import { useTranslation } from '@/lib/i18n';
 
 const protocolCategoryColors: Record<string, string> = {
   general: 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
@@ -139,6 +140,7 @@ function SoundWaveIndicator() {
 
 export function RadioGuide() {
   const [termSearch, setTermSearch] = useState('');
+  const { t } = useTranslation();
   const [checkedGuidelines, setCheckedGuidelines] = useState<Record<number, boolean>>({});
   const tts = useTTS();
 
@@ -184,10 +186,10 @@ export function RadioGuide() {
           <div className="p-1.5 rounded-xl bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/30 dark:to-emerald-900/30">
             <WalkieTalkieIcon />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Radio Communications</h1>
+          <h1 className="text-2xl font-bold text-foreground">{t.radio.title}</h1>
         </div>
         <p className="text-sm text-muted-foreground relative z-10">
-          Protocols, terminology, and examples for EMS radio communications
+          {t.radio.subtitle}
         </p>
       </div>
 
@@ -196,19 +198,19 @@ export function RadioGuide() {
         <TabsList className="grid w-full grid-cols-4 h-auto">
           <TabsTrigger value="protocols" className="text-xs sm:text-sm py-2 tab-underline-slide data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white">
             <BookOpen className="h-4 w-4 mr-1 hidden sm:inline" />
-            Protocols
+            {t.radio.protocols}
           </TabsTrigger>
           <TabsTrigger value="terminology" className="text-xs sm:text-sm py-2 tab-underline-slide data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white">
             <MessageSquare className="h-4 w-4 mr-1 hidden sm:inline" />
-            Terms
+            {t.radio.terms}
           </TabsTrigger>
           <TabsTrigger value="examples" className="text-xs sm:text-sm py-2 tab-underline-slide data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white">
             <Phone className="h-4 w-4 mr-1 hidden sm:inline" />
-            Examples
+            {t.radio.examples}
           </TabsTrigger>
           <TabsTrigger value="reference" className="text-xs sm:text-sm py-2 tab-underline-slide data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-emerald-600 data-[state=active]:text-white">
             <ListChecks className="h-4 w-4 mr-1 hidden sm:inline" />
-            Reference
+            {t.radio.phoneticAlphabet}
           </TabsTrigger>
         </TabsList>
 
@@ -251,7 +253,7 @@ export function RadioGuide() {
                       {/* Steps */}
                       <div>
                         <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                          Step-by-Step Procedure
+                          {t.radio.protocols}
                         </h4>
                         <ol className="space-y-2">
                           {protocol.steps.map((step, idx) => (
@@ -268,7 +270,7 @@ export function RadioGuide() {
                       {/* Example - Walkie-talkie style */}
                       <div>
                         <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                          Example Transmission
+                          {t.radio.examples}
                         </h4>
                         <Card className="bg-gradient-to-br from-teal-50/50 to-emerald-50/50 dark:from-teal-950/10 dark:to-emerald-950/10 border-dashed border-teal-200/50 dark:border-teal-800/50">
                           <CardContent className="p-3">
@@ -295,7 +297,7 @@ export function RadioGuide() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search radio terms..."
+                placeholder={t.radio.terms}
                 value={termSearch}
                 onChange={(e) => setTermSearch(e.target.value)}
                 className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500"
@@ -305,9 +307,9 @@ export function RadioGuide() {
               {filteredTerminology.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <Search className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                  <p className="text-lg font-medium text-muted-foreground">No terms found</p>
+                  <p className="text-lg font-medium text-muted-foreground">{t.acronyms.noDueCards}</p>
                   <p className="text-sm text-muted-foreground/70 mt-1">
-                    Try a different search query
+                    {t.acronyms.noDueCardsDesc}
                   </p>
                 </div>
               ) : (
@@ -352,7 +354,7 @@ export function RadioGuide() {
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4 p-4">
-                    {/* Play Full Script Button */}
+                    {/* {t.radio.playAll} Button */}
                     <div className="flex items-center gap-2 mb-2">
                       <Button
                         variant="outline"
@@ -374,7 +376,7 @@ export function RadioGuide() {
                         ) : (
                           <>
                             <Volume2 className="h-3.5 w-3.5" />
-                            Play Full Script
+                            {t.radio.playAll}
                           </>
                         )}
                       </Button>
@@ -449,7 +451,7 @@ export function RadioGuide() {
                     {/* Notes */}
                     <div>
                       <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                        Key Points
+                        {t.radio.examples}
                       </h4>
                       <ul className="space-y-1.5">
                         {example.notes.map((note, idx) => (
@@ -476,10 +478,10 @@ export function RadioGuide() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
                     <WalkieTalkieIcon />
-                    NATO Phonetic Alphabet
+                    {t.radio.phoneticAlphabet}
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Used for spelling critical information over radio
+                    {t.radio.subtitle}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -523,10 +525,10 @@ export function RadioGuide() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
                     <ListChecks className="h-4 w-4 text-teal-600" />
-                    Priority Codes
+                    {t.radio.protocols}
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Color-coded response and triage priority codes
+                    {t.radio.subtitle}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -555,10 +557,10 @@ export function RadioGuide() {
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-teal-600" />
-                    General Radio Guidelines
+                    {t.radio.protocols}
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Best practices for radio communication
+                    {t.radio.subtitle}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>

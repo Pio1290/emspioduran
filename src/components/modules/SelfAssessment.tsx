@@ -51,6 +51,7 @@ import { useStudyTimer } from '@/hooks/use-study-timer';
 import { useMounted } from '@/hooks/use-mounted';
 import { Skeleton } from '@/components/ui/skeleton';
 import { questions, questionCategories, difficultyLevels } from '@/lib/data';
+import { useTranslation } from '@/lib/i18n';
 
 type QuestionCount = 10 | 20 | 30 | 50 | 0; // 0 = All
 
@@ -75,6 +76,7 @@ function AssessmentSetup() {
   const { startSession } = useAssessmentStore();
   const progressStore = useProgressStore();
   const mounted = useMounted();
+  const { t } = useTranslation();
   const [questionCount, setQuestionCount] = useState<QuestionCount>(20);
   const [timeLimit, setTimeLimit] = useState(30);
   const [showFocusSummary, setShowFocusSummary] = useState(false);
@@ -94,9 +96,9 @@ function AssessmentSetup() {
   ];
 
   const modes: { value: AssessmentMode; label: string; description: string; icon: React.ElementType }[] = [
-    { value: 'practice', label: 'Practice', description: 'See explanations after each answer', icon: BookOpen },
-    { value: 'timed', label: 'Timed', description: 'Race against the clock', icon: Timer },
-    { value: 'review', label: 'Review', description: 'Answer all, then review results', icon: Eye },
+    { value: 'practice', label: t.assessment.practiceMode, description: t.assessment.practiceDesc, icon: BookOpen },
+    { value: 'timed', label: t.assessment.timedMode, description: t.assessment.timedDesc, icon: Timer },
+    { value: 'review', label: t.assessment.reviewMode, description: t.assessment.reviewDesc, icon: Eye },
   ];
 
   // Weak Area Focus analysis
@@ -255,10 +257,10 @@ function AssessmentSetup() {
       <div className="animate-ems-slide-up">
         <h1 className="text-2xl font-bold flex items-center gap-2 ems-hero-text">
           <ClipboardCheck className="h-6 w-6 text-teal-600" />
-          Self-Assessment
+          {t.assessment.title}
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Configure and start your assessment session
+          {t.assessment.subtitle}
         </p>
       </div>
 
@@ -301,7 +303,7 @@ function AssessmentSetup() {
       <Card className="animate-ems-slide-up stagger-1">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Assessment Mode</CardTitle>
-          <CardDescription>Choose how you want to take the assessment</CardDescription>
+          <CardDescription>{t.assessment.practiceDesc}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
           {modes.map((mode) => (
@@ -344,11 +346,11 @@ function AssessmentSetup() {
               <Target className="h-4 w-4" />
             </div>
             <div>
-              <p className="font-semibold text-sm">Weak Area Focus</p>
+              <p className="font-semibold text-sm">{t.assessment.weakAreaFocus}</p>
               <p className="text-xs text-muted-foreground">
                 {progressStore.totalQuestionsAnswered === 0
-                  ? 'Complete some assessments first'
-                  : '15 questions targeting your weak spots'}
+                  ? t.assessment.weakAreaDesc
+                  : t.assessment.weakAreaDesc}
               </p>
             </div>
             <div className="ml-auto h-2.5 w-2.5 rounded-full bg-amber-500 animate-ems-pulse-glow" />
@@ -362,7 +364,7 @@ function AssessmentSetup() {
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <Clock className="h-4 w-4" />
-              Time Limit
+              {t.assessment.timeRemaining}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -390,8 +392,8 @@ function AssessmentSetup() {
       {/* Question Count */}
       <Card className="animate-ems-slide-up stagger-2">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Number of Questions</CardTitle>
-          <CardDescription>{totalAvailable} questions available with current filters</CardDescription>
+          <CardTitle className="text-base">{t.assessment.startAssessment}</CardTitle>
+          <CardDescription>{`${totalAvailable} ${t.assessment.questionOf} ${t.assessment.allCategories}`}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">
@@ -418,9 +420,9 @@ function AssessmentSetup() {
       {/* Category Filter */}
       <Card className="animate-ems-slide-up stagger-3">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Categories</CardTitle>
+          <CardTitle className="text-base">{t.assessment.selectCategories}</CardTitle>
           <CardDescription>
-            {selectedCategories.length === 0 ? 'All categories selected' : `${selectedCategories.length} selected`}
+            {selectedCategories.length === 0 ? t.assessment.allCategories : `${selectedCategories.length} selected`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -447,9 +449,9 @@ function AssessmentSetup() {
       {/* Difficulty Filter */}
       <Card className="animate-ems-slide-up stagger-4">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Difficulty</CardTitle>
+          <CardTitle className="text-base">{t.assessment.selectDifficulty}</CardTitle>
           <CardDescription>
-            {selectedDifficulty.length === 0 ? 'All difficulties selected' : `${selectedDifficulty.length} selected`}
+            {selectedDifficulty.length === 0 ? t.assessment.allCategories : `${selectedDifficulty.length} selected`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -481,7 +483,7 @@ function AssessmentSetup() {
         size="lg"
       >
         <Play className="h-5 w-5" />
-        Start Assessment ({Math.min(questionCount || totalAvailable, totalAvailable)} questions)
+        {t.assessment.startAssessment} ({Math.min(questionCount || totalAvailable, totalAvailable)})
       </Button>
 
       {/* Focus Summary Dialog */}
@@ -490,10 +492,10 @@ function AssessmentSetup() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Target className="h-5 w-5 text-amber-500" />
-              Weak Area Focus
+              {t.assessment.weakAreaFocus}
             </DialogTitle>
             <DialogDescription>
-              Your assessment has been configured to target your weakest categories.
+              {t.assessment.weakAreaDesc}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
@@ -527,7 +529,7 @@ function AssessmentSetup() {
               className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white gap-2"
             >
               <Target className="h-4 w-4" />
-              Start Focus Session
+              {t.assessment.startFocus}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -541,6 +543,7 @@ function AssessmentSetup() {
 // ========== ACTIVE ASSESSMENT ==========
 function ActiveAssessment() {
   const { assessmentMode, focusInfo, setFocusInfo } = useAppStore();
+  const { t } = useTranslation();
   const {
     session,
     answerQuestion,
@@ -737,7 +740,7 @@ function ActiveAssessment() {
         <div className="flex items-center justify-center animate-ems-slide-up">
           <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 gap-1.5 px-3 py-1 shadow-md shadow-amber-500/20">
             <Target className="h-3.5 w-3.5" />
-            Focus Session
+            {t.assessment.weakAreaFocus}
           </Badge>
         </div>
       )}
@@ -766,7 +769,7 @@ function ActiveAssessment() {
               </svg>
               <span className="absolute text-[10px] font-bold animate-ems-count-up">{currentIndex + 1}</span>
             </span>
-            of {totalQuestions}
+            {t.assessment.questionOf} {totalQuestions}
           </span>
           <div className="flex items-center gap-2">
             {assessmentMode === 'timed' && timeLeft !== null && (
@@ -863,7 +866,7 @@ function ActiveAssessment() {
               className="h-8 gap-1 hover:bg-teal-50 dark:hover:bg-teal-950/20"
             >
               <Grid3X3 className="h-3.5 w-3.5" />
-              Navigator
+              {t.assessment.next}
             </Button>
           </div>
           <CardTitle className="text-base mt-2 leading-relaxed">
@@ -931,7 +934,7 @@ function ActiveAssessment() {
           {isPracticeMode && hasAnsweredCurrent && lastAnswerCorrect && (
             <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-sm font-medium ems-confetti-mini">
               <Sparkles className="h-4 w-4" />
-              Correct! Well done!
+              {t.assessment.correct}
             </div>
           )}
 
@@ -943,7 +946,7 @@ function ActiveAssessment() {
                   <AlertCircle className="h-5 w-5 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold text-sm text-teal-700 dark:text-teal-300 mb-1">
-                      Explanation
+                      {t.assessment.explanation}
                     </p>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {currentQ.explanation}
@@ -962,32 +965,32 @@ function ActiveAssessment() {
               className="w-full gap-2 border-teal-200 dark:border-teal-800 hover:bg-teal-50 dark:hover:bg-teal-950/20"
             >
               <BookOpen className="h-4 w-4" />
-              Show Explanation
+              {t.assessment.explanation}
             </Button>
           )}
 
           {/* Confidence Level Self-Rating (Practice Mode, after answering) */}
           {isPracticeMode && hasAnsweredCurrent && !showConfidence && (
             <div className="flex items-center justify-center gap-2 pt-1">
-              <span className="text-xs text-muted-foreground">How confident were you?</span>
+              <span className="text-xs text-muted-foreground">{t.assessment.rateConfidence}</span>
               <div className="flex gap-1.5">
                 <button
                   onClick={() => { setConfidenceRatings(prev => ({ ...prev, [currentIndex]: 'sure' })); setShowConfidence(true); }}
                   className="px-3 py-1 rounded-full text-xs font-semibold ems-confidence-sure ems-press-down"
                 >
-                  💪 Sure
+                  💪 {t.assessment.sure}
                 </button>
                 <button
                   onClick={() => { setConfidenceRatings(prev => ({ ...prev, [currentIndex]: 'maybe' })); setShowConfidence(true); }}
                   className="px-3 py-1 rounded-full text-xs font-semibold ems-confidence-maybe ems-press-down"
                 >
-                  🤔 Maybe
+                  🤔 {t.assessment.maybe}
                 </button>
                 <button
                   onClick={() => { setConfidenceRatings(prev => ({ ...prev, [currentIndex]: 'guess' })); setShowConfidence(true); }}
                   className="px-3 py-1 rounded-full text-xs font-semibold ems-confidence-guess ems-press-down"
                 >
-                  🎲 Guess
+                  🎲 {t.assessment.guess}
                 </button>
               </div>
             </div>
@@ -998,7 +1001,7 @@ function ActiveAssessment() {
               <Badge className={`text-xs border-0 ${
                 confidenceRatings[currentIndex] === 'sure' ? 'ems-confidence-sure' : confidenceRatings[currentIndex] === 'maybe' ? 'ems-confidence-maybe' : 'ems-confidence-guess'
               }`}>
-                {confidenceRatings[currentIndex] === 'sure' ? '💪 Sure' : confidenceRatings[currentIndex] === 'maybe' ? '🤔 Maybe' : '🎲 Guess'}
+                {confidenceRatings[currentIndex] === 'sure' ? `💪 ${t.assessment.sure}` : confidenceRatings[currentIndex] === 'maybe' ? `🤔 ${t.assessment.maybe}` : `🎲 ${t.assessment.guess}`}
               </Badge>
             </div>
           )}
@@ -1036,8 +1039,8 @@ function ActiveAssessment() {
           {currentIndex === totalQuestions - 1
             ? hasAnsweredCurrent || !isReviewMode
               ? 'Finish'
-              : 'Next'
-            : 'Next'}
+              : t.assessment.next
+            : t.assessment.next}
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
@@ -1128,7 +1131,7 @@ function ActiveAssessment() {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Navigation</p>
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Next question</span>
+                  <span className="text-xs text-muted-foreground">{t.assessment.next}</span>
                   <div className="flex gap-0.5">
                     <span className="kbd-key">Enter</span>
                     <span className="text-xs text-muted-foreground">or</span>
@@ -1136,7 +1139,7 @@ function ActiveAssessment() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Previous question</span>
+                  <span className="text-xs text-muted-foreground">{t.assessment.previous}</span>
                   <span className="kbd-key">←</span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -1320,7 +1323,7 @@ function AssessmentResults() {
               </div>
             </div>
 
-            <p className="text-sm text-white/70 mb-1 uppercase tracking-widest font-medium">Assessment Complete</p>
+            <p className="text-sm text-white/70 mb-1 uppercase tracking-widest font-medium">{t.assessment.results}</p>
 
             {/* Animated score counter */}
             <p className="text-6xl font-bold mb-1 tabular-nums">
@@ -1392,7 +1395,7 @@ function AssessmentResults() {
       {/* Category Breakdown - With mini progress bars and badges */}
       <Card className="animate-ems-slide-up stagger-1">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Performance by Category</CardTitle>
+          <CardTitle className="text-base">{t.assessment.selectCategories}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {Object.entries(categoryBreakdown).map(([category, stats]) => {
@@ -1436,7 +1439,7 @@ function AssessmentResults() {
           className="w-full bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white gap-2 h-12 text-base shadow-lg shadow-red-500/25 animate-ems-review-pulse btn-ripple"
         >
           <XCircle className="h-5 w-5" />
-          Review Mistakes ({incorrectQuestions.length})
+          {t.assessment.reviewMistakes} ({incorrectQuestions.length})
         </Button>
       )}
 
@@ -1446,9 +1449,9 @@ function AssessmentResults() {
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <XCircle className="h-4 w-4 text-red-500" />
-              Incorrect Answers ({incorrectQuestions.length})
+              {t.assessment.incorrect} ({incorrectQuestions.length})
             </CardTitle>
-            <CardDescription>Review the questions you got wrong</CardDescription>
+            <CardDescription>{t.assessment.reviewMistakes}</CardDescription>
           </CardHeader>
           <CardContent>
             <ScrollArea className="max-h-96 custom-scrollbar">
@@ -1489,7 +1492,7 @@ function AssessmentResults() {
         <div className="flex items-center justify-center animate-ems-slide-up">
           <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 gap-1.5 px-3 py-1 shadow-md shadow-amber-500/20">
             <Target className="h-3.5 w-3.5" />
-            Focus Session Complete
+            {t.assessment.weakAreaFocus}
           </Badge>
         </div>
       )}

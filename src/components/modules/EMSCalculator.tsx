@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useTranslation } from '@/lib/i18n';
 
 // ==========================================
 // Burns - Rule of 9s Calculator
@@ -914,8 +915,9 @@ const CALC_TABS = [
 ];
 
 export function EMSCalculator() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('burns');
-  const currentTab = CALC_TABS.find((t) => t.id === activeTab)!;
+  const currentTab = CALC_TABS.find((tab) => tab.id === activeTab)!;
 
   return (
     <div className="space-y-4 p-4 max-w-2xl mx-auto">
@@ -926,8 +928,8 @@ export function EMSCalculator() {
             <Calculator className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">EMS Medical Calculator</h1>
-            <p className="text-white/80 text-sm">Quick medical calculations for field use</p>
+            <h1 className="text-xl font-bold">{t.calculator.title}</h1>
+            <p className="text-white/80 text-sm">{t.calculator.subtitle}</p>
           </div>
         </div>
       </div>

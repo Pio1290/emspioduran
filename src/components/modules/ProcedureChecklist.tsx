@@ -11,6 +11,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
+import { useTranslation } from '@/lib/i18n';
+
 import {
   ClipboardList,
   Eye,
@@ -274,6 +276,7 @@ const importanceColors: Record<StepImportance, { bg: string; border: string; tex
 };
 
 export function ProcedureChecklist() {
+  const { t } = useTranslation();
   const [progress, setProgress] = useState<Record<string, ProcedureProgress>>({});
   const [practiceMode, setPracticeMode] = useState<string | null>(null); // procedure id
   const [practiceGuesses, setPracticeGuesses] = useState<Record<string, string>>({});
@@ -361,7 +364,7 @@ export function ProcedureChecklist() {
             <p className="text-xs text-muted-foreground">Practice Mode — Recall each step from memory</p>
           </div>
           <Button variant="outline" size="sm" onClick={exitPracticeMode}>
-            Exit Practice
+            {t.common.close}
           </Button>
         </div>
 
@@ -430,7 +433,7 @@ export function ProcedureChecklist() {
         </div>
 
         <Button onClick={exitPracticeMode} className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white">
-          Finish Practice
+          {t.procedures.completed}
         </Button>
       </div>
     );
@@ -445,10 +448,10 @@ export function ProcedureChecklist() {
           <ClipboardList className="h-8 w-8 text-white" />
         </div>
         <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
-          EMS Procedure Checklists
+          {t.procedures.title}
         </h1>
         <p className="text-muted-foreground text-sm">
-          Step-by-step medical procedures for TESDA EMS NC II
+          {t.procedures.subtitle}
         </p>
       </div>
 
@@ -484,7 +487,7 @@ export function ProcedureChecklist() {
                       <Badge variant="outline" className="text-xs flex-shrink-0">{proc.category}</Badge>
                     </div>
                     <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
-                      <span>{totalSteps} steps</span>
+                      <span>{totalSteps} {t.procedures.steps}</span>
                       <span className="text-rose-500">{criticalSteps} critical</span>
                       {checkedCount > 0 && (
                         <span className="text-emerald-500">{checkedCount}/{totalSteps} done</span>
@@ -563,7 +566,7 @@ export function ProcedureChecklist() {
                     className="gap-1 border-teal-300 text-teal-600 hover:bg-teal-50 dark:border-teal-700 dark:text-teal-400"
                   >
                     <Brain className="h-4 w-4" />
-                    Practice Mode
+                    {t.procedures.practice}
                   </Button>
                   <Button
                     variant="ghost"
@@ -576,7 +579,7 @@ export function ProcedureChecklist() {
                     className="text-muted-foreground gap-1"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    Reset
+                    {t.timer.reset}
                   </Button>
                 </div>
               </AccordionContent>

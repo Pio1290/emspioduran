@@ -26,6 +26,7 @@ import { useScenarioStore, type ScenarioChoice } from '@/lib/store/scenario-stor
 import { useProgressStore } from '@/lib/store/progress-store';
 import { scenarios, scenarioCategories } from '@/lib/data';
 import { useMounted } from '@/hooks/use-mounted';
+import { useTranslation } from '@/lib/i18n';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const categoryBorderColors: Record<string, string> = {
@@ -155,7 +156,7 @@ function ScoreRing({ percentage, size = 140 }: { percentage: number; size?: numb
         <span className="text-3xl font-bold" style={{ color: colors.stroke }}>
           {animatedCount}%
         </span>
-        <span className="text-xs text-muted-foreground">Score</span>
+        <span className="text-xs text-muted-foreground">{t.scenarios.score}</span>
       </div>
     </div>
   );
@@ -186,6 +187,7 @@ function ScenarioList() {
   const { setCurrentPage } = useAppStore();
   const { startScenario } = useScenarioStore();
   const mounted = useMounted();
+  const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const filteredScenarios = selectedCategory
@@ -240,10 +242,10 @@ function ScenarioList() {
       <div className="animate-ems-slide-up">
         <h1 className="text-2xl font-bold flex items-center gap-2 ems-hero-text">
           <Activity className="h-6 w-6 text-red-500" />
-          Pre-Hospital Scenarios
+          {t.scenarios.title}
         </h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Practice your decision-making with interactive EMS scenarios
+          {t.scenarios.subtitle}
         </p>
       </div>
 
@@ -255,7 +257,7 @@ function ScenarioList() {
           onClick={() => setSelectedCategory(null)}
           className={selectedCategory === null ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-md shadow-teal-500/20' : ''}
         >
-          All
+          {t.acronyms.all}
         </Button>
         {scenarioCategories.map((cat) => (
           <Button
@@ -335,7 +337,7 @@ function ScenarioList() {
                     size="sm"
                   >
                     <Play className="h-3.5 w-3.5" />
-                    Start
+                    {t.scenarios.start}
                   </Button>
                 </div>
               </CardContent>
@@ -352,6 +354,7 @@ function ScenarioList() {
 function ActiveScenario() {
   const { session, makeChoice, resetScenario, getScore } = useScenarioStore();
   const { addScenarioAttempt } = useProgressStore();
+  const { t } = useTranslation();
   const [feedbackState, setFeedbackState] = useState<{
     choiceIndex: number;
     isCorrect: boolean;
@@ -436,7 +439,7 @@ function ActiveScenario() {
             className="h-8 gap-1"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back
+            {t.scenarios.backToScenarios}
           </Button>
         </div>
         {/* Vital signs style header */}
@@ -501,7 +504,7 @@ function ActiveScenario() {
             ))}
           </div>
           <Badge variant="secondary" className="text-xs shrink-0">
-            Step {completedSteps}/{totalSteps}
+            {t.scenarios.nextStep.split()[0]} {completedSteps}/{totalSteps}
           </Badge>
         </div>
       </div>
@@ -512,7 +515,7 @@ function ActiveScenario() {
           <HeartPulse className="h-6 w-6 text-teal-600 dark:text-teal-400" />
         </div>
         <div>
-          <p className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wide">Scene</p>
+          <p className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wide">{t.scenarios.title.split(' ')[0]}</p>
           <p className="text-sm font-medium">{scenario.title}</p>
           <p className="text-xs text-muted-foreground">{scenario.category} — {scenario.difficulty} difficulty</p>
         </div>
@@ -526,7 +529,7 @@ function ActiveScenario() {
               <BookOpen className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wide mb-1">Patient Scenario</p>
+              <p className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wide mb-1">{t.scenarios.title}</p>
               <p className="text-sm leading-relaxed">{currentStep.narrative}</p>
             </div>
           </div>
@@ -536,7 +539,7 @@ function ActiveScenario() {
       {/* Choices - Animated slide-in */}
       {!feedbackState ? (
         <div className="space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">What would you do?</p>
+          <p className="text-sm font-medium text-muted-foreground">{t.scenarios.subtitle}</p>
           {currentStep.choices.map((choice, index) => (
             <Card
               key={index}
@@ -578,7 +581,7 @@ function ActiveScenario() {
                       ? 'text-emerald-700 dark:text-emerald-300'
                       : 'text-red-700 dark:text-red-300'
                   }`}>
-                    {feedbackState.isCorrect ? '✓ Correct!' : '✗ Incorrect'}
+                    {feedbackState.isCorrect ? `✓ ${t.scenarios.correctChoice}` : `✗ ${t.scenarios.incorrectChoice}`}
                   </p>
                   <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
                     {feedbackState.feedback}
@@ -594,7 +597,7 @@ function ActiveScenario() {
               onClick={handleContinue}
               className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 btn-ripple ems-press-down ems-focus-ring"
             >
-              Continue
+              {t.scenarios.nextStep}
               <ChevronRight className="h-4 w-4" />
             </Button>
           ) : (
@@ -602,7 +605,7 @@ function ActiveScenario() {
               onClick={() => setShowCompletion(true)}
               className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 btn-ripple animate-ems-breathing-glow"
             >
-              View Results
+              {t.scenarios.review}
               <Star className="h-4 w-4" />
             </Button>
           )}
@@ -612,8 +615,8 @@ function ActiveScenario() {
       {/* Score indicator */}
       {session.choicesMade.length > 0 && !feedbackState && (
         <div className="text-center text-xs text-muted-foreground animate-ems-fade-in">
-          Score: {session.choicesMade.filter((c) => c.isCorrect).length}/
-          {session.choicesMade.length} correct choices
+          {t.scenarios.score}: {session.choicesMade.filter((c) => c.isCorrect).length}/
+          {session.choicesMade.length}
         </div>
       )}
     </div>
@@ -631,6 +634,7 @@ function ScenarioComplete({
   onBack: () => void;
 }) {
   const { getScore, session } = useScenarioStore();
+  const { t } = useTranslation();
   const score = getScore();
   const [copied, setCopied] = useState(false);
 
@@ -691,9 +695,9 @@ function ScenarioComplete({
             <StarRating percentage={score.percentage} />
           </div>
 
-          <p className="text-sm text-white/70 mb-1 uppercase tracking-widest font-medium">Scenario Complete</p>
+          <p className="text-sm text-white/70 mb-1 uppercase tracking-widest font-medium">{t.scenarios.scenarioComplete}</p>
           <p className="text-white/80">
-            {score.correct} of {score.total} correct decisions
+            {score.correct} {t.scenarios.outOf} {score.total}
           </p>
           <p className="text-white/60 text-sm mt-2">{getMessage(score.percentage)}</p>
 
@@ -707,7 +711,7 @@ function ScenarioComplete({
             {copied ? (
               <>
                 <Copy className="h-3.5 w-3.5" />
-                Copied!
+                {t.scenarios.completed}
               </>
             ) : (
               <>
@@ -724,7 +728,7 @@ function ScenarioComplete({
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Activity className="h-4 w-4 text-teal-600" />
-            Performance Summary
+            {t.scenarios.feedback}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -744,9 +748,9 @@ function ScenarioComplete({
                 ) : (
                   <XCircle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0" />
                 )}
-                <span className="text-sm font-medium">Step {step.step}</span>
+                <span className="text-sm font-medium">{t.scenarios.nextStep.split()[0]} {step.step}</span>
                 <span className={`text-xs ml-auto ${step.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-                  {step.isCorrect ? 'Correct' : 'Incorrect'}
+                  {step.isCorrect ? t.scenarios.correctChoice : t.scenarios.incorrectChoice}
                 </span>
               </div>
             ))}
@@ -759,7 +763,7 @@ function ScenarioComplete({
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-teal-600" />
-            Scenario Summary
+            {t.scenarios.review}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -774,7 +778,7 @@ function ScenarioComplete({
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-amber-500" />
-            Key Learning Points
+            {t.scenarios.feedback}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -793,14 +797,14 @@ function ScenarioComplete({
       <div className="flex gap-3 animate-ems-slide-up stagger-3">
         <Button variant="outline" onClick={onBack} className="flex-1 gap-2 micro-hover-scale">
           <ArrowLeft className="h-4 w-4" />
-          Back to Scenarios
+          {t.scenarios.backToScenarios}
         </Button>
         <Button
           onClick={onRetry}
           className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 animate-ems-breathing-glow btn-ripple ems-press-down ems-focus-ring"
         >
           <RotateCcw className="h-4 w-4" />
-          Try Again
+          {t.scenarios.tryAgain}
         </Button>
       </div>
     </div>

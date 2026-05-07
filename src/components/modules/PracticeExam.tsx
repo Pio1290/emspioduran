@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { questions } from '@/lib/data/questions';
 import { useProgressStore, type ExamHistoryEntry } from '@/lib/store/progress-store';
+import { useTranslation } from '@/lib/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -54,6 +55,7 @@ function formatTime(seconds: number): string {
 }
 
 export function PracticeExam() {
+  const { t } = useTranslation();
   const [phase, setPhase] = useState<ExamPhase>('setup');
   const [examQuestions, setExamQuestions] = useState<typeof questions>([]);
   const [answers, setAnswers] = useState<ExamAnswer[]>([]);
@@ -186,10 +188,10 @@ export function PracticeExam() {
             <Award className="h-10 w-10 text-white" />
           </div>
           <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
-            Practice Exam Mode
+            {t.exam.title}
           </h1>
           <p className="text-muted-foreground text-sm">
-            Simulate the actual TESDA NC II certification exam
+            {t.exam.subtitle}
           </p>
         </div>
 
@@ -198,22 +200,22 @@ export function PracticeExam() {
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
               <Timer className="h-5 w-5 text-teal-600" />
-              Exam Details
+              {t.exam.title}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-teal-50 dark:bg-teal-900/20 rounded-xl p-3 text-center">
                 <p className="text-2xl font-bold text-teal-700 dark:text-teal-400">{QUESTION_COUNT}</p>
-                <p className="text-xs text-muted-foreground">Questions</p>
+                <p className="text-xs text-muted-foreground">{t.exam.questions}</p>
               </div>
               <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3 text-center">
                 <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">2:00</p>
-                <p className="text-xs text-muted-foreground">Hours</p>
+                <p className="text-xs text-muted-foreground">{t.exam.timeLimit}</p>
               </div>
               <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 text-center">
                 <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{PASSING_RATE}%</p>
-                <p className="text-xs text-muted-foreground">Passing Rate</p>
+                <p className="text-xs text-muted-foreground">{t.exam.passingScore}</p>
               </div>
               <div className="bg-rose-50 dark:bg-rose-900/20 rounded-xl p-3 text-center">
                 <p className="text-2xl font-bold text-rose-700 dark:text-rose-400">200</p>
@@ -236,7 +238,7 @@ export function PracticeExam() {
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center gap-2">
                 <Trophy className="h-5 w-5 text-amber-500" />
-                Exam History
+                {t.exam.title}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -273,7 +275,7 @@ export function PracticeExam() {
           className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/25 animate-ems-breathing-glow btn-ripple"
         >
           <Award className="h-5 w-5 mr-2" />
-          Start Practice Exam
+          {t.exam.startExam}
         </Button>
       </div>
     );
@@ -303,7 +305,7 @@ export function PracticeExam() {
               {formatTime(timeLeft)}
             </Badge>
             <Badge variant="outline" className="px-3 py-1 text-sm border-emerald-500 text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20">
-              {answeredCount}/{examQuestions.length} Answered
+              {answeredCount}/{examQuestions.length} {t.exam.questions}
             </Badge>
           </div>
           <div className="flex items-center gap-2">
@@ -322,7 +324,7 @@ export function PracticeExam() {
               onClick={submitExam}
               className="border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-400"
             >
-              Submit
+              {t.assessment.submit}
             </Button>
           </div>
         </div>
@@ -445,7 +447,7 @@ export function PracticeExam() {
             disabled={currentIndex === 0}
           >
             <ChevronLeft className="h-4 w-4 mr-1" />
-            Previous
+            {t.assessment.previous}
           </Button>
           <span className="text-sm text-muted-foreground">
             {currentIndex + 1} of {examQuestions.length}
@@ -455,7 +457,7 @@ export function PracticeExam() {
               onClick={() => setCurrentIndex(currentIndex + 1)}
               className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white"
             >
-              Next
+              {t.assessment.next}
               <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           ) : (
@@ -463,7 +465,7 @@ export function PracticeExam() {
               onClick={submitExam}
               className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white"
             >
-              Submit Exam
+              {t.exam.startExam}
               <CheckCircle2 className="h-4 w-4 ml-1" />
             </Button>
           )}
@@ -515,10 +517,10 @@ export function PracticeExam() {
 
             <div>
               <h2 className="text-2xl font-bold">
-                {passed ? 'PASSED!' : 'NOT YET PASSED'}
+                {passed ? t.exam.passed : t.exam.failed}
               </h2>
               <p className="text-muted-foreground text-sm mt-1">
-                TESDA EMS NC II Practice Exam
+                {t.exam.subtitle}
               </p>
             </div>
 
@@ -538,7 +540,7 @@ export function PracticeExam() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-3xl font-bold">{animScore}%</span>
-                  <span className="text-xs text-muted-foreground">Score</span>
+                  <span className="text-xs text-muted-foreground">{t.assessment.score}</span>
                 </div>
               </div>
             </div>
@@ -563,15 +565,15 @@ export function PracticeExam() {
             <div className="grid grid-cols-3 gap-3 pt-2">
               <div className="bg-white/70 dark:bg-gray-800/50 rounded-xl p-3">
                 <p className="text-xl font-bold text-emerald-600">{examResult.correctAnswers}</p>
-                <p className="text-xs text-muted-foreground">Correct</p>
+                <p className="text-xs text-muted-foreground">{t.assessment.correctAnswer}</p>
               </div>
               <div className="bg-white/70 dark:bg-gray-800/50 rounded-xl p-3">
                 <p className="text-xl font-bold text-rose-600">{examResult.totalQuestions - examResult.correctAnswers}</p>
-                <p className="text-xs text-muted-foreground">Incorrect</p>
+                <p className="text-xs text-muted-foreground">{t.assessment.incorrect}</p>
               </div>
               <div className="bg-white/70 dark:bg-gray-800/50 rounded-xl p-3">
                 <p className="text-xl font-bold text-teal-600">{formatTime(examResult.timeTakenSeconds)}</p>
-                <p className="text-xs text-muted-foreground">Time</p>
+                <p className="text-xs text-muted-foreground">{t.assessment.timeTaken}</p>
               </div>
             </div>
 
@@ -586,7 +588,7 @@ export function PracticeExam() {
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
               <Award className="h-5 w-5 text-teal-600" />
-              Score by Category
+              {t.exam.review}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -625,7 +627,7 @@ export function PracticeExam() {
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg flex items-center gap-2 text-rose-600">
                   <XCircle className="h-5 w-5" />
-                  Mistakes ({mistakes.length})
+                  {t.exam.review} ({mistakes.length})
                 </CardTitle>
                 <Button
                   variant="outline"
@@ -633,7 +635,7 @@ export function PracticeExam() {
                   onClick={() => setReviewMistakes(!reviewMistakes)}
                   className="border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-400"
                 >
-                  {reviewMistakes ? 'Hide' : 'Review Mistakes'}
+                  {reviewMistakes ? t.common.close : t.exam.review}
                 </Button>
               </div>
               {/* Weak categories */}
@@ -682,7 +684,7 @@ export function PracticeExam() {
             className="flex-1 h-12 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white"
           >
             <RotateCcw className="h-4 w-4 mr-2" />
-            Retake Exam
+            {t.assessment.retake}
           </Button>
           <Button
             variant="outline"
@@ -693,7 +695,7 @@ export function PracticeExam() {
             className="flex-1 h-12"
           >
             <ArrowRight className="h-4 w-4 mr-2" />
-            Back to Setup
+            {t.common.back}
           </Button>
         </div>
       </div>
