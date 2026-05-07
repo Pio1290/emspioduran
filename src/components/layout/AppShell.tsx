@@ -27,6 +27,9 @@ import {
   Pill,
   Brain,
   Loader2,
+  Calculator,
+  FileText,
+  CalendarDays,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -62,6 +65,9 @@ const Leaderboard = lazy(() => import('@/components/modules/Leaderboard').then(m
 const StudyTimer = lazy(() => import('@/components/modules/StudyTimer').then(m => ({ default: m.StudyTimer })));
 const DrugReference = lazy(() => import('@/components/modules/DrugReference').then(m => ({ default: m.DrugReference })));
 const ProcedureSimulation = lazy(() => import('@/components/modules/ProcedureSimulation').then(m => ({ default: m.ProcedureSimulation })));
+const EMSCalculator = lazy(() => import('@/components/modules/EMSCalculator').then(m => ({ default: m.EMSCalculator })));
+const CaseStudies = lazy(() => import('@/components/modules/CaseStudies').then(m => ({ default: m.CaseStudies })));
+const StudyPlanner = lazy(() => import('@/components/modules/StudyPlanner').then(m => ({ default: m.StudyPlanner })));
 
 // Module loading fallback with skeleton spinner
 function ModuleLoader() {
@@ -85,6 +91,9 @@ const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
 ];
 
 const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
+  { page: 'study-planner', label: 'Study Planner', icon: CalendarDays },
+  { page: 'ems-calculator', label: 'Calculator', icon: Calculator },
+  { page: 'case-studies', label: 'Case Studies', icon: FileText },
   { page: 'procedures', label: 'Procedures', icon: ClipboardList },
   { page: 'study-review', label: 'Study Review', icon: GraduationCap },
   { page: 'study-timer', label: 'Study Timer', icon: Timer },
@@ -119,6 +128,9 @@ const LAZY_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentT
   'study-timer': StudyTimer,
   'drug-reference': DrugReference,
   'procedure-simulation': ProcedureSimulation,
+  'ems-calculator': EMSCalculator,
+  'case-studies': CaseStudies,
+  'study-planner': StudyPlanner,
 };
 
 function PageRenderer({ page }: { page: Page }) {

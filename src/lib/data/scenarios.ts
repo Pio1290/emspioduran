@@ -1887,4 +1887,359 @@ export const scenarios: Scenario[] = [
       'Reposition airway once — if breathing starts: RED; if not: BLACK',
     ],
   },
+,
+
+  // ==========================================
+  // SCENARIO 16: Burn Emergency
+  // ==========================================
+  {
+    id: 'burn-emergency',
+    title: 'Burn Emergency \u2013 Kitchen Fire',
+    description:
+      'A patient has suffered thermal burns from a kitchen fire. Calculate TBSA, determine burn severity, and make fluid resuscitation decisions.',
+    category: 'Trauma',
+    difficulty: 'medium',
+    initialStepId: 'burn-step1',
+    steps: {
+      'burn-step1': {
+        id: 'burn-step1',
+        narrative:
+          'You respond to a house fire. Fire department has extinguished the flames. A 32-year-old female was cooking when her clothing caught fire. She has partial-thickness burns to her anterior trunk, both arms, and her face. Using the Rule of 9s, what is the estimated TBSA burned?',
+        choices: [
+          {
+            text: '27% TBSA',
+            nextStepId: null,
+            isCorrect: false,
+            feedback: 'Using Rule of 9s: Head = 9%, Each arm = 9%, Anterior trunk = 18%. Face (part of head) = approximately 4.5%, Both arms = 18%, Anterior trunk = 18%. Total = 4.5 + 18 + 18 = 40.5%.',
+          },
+          {
+            text: 'Approximately 40% (Face ~4.5% + both arms 18% + anterior trunk 18%)',
+            nextStepId: 'burn-step2',
+            isCorrect: true,
+            feedback: 'Correct! Using Rule of 9s: Face (part of head 9%, roughly half = 4.5%) + Both arms (9% + 9% = 18%) + Anterior trunk (18%) = 40.5%. This is a major burn requiring aggressive fluid resuscitation.',
+          },
+          {
+            text: '18% TBSA only the anterior trunk counts',
+            nextStepId: null,
+            isCorrect: false,
+            feedback: 'You must calculate ALL burned areas. The Rule of 9s requires adding each burned region. Face + both arms + anterior trunk = approximately 40% TBSA.',
+          },
+        ],
+      },
+      'burn-step2': {
+        id: 'burn-step2',
+        narrative: 'The patient weighs 60 kg. Using the Parkland Formula (4 mL x weight x %TBSA), what is the total fluid volume needed for the first 24 hours?',
+        choices: [
+          {
+            text: '4 x 60 x 40 = 9,600 mL over 24 hours',
+            nextStepId: 'burn-step3',
+            isCorrect: true,
+            feedback: 'Correct! Parkland Formula: 4 mL x 60 kg x 40% TBSA = 9,600 mL over 24 hours. Half (4,800 mL) should be given in the first 8 hours from the time of burn, and the remaining 4,800 mL over the next 16 hours.',
+          },
+          {
+            text: '9,600 mL all given immediately as a bolus',
+            nextStepId: null,
+            isCorrect: false,
+            feedback: 'While the total is correct (9,600 mL), you cannot give all fluid immediately. The Parkland Formula distributes the total: half in the first 8 hours, half over the next 16 hours. Rapid bolus can cause fluid overload and pulmonary edema.',
+          },
+          {
+            text: '2 x 60 x 40 = 4,800 mL over 24 hours',
+            nextStepId: null,
+            isCorrect: false,
+            feedback: 'The Parkland Formula uses 4 mL/kg/%TBSA, not 2. The correct calculation is 4 x 60 x 40 = 9,600 mL over 24 hours.',
+          },
+        ],
+      },
+      'burn-step3': {
+        id: 'burn-step3',
+        narrative: 'The burn occurred 30 minutes ago. What is your immediate management priority for this patient?',
+        choices: [
+          {
+            text: 'Apply ice to the burns to cool them',
+            nextStepId: null,
+            isCorrect: false,
+            feedback: 'Do NOT apply ice to burns. Ice causes vasoconstriction, worsening tissue damage and potentially causing frostbite on top of the burn. The priority is airway management with facial burns.',
+          },
+          {
+            text: 'Assess and secure the airway - facial burns indicate potential inhalation injury and airway compromise',
+            nextStepId: 'burn-step4',
+            isCorrect: true,
+            feedback: 'Correct! Facial burns are a RED FLAG for potential inhalation injury and airway compromise. Assess for singed nasal hairs, soot in the mouth, hoarseness, and carbonaceous sputum. The airway can swell rapidly, making intubation impossible.',
+          },
+          {
+            text: 'Apply burn dressings and transport non-emergently',
+            nextStepId: null,
+            isCorrect: false,
+            feedback: 'Burn dressings are important but NOT the first priority. Airway management takes precedence, especially with facial burns indicating possible inhalation injury.',
+          },
+        ],
+      },
+      'burn-step4': {
+        id: 'burn-step4',
+        narrative: 'You assess the airway: the patient has singed nasal hairs, a hoarse voice, and carbonaceous sputum. She is becoming increasingly anxious and her breathing is becoming more labored. What should you do?',
+        choices: [
+          {
+            text: 'Prepare for immediate intubation - this patient has inhalation injury with impending airway obstruction',
+            nextStepId: null,
+            isCorrect: true,
+            feedback: 'Correct! Singed nasal hairs + hoarseness + carbonaceous sputum + worsening breathing = inhalation injury with impending airway obstruction. Intubate early before the airway swells shut.',
+          },
+          {
+            text: 'Give nebulized bronchodilators and monitor',
+            nextStepId: null,
+            isCorrect: false,
+            feedback: 'Bronchodilators will not address airway edema from thermal injury. The patient needs definitive airway management (intubation), not bronchodilators. Delaying intubation can be fatal.',
+          },
+        ],
+      },
+    },
+    summary: 'This scenario covered burn assessment using the Rule of 9s, Parkland Formula fluid resuscitation calculation, and critical airway management in inhalation injury. Key lesson: facial burns = inhalation injury risk = early intubation before airway obstructs.',
+    keyLearningPoints: [
+      'Rule of 9s: Head 9%, Each arm 9%, Anterior trunk 18%, Posterior trunk 18%, Each leg 18%, Perineum 1%',
+      'Parkland Formula: 4 mL x weight(kg) x %TBSA = 24h fluid total',
+      'Parkland distribution: half in first 8h, half over next 16h',
+      'Facial burns = suspect inhalation injury until proven otherwise',
+      'Signs of inhalation injury: singed nasal hairs, hoarseness, carbonaceous sputum',
+      'Early intubation for inhalation injury - do NOT wait for airway to close',
+      'Never apply ice to burns - causes further tissue damage',
+      'Major burns (>20% TBSA) require aggressive fluid resuscitation',
+    ],
+  },
+
+  // ==========================================
+  // SCENARIO 17: Anaphylaxis
+  // ==========================================
+  {
+    id: 'anaphylaxis-bee-sting',
+    title: 'Anaphylaxis - Bee Sting',
+    description: 'A patient with a bee sting is developing progressive anaphylaxis symptoms. Test your epinephrine dosing and airway management skills.',
+    category: 'Medical Emergencies',
+    difficulty: 'medium',
+    initialStepId: 'ana-step1',
+    steps: {
+      'ana-step1': {
+        id: 'ana-step1',
+        narrative: 'You respond to a park where a 28-year-old male has been stung by a bee. He has a known bee allergy. He is conscious but anxious, complaining of throat tightness and difficulty swallowing. You note hives on his arms and neck. What is your assessment?',
+        choices: [
+          { text: 'Mild allergic reaction - give an antihistamine and observe', nextStepId: null, isCorrect: false, feedback: 'Throat tightness + known allergy + hives = ANAPHYLAXIS, not a mild allergic reaction. Anaphylaxis is a life-threatening systemic allergic reaction requiring immediate epinephrine.' },
+          { text: 'Anaphylaxis - this is a life-threatening emergency requiring immediate epinephrine', nextStepId: 'ana-step2', isCorrect: true, feedback: 'Correct! Throat tightness (airway involvement) + urticaria (hives) + known allergen exposure = anaphylaxis. The most important and first-line treatment is epinephrine IM.' },
+          { text: 'Wait to see if symptoms progress before treating', nextStepId: null, isCorrect: false, feedback: 'Never wait for anaphylaxis to progress. Airway involvement already indicates a severe reaction. Delayed treatment can lead to complete airway obstruction and death.' },
+        ],
+      },
+      'ana-step2': {
+        id: 'ana-step2',
+        narrative: 'You determine this is anaphylaxis. What is the correct dose and route for epinephrine?',
+        choices: [
+          { text: 'Epinephrine 0.3-0.5 mg (1:1,000) IM in the anterolateral thigh', nextStepId: 'ana-step3', isCorrect: true, feedback: 'Correct! For anaphylaxis: Epinephrine 0.3-0.5 mg (1:1,000 concentration) IM, preferably in the anterolateral thigh. May repeat every 5-15 minutes if symptoms persist.' },
+          { text: 'Epinephrine 1 mg (1:10,000) IV push', nextStepId: null, isCorrect: false, feedback: 'The 1:10,000 concentration and IV route is for cardiac arrest, NOT anaphylaxis. For anaphylaxis, use 1:1,000 concentration IM. IV epinephrine in a conscious patient can cause dangerous hypertension, tachycardia, and cardiac arrhythmias.' },
+          { text: 'Epinephrine 0.1 mg (1:10,000) subcutaneously', nextStepId: null, isCorrect: false, feedback: 'Subcutaneous epinephrine is no longer recommended for anaphylaxis. IM injection in the anterolateral thigh provides faster and more reliable absorption. Use 1:1,000 concentration, 0.3-0.5 mg IM.' },
+        ],
+      },
+      'ana-step3': {
+        id: 'ana-step3',
+        narrative: "After epinephrine IM, the patient's throat tightness improves slightly but hives are spreading and his BP drops to 88/55. He is becoming more wheezy. What additional treatments are indicated?",
+        choices: [
+          { text: 'Repeat epinephrine, give IV fluids, nebulized albuterol, and consider IV diphenhydramine and corticosteroids', nextStepId: 'ana-step4', isCorrect: true, feedback: 'Correct! For refractory anaphylaxis: repeat epinephrine, IV fluid bolus for hypotension, nebulized albuterol for bronchospasm, diphenhydramine (H1 blocker), and corticosteroids to prevent biphasic reaction.' },
+          { text: 'Only repeat epinephrine - no other medications are needed', nextStepId: null, isCorrect: false, feedback: 'While repeating epinephrine is important, this patient has multiple manifestations requiring a multi-modal approach: hypotension (IV fluids), bronchospasm (albuterol), and ongoing allergic response (antihistamines and steroids).' },
+        ],
+      },
+      'ana-step4': {
+        id: 'ana-step4',
+        narrative: "After additional treatment, the patient's condition stabilizes. BP is now 110/70, wheezing has resolved, and throat tightness has improved. What is your transport decision?",
+        choices: [
+          { text: 'Let him stay at the park since he feels better', nextStepId: null, isCorrect: false, feedback: 'Anaphylaxis can have a biphasic reaction - symptoms can recur hours after initial resolution without re-exposure. All anaphylaxis patients require hospital observation for at least 4-8 hours.' },
+          { text: 'Transport to the hospital - anaphylaxis can have a biphasic reaction requiring monitoring', nextStepId: null, isCorrect: true, feedback: 'Correct! All anaphylaxis patients must be transported for observation. Biphasic reactions can occur 4-12 hours after the initial reaction, sometimes more severely.' },
+        ],
+      },
+    },
+    summary: 'This scenario covered anaphylaxis recognition, correct epinephrine dosing (1:1,000 IM), multi-modal treatment for refractory anaphylaxis, and the importance of hospital transport due to biphasic reactions.',
+    keyLearningPoints: [
+      'Anaphylaxis: airway involvement + skin involvement + known allergen = immediate epinephrine',
+      'Epinephrine for anaphylaxis: 0.3-0.5 mg of 1:1,000 concentration IM in anterolateral thigh',
+      '1:1,000 = IM (anaphylaxis), 1:10,000 = IV (cardiac arrest) - know the difference',
+      'Subcutaneous epinephrine is NO longer recommended for anaphylaxis',
+      'May repeat epinephrine every 5-15 minutes for refractory anaphylaxis',
+      'Additional treatments: IV fluids, albuterol, diphenhydramine, corticosteroids, oxygen',
+      'Biphasic reaction: symptoms can recur hours later without re-exposure',
+      'ALL anaphylaxis patients require hospital observation',
+    ],
+  },
+
+  // ==========================================
+  // SCENARIO 18: Stroke Assessment
+  // ==========================================
+  {
+    id: 'stroke-assessment',
+    title: 'Stroke Assessment - Sudden Facial Droop',
+    description: 'A patient presents with sudden facial droop and slurred speech. Perform Cincinnati Stroke Scale assessment and make time-critical decisions.',
+    category: 'Cardiac Emergencies',
+    difficulty: 'medium',
+    initialStepId: 'stroke-step1',
+    steps: {
+      'stroke-step1': {
+        id: 'stroke-step1',
+        narrative: "You respond to a 65-year-old male whose wife called 911 because he suddenly developed right-sided facial droop and slurred speech while eating breakfast. His wife says symptoms started about 30 minutes ago. What should you suspect?",
+        choices: [
+          { text: 'Stroke (Cerebrovascular Accident) - sudden onset focal neurological deficits are classic', nextStepId: 'stroke-step2', isCorrect: true, feedback: 'Correct! Sudden onset facial droop + slurred speech = stroke until proven otherwise. Time is brain - every minute counts. The treatment window for thrombolytics (tPA) is within 3-4.5 hours of symptom onset.' },
+          { text: "Bell's palsy - facial droop is typical", nextStepId: null, isCorrect: false, feedback: "Bell's palsy typically involves only the face (forehead included) and does NOT cause slurred speech or arm weakness. Stroke typically affects the lower face and is associated with other neurological deficits." },
+          { text: 'Transient Ischemic Attack (TIA) - symptoms will resolve', nextStepId: null, isCorrect: false, feedback: 'While TIA is possible, you cannot assume symptoms will resolve. Treat all stroke-like symptoms as an actual stroke until proven otherwise. TIAs also require urgent evaluation.' },
+        ],
+      },
+      'stroke-step2': {
+        id: 'stroke-step2',
+        narrative: 'You perform the Cincinnati Prehospital Stroke Scale. Results: Facial droop - right side droops when patient smiles; Arm drift - right arm drifts down when held out; Speech - patient says "the sky is blue" but words are slurred. What do these findings indicate?',
+        choices: [
+          { text: 'All three components are positive - highly suggestive of stroke', nextStepId: 'stroke-step3', isCorrect: true, feedback: 'Correct! The Cincinnati Stroke Scale has 3 components: facial droop (positive), arm drift (positive), and speech abnormality (positive). All three are positive, strongly suggesting an acute stroke.' },
+          { text: 'Only one component needs to be positive for stroke diagnosis', nextStepId: null, isCorrect: false, feedback: 'Any ONE positive finding on the Cincinnati Stroke Scale suggests stroke. Having all three positive makes it even more certain. Even one positive finding should trigger a stroke alert.' },
+        ],
+      },
+      'stroke-step3': {
+        id: 'stroke-step3',
+        narrative: 'Symptom onset was 30 minutes ago. The wife says she noticed symptoms at 8:15 AM and it is now 8:45 AM. What is the significance of this timeline?',
+        choices: [
+          { text: 'No urgency - strokes take hours to cause damage', nextStepId: null, isCorrect: false, feedback: 'Time is brain! Approximately 1.9 million neurons die per minute during a stroke. The patient is within the critical window for thrombolytic therapy (tPA within 3-4.5 hours from symptom onset).' },
+          { text: 'The patient is well within the treatment window for tPA (3-4.5 hours) - this is a TIME-CRITICAL emergency', nextStepId: 'stroke-step4', isCorrect: true, feedback: 'Correct! At 30 minutes since onset, the patient is well within the tPA window. Document the exact time of symptom onset ("last known well" time). Transport emergently to a stroke center.' },
+        ],
+      },
+      'stroke-step4': {
+        id: 'stroke-step4',
+        narrative: "During transport, the patient's speech is becoming more garbled and he appears to be getting drowsy. His BP is 180/100. What should you do?",
+        choices: [
+          { text: 'Lower the blood pressure immediately with IV medications', nextStepId: null, isCorrect: false, feedback: 'Do NOT aggressively lower blood pressure in acute stroke unless it exceeds 220/120. The elevated BP may be a compensatory response to maintain cerebral perfusion.' },
+          { text: 'Monitor BP (do not aggressively lower), pre-notify the stroke center, document changing symptoms, and maintain airway as consciousness decreases', nextStepId: null, isCorrect: true, feedback: 'Correct! Worsening symptoms suggest stroke progression. Monitor BP without aggressive lowering, pre-notify the receiving stroke center, document changes, and prepare for airway management.' },
+        ],
+      },
+    },
+    summary: 'This scenario covered stroke recognition using the Cincinnati Stroke Scale, understanding the critical time window for treatment, documenting "last known well" time, and appropriate management during transport.',
+    keyLearningPoints: [
+      'Stroke = sudden onset focal neurological deficits = TIME-CRITICAL emergency',
+      'Cincinnati Stroke Scale: Facial droop, Arm drift, Speech abnormality',
+      'Any ONE positive finding suggests stroke - all three positive = highly likely stroke',
+      'Time is brain - 1.9 million neurons die per minute during stroke',
+      'tPA window: within 3-4.5 hours of symptom onset',
+      'Document the EXACT time of symptom onset (last known well time)',
+      'Do NOT aggressively lower BP in acute stroke',
+      'Pre-notify the stroke center for rapid evaluation on arrival',
+    ],
+  },
+
+  // ==========================================
+  // SCENARIO 19: Obstetric Emergency
+  // ==========================================
+  {
+    id: 'obstetric-emergency',
+    title: 'Obstetric Emergency - Imminent Delivery',
+    description: 'A pregnant woman in active labor needs field delivery. Navigate normal vs complicated delivery and neonatal resuscitation decisions.',
+    category: 'Medical Emergencies',
+    difficulty: 'hard',
+    initialStepId: 'ob-step1',
+    steps: {
+      'ob-step1': {
+        id: 'ob-step1',
+        narrative: "You respond to a 29-year-old female, 38 weeks pregnant, in active labor. She says contractions are 2 minutes apart and she feels the urge to push. On visual assessment, the baby's head is crowning. What should you do?",
+        choices: [
+          { text: 'Try to delay delivery until reaching the hospital', nextStepId: null, isCorrect: false, feedback: 'When the baby is crowning, delivery is imminent and cannot be delayed. Attempting to hold the baby back can cause injury to both mother and baby.' },
+          { text: 'Prepare for immediate field delivery - the baby is crowning and delivery cannot be delayed', nextStepId: 'ob-step2', isCorrect: true, feedback: 'Correct! With crowning present, delivery is imminent. Prepare the delivery kit, position the mother, and support the perineum.' },
+          { text: 'Place the mother on a stretcher and transport immediately', nextStepId: null, isCorrect: false, feedback: 'With the baby crowning, delivery will occur before you reach the hospital. Attempting transport risks an uncontrolled delivery in the ambulance.' },
+        ],
+      },
+      'ob-step2': {
+        id: 'ob-step2',
+        narrative: "As the head delivers, you note the umbilical cord is wrapped around the baby's neck (nuchal cord). What is the correct management?",
+        choices: [
+          { text: 'Clamp and cut the cord immediately to release it', nextStepId: null, isCorrect: false, feedback: "Clamping and cutting a nuchal cord before the baby is fully delivered can cause significant blood loss. Try to gently slip the cord over the baby's head first." },
+          { text: "Gently slip the cord over the baby's head. If too tight, slip it over the shoulders or clamp and cut between two clamps", nextStepId: 'ob-step3', isCorrect: true, feedback: "Correct! First attempt to gently slip the cord over the baby's head. If too tight, try slipping it over the shoulders. Only if these fail, clamp the cord in two places and cut between the clamps." },
+          { text: 'Push the head back in and perform emergency C-section', nextStepId: null, isCorrect: false, feedback: 'Never push the delivered head back in. Manage the nuchal cord by reducing it over the head or shoulders, or clamp and cut if necessary.' },
+        ],
+      },
+      'ob-step3': {
+        id: 'ob-step3',
+        narrative: 'The baby is delivered. You note the baby is limp, not crying, and has a bluish color. Heart rate is approximately 80 bpm. What is your immediate action?',
+        choices: [
+          { text: 'Start chest compressions immediately', nextStepId: null, isCorrect: false, feedback: 'Neonatal resuscitation follows the ABC approach. Heart rate is 80 bpm (above 60), so compressions are not indicated yet. First: stimulate the baby, clear the airway, and provide PPV if needed.' },
+          { text: "Dry and stimulate the baby, clear the airway, and provide positive pressure ventilation if HR remains below 100 or baby doesn't cry", nextStepId: 'ob-step4', isCorrect: true, feedback: 'Correct! Neonatal resuscitation sequence: 1) Dry and stimulate, 2) Clear airway (suction mouth then nose), 3) If HR <100 or not breathing, provide PPV at 40-60 breaths/min.' },
+          { text: 'Give epinephrine immediately', nextStepId: null, isCorrect: false, feedback: 'Epinephrine is not the first medication in neonatal resuscitation. Initial steps are warmth, stimulation, airway clearance, and ventilation. Epinephrine only if HR <60 despite adequate ventilation and compressions.' },
+        ],
+      },
+      'ob-step4': {
+        id: 'ob-step4',
+        narrative: "After 30 seconds of positive pressure ventilation, the baby's heart rate increases to 120 bpm. The baby begins to cry and is turning pink. What should you do now?",
+        choices: [
+          { text: 'Continue ventilations for another 5 minutes to be safe', nextStepId: null, isCorrect: false, feedback: 'The baby is now crying with a HR of 120 (normal). You can stop PPV as the baby is breathing on their own. Provide warmth and place skin-to-skin with the mother.' },
+          { text: "Stop PPV, keep the baby warm, monitor, and place skin-to-skin with the mother while managing the mother's third stage of labor", nextStepId: null, isCorrect: true, feedback: "Correct! The baby is now stable. Keep warm, monitor, and place skin-to-skin. Now attend to the mother - allow the placenta to deliver naturally (do NOT pull on the cord), and watch for postpartum hemorrhage." },
+        ],
+      },
+    },
+    summary: 'This scenario covered imminent field delivery, nuchal cord management, and neonatal resuscitation. Key decisions: when the head is crowning, deliver on scene; manage nuchal cord by reducing or clamping; neonatal resuscitation starts with warmth, stimulation, and ventilation before compressions.',
+    keyLearningPoints: [
+      'Crowning = imminent delivery that cannot be delayed',
+      'Prepare for field delivery - do NOT attempt to hold baby back',
+      'Nuchal cord: first try to slip over head, then shoulders, then clamp and cut',
+      'Neonatal resuscitation: Warm, Dry, Stimulate, Clear airway, Ventilate',
+      'Neonatal PPV indicated when HR <100 or not breathing after stimulation',
+      'Neonatal chest compressions: only when HR <60 despite adequate ventilation',
+      'Normal newborn HR: 120-160 bpm; HR >100 with crying = good outcome',
+      "After delivery: manage mother's third stage (placenta) and watch for hemorrhage",
+    ],
+  },
+
+  // ==========================================
+  // SCENARIO 20: Heat Stroke
+  // ==========================================
+  {
+    id: 'heat-stroke',
+    title: 'Heat Stroke - Hot Environment',
+    description: 'A patient found unresponsive in a hot environment. Differentiate heat exhaustion from heat stroke and implement emergency cooling measures.',
+    category: 'Environmental',
+    difficulty: 'medium',
+    initialStepId: 'heat-step1',
+    steps: {
+      'heat-step1': {
+        id: 'heat-step1',
+        narrative: 'You respond to a construction site on a 38C (100F) day. A 45-year-old male worker has collapsed. His coworkers say he was working for 4 hours without breaks and seemed confused before collapsing. He is unresponsive, skin is hot and dry. What condition should you suspect?',
+        choices: [
+          { text: 'Heat exhaustion - he just needs fluids and rest', nextStepId: null, isCorrect: false, feedback: 'Heat exhaustion typically presents with heavy sweating, cool/clammy skin, and the patient is usually still conscious. This patient is unresponsive with HOT AND DRY skin - this is heat stroke, a life-threatening emergency.' },
+          { text: 'Heat stroke - unresponsive + hot/dry skin + environmental exposure = medical emergency', nextStepId: 'heat-step2', isCorrect: true, feedback: 'Correct! Heat stroke is diagnosed by: altered mental status + hot skin (often dry) + exposure to hot environment. This is a LIFE-THREATENING emergency.' },
+          { text: 'Dehydration - give him oral fluids', nextStepId: null, isCorrect: false, feedback: 'This patient is UNRESPONSIVE. You cannot give oral fluids to an unresponsive patient (aspiration risk). This is heat stroke requiring aggressive cooling and emergent transport.' },
+        ],
+      },
+      'heat-step2': {
+        id: 'heat-step2',
+        narrative: 'You confirm heat stroke. Core temperature is 41.5C (107F). What is your FIRST priority?',
+        choices: [
+          { text: 'Begin aggressive cooling immediately - this is the most critical intervention for heat stroke', nextStepId: 'heat-step3', isCorrect: true, feedback: 'Correct! Aggressive cooling is the single most important intervention for heat stroke. Remove clothing, apply ice packs to neck, axillae, and groin, wet the skin with water and fan, and prepare for emergent transport.' },
+          { text: 'Start IV fluids first before cooling', nextStepId: null, isCorrect: false, feedback: 'While IV fluids are important, COOLING takes priority. The lethal damage from heat stroke is from the extreme temperature. Start cooling immediately while your partner establishes IV access.' },
+          { text: 'Transport immediately without cooling', nextStepId: null, isCorrect: false, feedback: 'Transporting without cooling wastes critical time. Begin aggressive cooling ON SCENE and continue during transport. The goal is to reduce core temperature to below 39C (102F) as rapidly as possible.' },
+        ],
+      },
+      'heat-step3': {
+        id: 'heat-step3',
+        narrative: 'You are cooling the patient with ice packs and wet sheets with fanning. The patient is unresponsive, breathing at 12/min, pulse is 140 and thready, BP is 80/50. What additional interventions are needed?',
+        choices: [
+          { text: 'Continue cooling, establish IV access with large-bore IV and give cold normal saline bolus, and provide high-flow oxygen', nextStepId: 'heat-step4', isCorrect: true, feedback: 'Correct! Continue aggressive cooling, establish IV access (the patient is hypotensive and tachycardic), give cold IV fluid bolus, and provide high-flow oxygen. Transport emergently.' },
+          { text: 'Stop cooling if the patient starts shivering', nextStepId: null, isCorrect: false, feedback: 'If shivering occurs during cooling, do NOT stop cooling. Shivering generates heat. Consider giving a mild sedative per protocol while continuing cooling.' },
+        ],
+      },
+      'heat-step4': {
+        id: 'heat-step4',
+        narrative: "During transport, the patient's temperature drops to 39.5C (103F). His mental status remains unchanged - still unresponsive. What does this indicate?",
+        choices: [
+          { text: 'The cooling is not working - stop cooling', nextStepId: null, isCorrect: false, feedback: 'The temperature HAS dropped from 41.5C to 39.5C, so cooling IS working. Continue cooling until the temperature reaches 39C (102F), then reduce cooling to avoid hypothermia.' },
+          { text: 'The patient has improved temperature but may have sustained brain damage from the prolonged hyperthermia - continue monitoring and cooling to 39C, transport emergently', nextStepId: null, isCorrect: true, feedback: 'Correct! The temperature is dropping, but persistent unconsciousness suggests possible neurological damage from sustained hyperthermia. Continue cooling to 39C, monitor vitals, and transport emergently. Prolonged heat stroke can cause multi-organ failure, DIC, and brain damage.' },
+        ],
+      },
+    },
+    summary: 'This scenario covered differentiating heat exhaustion from heat stroke, the critical importance of immediate aggressive cooling, and the management of heat stroke complications. Heat stroke = altered mental status + hot/dry skin + environmental exposure.',
+    keyLearningPoints: [
+      'Heat exhaustion: sweating, cool skin, conscious - fluids and rest',
+      'Heat stroke: hot/dry skin + altered mental status - LIFE-THREATENING emergency',
+      'The absence of sweating in heat exposure = thermoregulatory failure = heat stroke',
+      'AGGRESSIVE COOLING is the #1 priority for heat stroke',
+      'Cooling methods: ice packs (neck, axillae, groin), wet sheets + fanning, cold IV fluids',
+      'Do NOT delay cooling for transport - cool on scene and continue during transport',
+      'Target: reduce core temp to 39C (102F) as rapidly as possible',
+      'If shivering occurs during cooling, do NOT stop - consider sedation per protocol',
+      'Persistent unconsciousness after cooling suggests possible brain damage',
+    ],
+  },
 ];

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { radioCommsData } from '@/lib/data';
 import type { RadioProtocol, RadioTerminology, RadioExample } from '@/lib/data';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,7 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Radio, BookOpen, MessageSquare, ListChecks, Search, Phone, CheckCircle2, RadioTower, Signal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Radio, BookOpen, MessageSquare, ListChecks, Search, Phone, CheckCircle2, RadioTower, Signal, Volume2, VolumeX, Pause } from 'lucide-react';
 
 const protocolCategoryColors: Record<string, string> = {
   general: 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-200',
@@ -73,9 +74,73 @@ function WalkieTalkieIcon() {
   );
 }
 
+// TTS hook using Web Speech API
+function useTTS() {
+  const [speaking, setSpeaking] = useState(false);
+  const [currentText, setCurrentText] = useState('');
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const speak = useCallback((text: string, speaker?: string) => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const fullText = speaker ? `${speaker} says: ${text}` : text;
+    const utterance = new SpeechSynthesisUtterance(fullText);
+    utterance.rate = 0.9;
+    utterance.pitch = speaker === 'Hospital' ? 1.1 : speaker === 'EMS Unit' ? 0.9 : 1.0;
+    utterance.volume = 0.8;
+    utterance.onend = () => { setSpeaking(false); setCurrentText(''); };
+    utterance.onerror = () => { setSpeaking(false); setCurrentText(''); };
+    utteranceRef.current = utterance;
+    setSpeaking(true);
+    setCurrentText(text);
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
+  const stop = useCallback(() => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+    setCurrentText('');
+  }, []);
+
+  const speakFull = useCallback((lines: { speaker: string; line: string }[]) => {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    setSpeaking(true);
+    const fullText = lines.map(l => `${l.speaker}: ${l.line}`).join('. ');
+    const utterance = new SpeechSynthesisUtterance(fullText);
+    utterance.rate = 0.85;
+    utterance.volume = 0.8;
+    utterance.onend = () => { setSpeaking(false); setCurrentText(''); };
+    utterance.onerror = () => { setSpeaking(false); setCurrentText(''); };
+    utteranceRef.current = utterance;
+    setCurrentText('Playing full script...');
+    window.speechSynthesis.speak(utterance);
+  }, []);
+
+  return { speaking, currentText, speak, stop, speakFull };
+}
+
+// Sound wave indicator component
+function SoundWaveIndicator() {
+  return (
+    <div className="flex items-end gap-0.5 h-4">
+      {[0, 1, 2, 3].map(i => (
+        <div
+          key={i}
+          className="w-1 bg-teal-500 rounded-full ems-sound-bar"
+          style={{ animationDelay: `${i * 0.15}s`, height: '4px' }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function RadioGuide() {
   const [termSearch, setTermSearch] = useState('');
   const [checkedGuidelines, setCheckedGuidelines] = useState<Record<number, boolean>>({});
+  const tts = useTTS();
 
   // Filter terminology by search
   const filteredTerminology = useMemo(() => {
@@ -287,6 +352,37 @@ export function RadioGuide() {
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4 p-4">
+                    {/* Play Full Script Button */}
+                    <div className="flex items-center gap-2 mb-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className={`gap-1.5 text-xs ems-press-down ${tts.speaking && tts.currentText === 'Playing full script...' ? 'ems-tts-playing border-teal-500 text-teal-600' : ''}`}
+                        onClick={() => {
+                          if (tts.speaking && tts.currentText === 'Playing full script...') {
+                            tts.stop();
+                          } else {
+                            tts.speakFull(example.script);
+                          }
+                        }}
+                      >
+                        {tts.speaking && tts.currentText === 'Playing full script...' ? (
+                          <>
+                            <Pause className="h-3.5 w-3.5" />
+                            <SoundWaveIndicator />
+                          </>
+                        ) : (
+                          <>
+                            <Volume2 className="h-3.5 w-3.5" />
+                            Play Full Script
+                          </>
+                        )}
+                      </Button>
+                      {'speechSynthesis' in window && (
+                        <span className="text-[10px] text-muted-foreground">🔊 TTS available</span>
+                      )}
+                    </div>
+
                     {/* Script conversation - Chat bubble interface */}
                     <div className="space-y-2">
                       {example.script.map((line, idx) => (
@@ -298,7 +394,7 @@ export function RadioGuide() {
                           style={{ animationDelay: `${idx * 0.08}s` }}
                         >
                           <div
-                            className={`max-w-[85%] rounded-2xl p-3 shadow-sm ${
+                            className={`max-w-[85%] rounded-2xl p-3 shadow-sm group relative ${
                               line.speaker === 'EMS Unit'
                                 ? 'bg-gradient-to-br from-teal-50 to-teal-100 dark:from-teal-950 dark:to-teal-900 border border-teal-200 dark:border-teal-800 rounded-bl-md'
                                 : line.speaker === 'Hospital'
@@ -306,18 +402,45 @@ export function RadioGuide() {
                                 : 'bg-muted border border-muted-foreground/10 rounded-bl-md'
                             }`}
                           >
-                            <p
-                              className={`text-xs font-semibold mb-1 ${
-                                line.speaker === 'EMS Unit'
-                                  ? 'text-teal-700 dark:text-teal-300'
-                                  : line.speaker === 'Hospital'
-                                  ? 'text-emerald-700 dark:text-emerald-300'
-                                  : 'text-muted-foreground'
-                              }`}
-                            >
-                              {line.speaker}
-                            </p>
-                            <p className="text-sm text-foreground/90 leading-relaxed">{line.line}</p>
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex-1">
+                                <p
+                                  className={`text-xs font-semibold mb-1 ${
+                                    line.speaker === 'EMS Unit'
+                                      ? 'text-teal-700 dark:text-teal-300'
+                                      : line.speaker === 'Hospital'
+                                      ? 'text-emerald-700 dark:text-emerald-300'
+                                      : 'text-muted-foreground'
+                                  }`}
+                                >
+                                  {line.speaker}
+                                </p>
+                                <p className="text-sm text-foreground/90 leading-relaxed">{line.line}</p>
+                              </div>
+                              {/* TTS play button per line */}
+                              {'speechSynthesis' in window && (
+                                <button
+                                  className={`flex-shrink-0 p-1 rounded-full transition-all opacity-0 group-hover:opacity-100 hover:bg-teal-200/50 dark:hover:bg-teal-700/30 ${
+                                    tts.speaking && tts.currentText === line.line ? 'opacity-100 ems-tts-playing' : ''
+                                  }`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (tts.speaking && tts.currentText === line.line) {
+                                      tts.stop();
+                                    } else {
+                                      tts.speak(line.line, line.speaker);
+                                    }
+                                  }}
+                                  title={tts.speaking && tts.currentText === line.line ? 'Stop' : 'Listen'}
+                                >
+                                  {tts.speaking && tts.currentText === line.line ? (
+                                    <VolumeX className="h-3.5 w-3.5 text-teal-600" />
+                                  ) : (
+                                    <Volume2 className="h-3.5 w-3.5 text-muted-foreground hover:text-teal-600" />
+                                  )}
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
                       ))}
