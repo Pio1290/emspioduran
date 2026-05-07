@@ -27,7 +27,7 @@ export const questionCategories = [
   'Obstetric Emergencies',
   'Environmental Emergencies',
   'Pharmacology',
-  'EMS Operations',
+  'Operations',
   'Pediatrics',
 ] as const;
 

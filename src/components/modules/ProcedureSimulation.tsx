@@ -297,6 +297,236 @@ const SCENARIOS: SimScenario[] = [
       },
     ],
   },
+  {
+    id: 'anaphylaxis-mgmt',
+    title: 'Anaphylaxis Management',
+    description: 'Manage a patient experiencing a severe allergic reaction. Time-critical decisions matter.',
+    icon: '⚠️',
+    difficulty: 'Hard',
+    category: 'Medical Emergencies',
+    steps: [
+      {
+        id: 'an-1',
+        stepNumber: 1,
+        situation: 'You arrive at a restaurant where a 28-year-old female has just eaten shellfish. She is visibly distressed, clutching her throat, and has widespread hives on her arms and neck. She says she "can\'t breathe." What is your first action?',
+        choices: [
+          { id: 'an-1a', text: 'Perform a rapid assessment and determine this is anaphylaxis — prepare epinephrine immediately', isCorrect: true, feedback: 'Correct! The combination of respiratory distress + urticaria (hives) after allergen exposure = anaphylaxis until proven otherwise. Epinephrine is the first-line treatment and must not be delayed.', nextStepId: 'an-2' },
+          { id: 'an-1b', text: 'Administer diphenhydramine (Benadryl) first since it is an antihistamine', isCorrect: false, feedback: 'Incorrect. Antihistamines are second-line for anaphylaxis and will NOT reverse life-threatening airway compromise or shock. Epinephrine is the ONLY first-line treatment for anaphylaxis.', nextStepId: 'an-2' },
+          { id: 'an-1c', text: 'Give her water and have her lie flat', isCorrect: false, feedback: 'Incorrect. While positioning is important, this patient needs epinephrine immediately. Delaying treatment for anaphylaxis can be fatal.', nextStepId: 'an-2' },
+        ],
+      },
+      {
+        id: 'an-2',
+        stepNumber: 2,
+        situation: 'You recognize anaphylaxis. What is the correct dose and route for epinephrine in this adult patient?',
+        choices: [
+          { id: 'an-2a', text: '0.3-0.5 mg (1:1000) IM in the anterolateral thigh', isCorrect: true, feedback: 'Correct! Epinephrine 0.3-0.5 mg of 1:1000 (1 mg/mL) concentration given IM in the anterolateral thigh (vastus lateralis) is the standard for anaphylaxis. IM injection provides faster absorption than subcutaneous.', nextStepId: 'an-3' },
+          { id: 'an-2b', text: '1 mg (1:10,000) IV push', isCorrect: false, feedback: 'Incorrect. IV epinephrine at 1:10,000 concentration is reserved for cardiac arrest, not anaphylaxis. For anaphylaxis with a pulse, use IM epinephrine at 1:1000 concentration.', nextStepId: 'an-3' },
+          { id: 'an-2c', text: '0.1 mg subcutaneous in the deltoid', isCorrect: false, feedback: 'Incorrect. The dose is too low (0.1 mg), the route (subcutaneous) provides slower absorption than IM, and the deltoid muscle provides less reliable absorption than the thigh for emergency epinephrine.', nextStepId: 'an-3' },
+        ],
+      },
+      {
+        id: 'an-3',
+        stepNumber: 3,
+        situation: 'Epinephrine has been administered IM. What additional interventions should be performed immediately?',
+        choices: [
+          { id: 'an-3a', text: 'High-flow oxygen, position the patient supine with legs elevated (unless respiratory distress), establish IV access', isCorrect: true, feedback: 'Correct! After epinephrine: provide high-flow oxygen, position supine with elevated legs (Trendelenburg for shock) unless the patient has respiratory distress (sit them up), and establish IV access for fluid resuscitation.', nextStepId: 'an-4' },
+          { id: 'an-3b', text: 'Wait 15 minutes to see if the epinephrine works before doing anything else', isCorrect: false, feedback: 'Incorrect. Do not wait. While epinephrine starts working within minutes, additional supportive care (oxygen, IV access, positioning) should be initiated immediately. Anaphylaxis can progress rapidly.', nextStepId: 'an-4' },
+          { id: 'an-3c', text: 'Give corticosteroids first, then oxygen', isCorrect: false, feedback: 'Incorrect. Corticosteroids are important but NOT the immediate next step. Oxygen, positioning, and IV access take priority. Steroids prevent biphasic reactions but take hours to work.', nextStepId: 'an-4' },
+        ],
+      },
+      {
+        id: 'an-4',
+        stepNumber: 4,
+        situation: 'After 5 minutes, the patient\'s breathing has slightly improved but she is still wheezing, has tongue swelling, and her blood pressure is 82/50 mmHg. What should you do?',
+        choices: [
+          { id: 'an-4a', text: 'Repeat epinephrine IM dose and start IV fluid bolus (normal saline)', isCorrect: true, feedback: 'Correct! Persistent symptoms + hypotension after initial epinephrine = repeat the epinephrine dose (can repeat every 5-15 min). Hypotension requires IV fluid resuscitation (1-2 L NS bolus in adults).', nextStepId: 'an-5' },
+          { id: 'an-4b', text: 'Give albuterol nebulizer only', isCorrect: false, feedback: 'Incorrect. While albuterol can help with bronchospasm, the patient has hypotension and tongue swelling indicating ongoing anaphylaxis. Repeat epinephrine is the priority, plus IV fluids for shock.', nextStepId: 'an-5' },
+          { id: 'an-4c', text: 'Administer a vasopressor drip', isCorrect: false, feedback: 'Incorrect. Vasopressor drips are not the first-line for anaphylaxis-induced hypotension. Repeat epinephrine IM and IV fluid bolus are the correct initial approach. Vasopressors are reserved for refractory shock.', nextStepId: 'an-5' },
+        ],
+      },
+      {
+        id: 'an-5',
+        stepNumber: 5,
+        situation: 'After the second epinephrine dose and 1 L of normal saline, her BP improves to 96/64. Wheezing has diminished. Her tongue swelling persists but is not worsening. What medications should now be considered as adjuncts?',
+        choices: [
+          { id: 'an-5a', text: 'Diphenhydramine (Benadryl) IV, methylprednisolone IV, and albuterol nebulizer for residual wheezing', isCorrect: true, feedback: 'Correct! After epinephrine and fluids stabilize the patient, add: H1 blocker (diphenhydramine), corticosteroids (methylprednisolone to prevent biphasic reaction), and bronchodilator for residual bronchospasm.', nextStepId: 'an-6' },
+          { id: 'an-5b', text: 'No additional medications needed — the epinephrine worked', isCorrect: false, feedback: 'Incorrect. Adjunct medications are important: antihistamines for ongoing symptoms, corticosteroids to prevent biphasic reactions (which can occur 4-12 hours later), and bronchodilators for residual wheezing.', nextStepId: 'an-6' },
+          { id: 'an-5c', text: 'Only give diphenhydramine — steroids are not needed', isCorrect: false, feedback: 'Incorrect. Both antihistamines AND corticosteroids are recommended adjuncts. Corticosteroids are specifically important for preventing biphasic anaphylactic reactions, which can be fatal.', nextStepId: 'an-6' },
+        ],
+      },
+      {
+        id: 'an-6',
+        stepNumber: 6,
+        situation: 'The patient is improving with treatment. During transport preparation, what critical education should be provided and what is the most important monitoring consideration?',
+        choices: [
+          { id: 'an-6a', text: 'Monitor for biphasic reaction (can recur 4-12 hours later), advise about EpiPen prescription, and ensure 4-6 hour observation period at hospital', isCorrect: true, feedback: 'Excellent! Biphasic reactions occur in up to 20% of anaphylaxis cases and can be fatal. Patients must be observed for 4-6 hours minimum. Prescribe an EpiPen for future use. This is a comprehensive approach.', nextStepId: null },
+          { id: 'an-6b', text: 'Tell the patient she is fine now and can go home', isCorrect: false, feedback: 'Incorrect. Patients with anaphylaxis must be observed for biphasic reactions (4-6 hours minimum). Discharging too early can be fatal if the reaction recurs.', nextStepId: null },
+          { id: 'an-6c', text: 'Only monitor SpO2 — no other follow-up needed', isCorrect: false, feedback: 'Incorrect. While SpO2 monitoring is important, the critical concern is biphasic reaction monitoring (4-6 hours observation), EpiPen prescription, and allergist referral.', nextStepId: null },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pediatric-emergency',
+    title: 'Pediatric Emergency',
+    description: 'Manage a pediatric patient with a febrile seizure. Pediatric assessment and dosing require special care.',
+    icon: '👶',
+    difficulty: 'Medium',
+    category: 'Pediatrics',
+    steps: [
+      {
+        id: 'pe-1',
+        stepNumber: 1,
+        situation: 'You are called to a home where a 3-year-old child is actively seizing. The mother says the child had a fever of 39.5°C (103°F) and then started shaking uncontrollably about 2 minutes ago. What is your first action?',
+        choices: [
+          { id: 'pe-1a', text: 'Ensure scene safety, place the child on a flat surface in a safe position, and protect from injury — do NOT restrain', isCorrect: true, feedback: 'Correct! During an active seizure: protect the child from injury, place on a flat safe surface, position on side if possible to maintain airway, and NEVER restrain or place anything in the mouth.', nextStepId: 'pe-2' },
+          { id: 'pe-1b', text: 'Place a spoon or bite block in the child\'s mouth to prevent tongue biting', isCorrect: false, feedback: 'Incorrect. NEVER place anything in the mouth of a seizing patient. This is a dangerous myth that can cause airway obstruction, dental injury, or aspiration. The tongue cannot be "swallowed."', nextStepId: 'pe-2' },
+          { id: 'pe-1c', text: 'Restrain the child to stop the seizure movements', isCorrect: false, feedback: 'Incorrect. NEVER restrain a seizing patient. Restraint can cause fractures, muscle injury, and does not stop the seizure. Protect from injury and let the seizure run its course.', nextStepId: 'pe-2' },
+        ],
+      },
+      {
+        id: 'pe-2',
+        stepNumber: 2,
+        situation: 'The seizure has stopped after about 3 minutes total. The child is now postictal — sleepy, not fully responsive. Skin is hot to touch. What is your assessment?',
+        choices: [
+          { id: 'pe-2a', text: 'Febrile seizure — common in children 6 months to 5 years with fever, typically benign, but must rule out meningitis and other causes', isCorrect: true, feedback: 'Correct! Febrile seizures are the most common seizure type in children 6 months to 5 years, triggered by rapid rise in fever. They are typically benign but require evaluation to rule out serious causes like meningitis.', nextStepId: 'pe-3' },
+          { id: 'pe-2b', text: 'Epilepsy — the child likely has a chronic seizure disorder', isCorrect: false, feedback: 'Incorrect. While epilepsy is a possibility, the association with high fever makes febrile seizure more likely. A first febrile seizure does NOT mean epilepsy. Further evaluation is needed.', nextStepId: 'pe-3' },
+          { id: 'pe-2c', text: 'Meningitis — this is definitely meningitis and needs antibiotics immediately', isCorrect: false, feedback: 'Incorrect. While meningitis must be considered and ruled out, not every febrile seizure is meningitis. Febrile seizures are common and usually benign. However, meningitis screening is essential.', nextStepId: 'pe-3' },
+        ],
+      },
+      {
+        id: 'pe-3',
+        stepNumber: 3,
+        situation: 'You need to assess the child further using the Pediatric Assessment Triangle (PAT). What three components does the PAT evaluate?',
+        choices: [
+          { id: 'pe-3a', text: 'Appearance (tone, interactiveness, consolability), Work of Breathing, Circulation to Skin', isCorrect: true, feedback: 'Correct! The Pediatric Assessment Triangle evaluates: Appearance (A — muscle tone, interactiveness, consolability, look/gaze, speech/cry), Work of Breathing (W — abnormal positioning, retractions, audible sounds), and Circulation to Skin (C — pallor, mottling, cyanosis). This is done from across the room before touching the child.', nextStepId: 'pe-4' },
+          { id: 'pe-3b', text: 'Airway, Breathing, Circulation', isCorrect: false, feedback: 'Incorrect. ABC is the primary survey approach, not the Pediatric Assessment Triangle. The PAT specifically evaluates Appearance, Work of Breathing, and Circulation to Skin — assessed visually before hands-on evaluation.', nextStepId: 'pe-4' },
+          { id: 'pe-3c', text: 'Heart rate, Blood pressure, Temperature', isCorrect: false, feedback: 'Incorrect. These are vital signs, not the PAT. The Pediatric Assessment Triangle is a visual assessment of Appearance, Work of Breathing, and Circulation to Skin — performed before touching the child.', nextStepId: 'pe-4' },
+        ],
+      },
+      {
+        id: 'pe-4',
+        stepNumber: 4,
+        situation: 'The child is now more alert but still lethargic. You need to check vital signs. The child weighs approximately 15 kg. What is the normal respiratory rate for this age group?',
+        choices: [
+          { id: 'pe-4a', text: '20-30 breaths per minute', isCorrect: true, feedback: 'Correct! Normal respiratory rate for a 3-year-old (preschool age) is 20-30 breaths per minute. For reference: infants = 30-60, toddlers = 24-40, preschool = 20-30, school-age = 18-25, adolescents = 12-20.', nextStepId: 'pe-5' },
+          { id: 'pe-4b', text: '12-20 breaths per minute', isCorrect: false, feedback: 'Incorrect. 12-20 is the normal adult respiratory rate. Children breathe faster. For a 3-year-old, the normal range is 20-30 breaths per minute.', nextStepId: 'pe-5' },
+          { id: 'pe-4c', text: '40-60 breaths per minute', isCorrect: false, feedback: 'Incorrect. 40-60 is the normal range for infants (0-1 year). For a 3-year-old, the normal respiratory rate is 20-30 breaths per minute.', nextStepId: 'pe-5' },
+        ],
+      },
+      {
+        id: 'pe-5',
+        stepNumber: 5,
+        situation: 'The child\'s temperature is 39.8°C (103.6°F). You need to provide fever management. For this 15 kg child, what is the appropriate dose of acetaminophen (Tylenol)?',
+        choices: [
+          { id: 'pe-5a', text: '10-15 mg/kg = 150-225 mg orally (dose based on weight, not age)', isCorrect: true, feedback: 'Correct! Pediatric medication dosing is ALWAYS based on weight, not age. For acetaminophen: 10-15 mg/kg/dose. For a 15 kg child: 150-225 mg per dose. Maximum 75 mg/kg/day or 5 doses in 24 hours.', nextStepId: 'pe-6' },
+          { id: 'pe-5b', text: '500 mg — same as adult dose', isCorrect: false, feedback: 'Incorrect. Children are NOT small adults. Pediatric dosing must be weight-based. A 500 mg dose would be 33 mg/kg — more than double the recommended dose for this child, risking hepatotoxicity.', nextStepId: 'pe-6' },
+          { id: 'pe-5c', text: 'Use aspirin instead for fever in children', isCorrect: false, feedback: 'Incorrect. NEVER give aspirin to children with viral illnesses due to the risk of Reye syndrome (potentially fatal liver and brain damage). Use acetaminophen or ibuprofen instead.', nextStepId: 'pe-6' },
+        ],
+      },
+      {
+        id: 'pe-6',
+        stepNumber: 6,
+        situation: 'During your assessment, you notice the child has a stiff neck (nuchal rigidity), a petechial rash on the trunk, and is increasingly irritable. What should you suspect now?',
+        choices: [
+          { id: 'pe-6a', text: 'Meningitis — these are red flag signs requiring immediate transport and notification of receiving facility', isCorrect: true, feedback: 'Correct! Nuchal rigidity (stiff neck), petechial rash, and altered mental status in a febrile child are classic signs of meningitis. This is a medical emergency requiring immediate transport and antibiotic administration.', nextStepId: 'pe-7' },
+          { id: 'pe-6b', text: 'Simple febrile seizure — no further concern needed', isCorrect: false, feedback: 'Incorrect. A simple febrile seizure does NOT cause nuchal rigidity or petechial rash. These are red flag signs of meningitis, which is a life-threatening emergency.', nextStepId: 'pe-7' },
+          { id: 'pe-6c', text: 'Viral rash — benign and self-limiting', isCorrect: false, feedback: 'Incorrect. Petechial rash (non-blanching pinpoint spots) with fever and neck stiffness is NOT a simple viral rash. This is meningococcal disease until proven otherwise — a medical emergency.', nextStepId: 'pe-7' },
+        ],
+      },
+      {
+        id: 'pe-7',
+        stepNumber: 7,
+        situation: 'You suspect meningitis. What is the appropriate prehospital management during transport?',
+        choices: [
+          { id: 'pe-7a', text: 'Rapid transport with lights and siren, maintain airway, fever management, IV access for fluids, notify receiving hospital for antibiotic preparation, maintain isolation precautions', isCorrect: true, feedback: 'Excellent! Meningitis requires: rapid transport, airway management, fever control, IV access, early notification of the hospital (so antibiotics can be prepared), and droplet isolation precautions (meningococcal meningitis is contagious).', nextStepId: null },
+          { id: 'pe-7b', text: 'Slow transport — meningitis is not that urgent', isCorrect: false, feedback: 'Incorrect. Bacterial meningitis is a time-critical emergency. Every hour of delayed antibiotic treatment increases mortality. Rapid transport and hospital notification are essential.', nextStepId: null },
+          { id: 'pe-7c', text: 'Perform a lumbar puncture in the field to confirm meningitis', isCorrect: false, feedback: 'Incorrect. Lumbar puncture is a hospital procedure, not a prehospital intervention. Focus on rapid transport, airway management, and hospital notification.', nextStepId: null },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'obstetric-emergency',
+    title: 'Obstetric Emergency',
+    description: 'Manage an imminent delivery in the field. Handle complications and make time-critical decisions.',
+    icon: '🤰',
+    difficulty: 'Hard',
+    category: 'Obstetric Emergencies',
+    steps: [
+      {
+        id: 'ob-1',
+        stepNumber: 1,
+        situation: 'You are called to a 32-year-old female, 39 weeks pregnant, reporting severe abdominal pain and a strong urge to push. She says contractions are 2 minutes apart and lasting 60 seconds. Crowning is visible on examination. What is your immediate action?',
+        choices: [
+          { id: 'ob-1a', text: 'Prepare for imminent delivery — position the mother, gather delivery supplies, and provide reassurance', isCorrect: true, feedback: 'Correct! With crowning visible and strong urge to push, delivery is imminent. Position the mother (supine with knees flexed or left lateral), prepare a clean delivery kit, and provide reassurance and coaching.', nextStepId: 'ob-2' },
+          { id: 'ob-1b', text: 'Try to delay delivery until arriving at the hospital', isCorrect: false, feedback: 'Incorrect. You cannot delay an imminent delivery when crowning is present. Trying to hold the baby in can cause serious injury to both mother and baby. Prepare for field delivery.', nextStepId: 'ob-2' },
+          { id: 'ob-1c', text: 'Place the mother in a wheelchair and rush to the ambulance', isCorrect: false, feedback: 'Incorrect. With crowning visible, the baby is about to be born. Moving the mother now risks complications and delivery in an uncontrolled environment. Prepare for delivery on scene.', nextStepId: 'ob-2' },
+        ],
+      },
+      {
+        id: 'ob-2',
+        stepNumber: 2,
+        situation: 'The baby\'s head is delivering. As the head emerges, you notice the umbilical cord is wrapped around the baby\'s neck (nuchal cord). What is the correct management?',
+        choices: [
+          { id: 'ob-2a', text: 'Attempt to gently slip the cord over the baby\'s head; if too tight, clamp and cut the cord', isCorrect: true, feedback: 'Correct! For a nuchal cord: first attempt to slip it over the head. If it is too tight to reduce, clamp the cord in two places and cut between the clamps. This must be done quickly to prevent cord compression.', nextStepId: 'ob-3' },
+          { id: 'ob-2b', text: 'Pull the baby out quickly to relieve the cord compression', isCorrect: false, feedback: 'Incorrect. NEVER pull or apply traction to deliver the baby. This can cause brachial plexus injury, cervical spine injury, or shoulder dystocia. Gently manage the cord and allow controlled delivery.', nextStepId: 'ob-3' },
+          { id: 'ob-2c', text: 'Push the baby\'s head back in until the cord can be removed', isCorrect: false, feedback: 'Incorrect. NEVER push a delivering baby back in. This can cause serious injury and infection. Manage the nuchal cord by slipping it over the head or clamping and cutting if too tight.', nextStepId: 'ob-3' },
+        ],
+      },
+      {
+        id: 'ob-3',
+        stepNumber: 3,
+        situation: 'The head is delivered and the nuchal cord is reduced. You suction the baby\'s mouth and nose. Now you need to deliver the shoulders. What is the correct technique?',
+        choices: [
+          { id: 'ob-3a', text: 'Gentle downward traction to deliver the anterior (top) shoulder, then gentle upward traction to deliver the posterior shoulder', isCorrect: true, feedback: 'Correct! After the head delivers: gentle downward traction delivers the anterior shoulder (under the symphysis pubis), then gentle upward traction delivers the posterior shoulder. Never apply forceful traction.', nextStepId: 'ob-4' },
+          { id: 'ob-3b', text: 'Pull both shoulders at once with moderate force', isCorrect: false, feedback: 'Incorrect. Never apply forceful or simultaneous traction. This can cause shoulder dystocia, brachial plexus injury, or clavicle fracture. Use gentle, controlled directional traction.', nextStepId: 'ob-4' },
+          { id: 'ob-3c', text: 'Have the mother stand up to use gravity for shoulder delivery', isCorrect: false, feedback: 'Incorrect. The mother should remain positioned for delivery. Gravity-assisted positions may be helpful but standing is not the standard approach. Gentle directional traction is the correct technique.', nextStepId: 'ob-4' },
+        ],
+      },
+      {
+        id: 'ob-4',
+        stepNumber: 4,
+        situation: 'The anterior shoulder delivers, but the posterior shoulder is stuck — it does not deliver with gentle traction. The baby is still partially delivered. What condition should you suspect?',
+        choices: [
+          { id: 'ob-4a', text: 'Shoulder dystocia — requires specific maneuvers (McRoberts, suprapubic pressure) to resolve', isCorrect: true, feedback: 'Correct! Shoulder dystocia occurs when the anterior shoulder impacts behind the symphysis pubis or the posterior shoulder impacts on the sacral promontory. It is an emergency requiring specific maneuvers to resolve.', nextStepId: 'ob-5' },
+          { id: 'ob-4b', text: 'Normal delivery — just wait and the shoulder will come', isCorrect: false, feedback: 'Incorrect. A shoulder that does not deliver with gentle traction is dystocia — this is an emergency. The umbilical cord may be compressed, and the baby cannot breathe until fully delivered. Do not just wait.', nextStepId: 'ob-5' },
+          { id: 'ob-4c', text: 'Breech presentation — the baby is backwards', isCorrect: false, feedback: 'Incorrect. The head already delivered anterior-first, so this is a vertex (cephalic) presentation, not breech. The stuck shoulder is shoulder dystocia, not a malpresentation.', nextStepId: 'ob-5' },
+        ],
+      },
+      {
+        id: 'ob-5',
+        stepNumber: 5,
+        situation: 'Shoulder dystocia is confirmed. What is the FIRST maneuver you should try?',
+        choices: [
+          { id: 'ob-5a', text: 'McRoberts maneuver — hyperflex the mother\'s thighs onto her abdomen to rotate the pelvis and increase the pelvic diameter', isCorrect: true, feedback: 'Correct! The McRoberts maneuver is the first-line treatment for shoulder dystocia. Hyperflexing the thighs onto the abdomen flattens the sacral promontory and increases the anterior-posterior diameter of the pelvis, often resolving the impaction.', nextStepId: 'ob-6' },
+          { id: 'ob-5b', text: 'Apply strong fundal pressure to push the baby out', isCorrect: false, feedback: 'Incorrect. NEVER apply fundal pressure in shoulder dystocia — this can worsen the impaction and cause uterine rupture or fetal injury. Apply SUPRAPUBIC pressure (not fundal) if needed.', nextStepId: 'ob-6' },
+          { id: 'ob-5c', text: 'Pull harder on the baby\'s head and neck', isCorrect: false, feedback: 'Incorrect. NEVER apply excessive traction on the baby\'s head. This can cause brachial plexus injury (Erb\'s palsy), cervical spine injury, or clavicle fracture. Use maneuver-based techniques, not force.', nextStepId: 'ob-6' },
+        ],
+      },
+      {
+        id: 'ob-6',
+        stepNumber: 6,
+        situation: 'After the McRoberts maneuver and suprapubic pressure, the posterior shoulder delivers. The rest of the baby delivers quickly. The baby is crying vigorously, has good tone, and is pink. What APGAR component are you assessing?',
+        choices: [
+          { id: 'ob-6a', text: 'APGAR score: Appearance (pink), Pulse (crying = HR >100), Grimace (vigorous cry = reflex irritability), Activity (good tone), Respiration (crying = good breathing) — estimating 8-10', isCorrect: true, feedback: 'Correct! APGAR: A=Appearance (pink = 2), P=Pulse (>100 = 2), G=Grimace (vigorous cry = 2), A=Activity (good tone = 2), R=Respiration (crying = 2). Score at 1 and 5 minutes. This baby scores 9-10.', nextStepId: 'ob-7' },
+          { id: 'ob-6b', text: 'APGAR is only done at 10 minutes after birth', isCorrect: false, feedback: 'Incorrect. APGAR is assessed at 1 minute and 5 minutes after birth (and sometimes at 10 minutes if the score is low). Immediate assessment and intervention if needed is critical.', nextStepId: 'ob-7' },
+          { id: 'ob-6c', text: 'APGAR score is only about breathing', isCorrect: false, feedback: 'Incorrect. APGAR assesses 5 components: Appearance (skin color), Pulse (heart rate), Grimace (reflex irritability), Activity (muscle tone), and Respiration (breathing effort). Each scored 0-2 for a total of 0-10.', nextStepId: 'ob-7' },
+        ],
+      },
+      {
+        id: 'ob-7',
+        stepNumber: 7,
+        situation: 'The baby is doing well. Now you must manage the third stage of labor — placental delivery. What is the correct approach?',
+        choices: [
+          { id: 'ob-7a', text: 'Wait for signs of placental separation (gush of blood, cord lengthening, uterus becomes firm), then apply gentle cord traction with counter-pressure on the uterus', isCorrect: true, feedback: 'Excellent! Signs of placental separation: sudden gush of blood, cord appears to lengthen, uterus becomes firm and rises. Then apply gentle cord traction with one hand while providing counter-pressure (suprapubic) with the other. Never force placental delivery.', nextStepId: null },
+          { id: 'ob-7b', text: 'Pull firmly on the cord immediately to deliver the placenta quickly', isCorrect: false, feedback: 'Incorrect. NEVER apply forceful cord traction before placental separation — this can cause uterine inversion (a life-threatening emergency). Wait for signs of separation first.', nextStepId: null },
+          { id: 'ob-7c', text: 'The placenta does not need to deliver — it will absorb back into the body', isCorrect: false, feedback: 'Incorrect. The placenta MUST deliver. Retained placenta causes life-threatening hemorrhage and infection. It typically delivers within 5-30 minutes after birth. If not delivered within 30 minutes, it is a medical emergency.', nextStepId: null },
+        ],
+      },
+    ],
+  },
 ];
 
 const RESULTS_KEY = 'ems-procedure-sim-results';

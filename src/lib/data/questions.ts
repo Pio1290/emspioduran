@@ -3241,4 +3241,344 @@ export const questions: Question[] = [
       'This is abruptio placentae — indicated by sudden severe abdominal pain, dark vaginal bleeding, rigid (board-like) and tender uterus, and signs of shock (hypotension, tachycardia). The concealed bleeding (blood trapped behind the placenta) means the visible bleeding may not reflect the true blood loss. Management: do NOT perform a vaginal examination (which could worsen bleeding if placenta previa is present instead), administer high-flow oxygen, establish IV access with large-bore catheters, give normal saline bolus, monitor vital signs, and transport emergently to a hospital with obstetric services. This is a life-threatening emergency for both mother and fetus. Position the patient on her left side to prevent aortocaval compression.',
     tags: ['abruptio-placentae', 'obstetric-emergency', 'shock'],
   },
+
+  // ==========================================
+  // OPERATIONS & AMBULANCE OPERATIONS
+  // ==========================================
+  {
+    id: 'op-001',
+    type: 'mcq',
+    category: 'Operations',
+    difficulty: 'easy',
+    question: 'What does the "START" triage system stand for?',
+    options: [
+      'Simple Triage and Rapid Treatment',
+      'Systematic Triage and Rescue Treatment',
+      'Standard Triage and Rapid Transport',
+      'Structured Assessment and Rapid Treatment',
+    ],
+    correctAnswer: 0,
+    explanation:
+      'START stands for Simple Triage and Rapid Treatment. It is the most widely used triage system in mass casualty incidents (MCI). Patients are categorized into four groups: Immediate (red), Delayed (yellow), Minimal (green), and Expectant (black). The system uses RPM (Respirations, Perfusion, Mental status) to quickly assess and categorize patients in under 60 seconds each.',
+    tags: ['start', 'triage', 'mass-casualty', 'mci'],
+  },
+  {
+    id: 'op-002',
+    type: 'mcq',
+    category: 'Operations',
+    difficulty: 'easy',
+    question: 'In the START triage system, what color tag is assigned to patients who need immediate treatment?',
+    options: [
+      'Green',
+      'Yellow',
+      'Red',
+      'Black',
+    ],
+    correctAnswer: 2,
+    explanation:
+      'In START triage: RED = Immediate (life-threatening but treatable with available resources), YELLOW = Delayed (serious but can wait), GREEN = Minimal (walking wounded, minor injuries), BLACK = Expectant/Deceased (not expected to survive given available resources). Red-tagged patients are the highest priority for treatment and transport.',
+    tags: ['triage', 'color-coding', 'mci', 'start'],
+  },
+  {
+    id: 'op-003',
+    type: 'mcq',
+    category: 'Operations',
+    difficulty: 'medium',
+    question: 'During the RPM assessment in START triage, a patient has respirations of 36/min, absent radial pulse, and is unresponsive. What triage category should this patient be assigned?',
+    options: [
+      'Immediate (Red)',
+      'Delayed (Yellow)',
+      'Minimal (Green)',
+      'Expectant (Black)',
+    ],
+    correctAnswer: 0,
+    explanation:
+      'Using RPM (Respirations, Perfusion, Mental status): Respirations >30/min = abnormal (Immediate). Absent radial pulse = poor perfusion (Immediate). Unresponsive = altered mental status (Immediate). All three criteria point to the RED (Immediate) category. This patient needs urgent treatment and is the highest transport priority.',
+    tags: ['rpm', 'triage-assessment', 'immediate', 'mci'],
+  },
+  {
+    id: 'op-004',
+    type: 'mcq',
+    category: 'Operations',
+    difficulty: 'medium',
+    question: 'When driving an ambulance with lights and siren (emergency mode), what is the most important principle?',
+    options: [
+      'Drive as fast as possible to reach the hospital quickly',
+      'Drive with due regard for the safety of all persons and property',
+      'Use only lights — sirens are not necessary',
+      'Always use the left lane regardless of traffic',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'The principle of "due regard" means operating the emergency vehicle with reasonable care for the safety of others. Emergency vehicle operators do NOT have absolute right-of-way — they have only REQUESTED right-of-way. You must still drive safely, slow down at intersections, and yield when necessary. Speed must be reasonable for conditions. Most ambulance crashes occur at intersections.',
+    tags: ['ambulance-operations', 'emergency-driving', 'due-regard', 'safety'],
+  },
+  {
+    id: 'op-005',
+    type: 'true-false',
+    category: 'Operations',
+    difficulty: 'easy',
+    question: 'In a mass casualty incident, the first arriving unit should begin treating patients immediately.',
+    options: ['True', 'False'],
+    correctAnswer: 1,
+    explanation:
+      'FALSE. The first arriving unit should NOT begin treating patients. Instead, they should assume command, perform a quick size-up, and begin triage. Starting treatment on the first patient you see delays care for the many. The priority in MCI is to do the greatest good for the greatest number, which requires systematic triage first.',
+    tags: ['mci', 'triage', 'incident-command', 'mass-casualty'],
+  },
+  {
+    id: 'op-006',
+    type: 'mcq',
+    category: 'Operations',
+    difficulty: 'hard',
+    question: 'You are the first unit on scene of a building collapse with approximately 20 victims. What should be your first action?',
+    options: [
+      'Begin treating the most severely injured patient you can see',
+      'Establish incident command, request additional resources, and begin triage',
+      'Start extricating victims from the rubble',
+      'Set up a treatment area and wait for more ambulances',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'The first priority is to establish incident command, request appropriate additional resources, and begin triage. The Incident Commander (IC) ensures scene safety, performs size-up, and coordinates all activities. Treating one patient while 19 others await triage is inefficient and potentially harmful in an MCI. Systematic triage identifies who needs care most urgently.',
+    tags: ['incident-command', 'mci', 'building-collapse', 'triage'],
+  },
+  {
+    id: 'op-007',
+    type: 'mcq',
+    category: 'Operations',
+    difficulty: 'medium',
+    question: 'What is the minimum number of personnel recommended for a safe ambulance lift of a patient on a stretcher?',
+    options: [
+      '2 people',
+      '3 people',
+      '4 people',
+      '6 people',
+    ],
+    correctAnswer: 0,
+    explanation:
+      'A minimum of 2 people is recommended for standard stretcher lifts. However, for heavy patients, difficult terrain, or stairs, additional lifters should be used. Proper body mechanics include: keeping the back straight, bending at the knees, keeping the load close to the body, and lifting with the legs. The person at the foot end should face forward to guide direction.',
+    tags: ['patient-handling', 'stretcher', 'lifting', 'body-mechanics'],
+  },
+  {
+    id: 'op-008',
+    type: 'true-false',
+    category: 'Operations',
+    difficulty: 'medium',
+    question: 'The Incident Command System (ICS) can only be used for large-scale disasters.',
+    options: ['True', 'False'],
+    correctAnswer: 1,
+    explanation:
+      'FALSE. ICS is a scalable management system that can be used for incidents of ANY size — from a single-patient motor vehicle crash to a multi-alarm fire or mass casualty incident. For small incidents, one person may fill all ICS roles. The system expands as the incident grows. ICS provides a common framework for all responders.',
+    tags: ['ics', 'incident-command', 'scalability', 'emergency-management'],
+  },
+
+  // ==========================================
+  // ENVIRONMENTAL EMERGENCIES
+  // ==========================================
+  {
+    id: 'ee-001',
+    type: 'mcq',
+    category: 'Environmental Emergencies',
+    difficulty: 'easy',
+    question: 'A patient with heat stroke will present with:',
+    options: [
+      'Profuse sweating and normal mental status',
+      'Hot, dry skin and altered mental status',
+      'Cool, clammy skin and normal temperature',
+      'Shivering and decreased body temperature',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'Heat stroke is characterized by hot, dry skin (the body has lost the ability to sweat) and altered mental status (confusion, seizures, coma). This is a life-threatening emergency. Heat exhaustion, by contrast, presents with profuse sweating and normal mental status. The key differentiator is altered mental status and hot/dry skin in heat stroke.',
+    tags: ['heat-stroke', 'heat-emergency', 'environmental'],
+  },
+  {
+    id: 'ee-002',
+    type: 'mcq',
+    category: 'Environmental Emergencies',
+    difficulty: 'medium',
+    question: 'You are treating a patient with suspected heat stroke. Core body temperature is 41°C (105.8°F). What is the most important prehospital intervention?',
+    options: [
+      'Administer oral fluids slowly',
+      'Rapid cooling with cold water immersion or wet sheets with fanning',
+      'Give acetaminophen 1000 mg orally',
+      'Apply warm blankets to prevent shivering',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'Rapid cooling is the single most important intervention for heat stroke. Cold water immersion is the gold standard, but if not available, remove clothing, apply cold wet sheets, and fan the patient aggressively. Do NOT give oral fluids to a patient with altered mental status (aspiration risk). Acetaminophen is ineffective in heat stroke (the problem is environmental, not the hypothalamus). The goal is to lower temperature rapidly to below 39°C (102.2°F).',
+    tags: ['heat-stroke', 'cooling', 'rapid-cooling', 'environmental-emergency'],
+  },
+  {
+    id: 'ee-003',
+    type: 'mcq',
+    category: 'Environmental Emergencies',
+    difficulty: 'medium',
+    question: 'A snakebite victim should have the affected extremity:',
+    options: [
+      'Elevated above the level of the heart',
+      'Kept at or below the level of the heart',
+      'Placed in a dependent position with a tourniquet applied',
+      'Immersed in ice water',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'The bitten extremity should be kept at or below the level of the heart to slow systemic absorption of venom. Do NOT apply a tourniquet (can cause tissue damage), do NOT apply ice (can worsen tissue damage), do NOT cut the wound or attempt suction. Remove jewelry near the bite, mark the edge of swelling with a pen and time, and transport promptly. Antivenom is the definitive treatment.',
+    tags: ['snakebite', 'envenomation', 'environmental', 'first-aid'],
+  },
+  {
+    id: 'ee-004',
+    type: 'mcq',
+    category: 'Environmental Emergencies',
+    difficulty: 'hard',
+    question: 'A diver surfaces rapidly from 30 meters and complains of severe joint pain, dizziness, and difficulty breathing. What condition should you suspect?',
+    options: [
+      'Nitrogen narcosis',
+      'Decompression sickness (the bends)',
+      'Hypothermia',
+      'Carbon monoxide poisoning',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'Decompression sickness (DCS, "the bends") occurs when dissolved gases (mainly nitrogen) come out of solution and form bubbles in the blood and tissues during rapid ascent. Symptoms include joint pain (most common), dizziness, difficulty breathing (the "chokes"), neurological deficits, and skin rashes. Treatment: 100% oxygen, position supine, rapid transport to a hyperbaric chamber. Never re-compress in water.',
+    tags: ['decompression-sickness', 'diving-emergency', 'the-bends', 'hyperbaric'],
+  },
+  {
+    id: 'ee-005',
+    type: 'true-false',
+    category: 'Environmental Emergencies',
+    difficulty: 'easy',
+    question: 'For a patient with hypothermia, you should apply direct heat (heating pads, hot water bottles) directly to the skin.',
+    options: ['True', 'False'],
+    correctAnswer: 1,
+    explanation:
+      'FALSE. Do NOT apply direct heat to the skin of a hypothermic patient. This can cause vasodilation of surface vessels, shunting cold blood to the core and causing "afterdrop" — a dangerous further drop in core temperature. It can also cause burns to numb skin. Instead, use passive external rewarming (blankets, warm environment) or active external rewarming (warm packs to armpits, groin, and neck — over clothing, not directly on skin).',
+    tags: ['hypothermia', 'rewarming', 'environmental-emergency', 'cold-exposure'],
+  },
+  {
+    id: 'ee-006',
+    type: 'mcq',
+    category: 'Environmental Emergencies',
+    difficulty: 'medium',
+    question: 'A patient with a bee sting on the arm develops localized swelling, redness, and pain at the site only. There is no systemic involvement. This is classified as:',
+    options: [
+      'Anaphylaxis',
+      'Local allergic reaction',
+      'Toxic reaction',
+      'Serum sickness',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'This is a local allergic reaction (limited to the area of the sting). It is distinguished from anaphylaxis by the absence of systemic signs (no respiratory distress, no hypotension, no hives beyond the sting area). Management: remove the stinger by scraping (not squeezing), clean the area, apply cold compress, and monitor for progression to anaphylaxis. Oral antihistamines may help with local symptoms.',
+    tags: ['bee-sting', 'local-reaction', 'allergic-reaction', 'envenomation'],
+  },
+
+  // ==========================================
+  // ADDITIONAL PATIENT ASSESSMENT
+  // ==========================================
+  {
+    id: 'pa-011',
+    type: 'mcq',
+    category: 'Patient Assessment',
+    difficulty: 'hard',
+    question: 'During the secondary assessment, you note jugular venous distension (JVD) in a supine trauma patient. This finding is most concerning for:',
+    options: [
+      'Hypovolemic shock',
+      'Tension pneumothorax or cardiac tamponade',
+      'Simple pneumothorax',
+      'Flail chest',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'JVD (jugular venous distension) in a trauma patient is a sign of increased central venous pressure, which can indicate tension pneumothorax, cardiac tamponade, or right heart failure. In hypovolemic shock, veins are typically flat/collapsed (not distended). JVD + hypotension + muffled heart sounds = Beck\'s triad (cardiac tamponade). JVD + hypotension + absent breath sounds + tracheal deviation = tension pneumothorax.',
+    tags: ['jvd', 'tension-pneumothorax', 'cardiac-tamponade', 'secondary-assessment'],
+  },
+  {
+    id: 'pa-012',
+    type: 'mcq',
+    category: 'Patient Assessment',
+    difficulty: 'medium',
+    question: 'What is the difference between a sign and a symptom?',
+    options: [
+      'Signs are subjective; symptoms are objective',
+      'Signs are objective and can be observed/measured; symptoms are subjective and reported by the patient',
+      'Signs are always more serious than symptoms',
+      'There is no difference — they mean the same thing',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'Signs are objective findings that can be observed, measured, or verified by the examiner (e.g., blood pressure, heart rate, visible bleeding, pupils). Symptoms are subjective complaints reported by the patient (e.g., pain, nausea, dizziness). Both are important in patient assessment. The SAMPLE history primarily captures symptoms, while the physical examination reveals signs.',
+    tags: ['signs', 'symptoms', 'patient-assessment', 'medical-terminology'],
+  },
+  {
+    id: 'pa-013',
+    type: 'true-false',
+    category: 'Patient Assessment',
+    difficulty: 'easy',
+    question: 'The primary survey should be completed within the first 60 seconds of patient contact.',
+    options: ['True', 'False'],
+    correctAnswer: 0,
+    explanation:
+      'TRUE. The primary survey (DRABC — Danger, Response, Airway, Breathing, Circulation) should be completed rapidly, ideally within 60 seconds. It is designed to identify and treat immediate life threats. Any life-threatening condition found during the primary survey is treated immediately before moving on. The secondary survey (head-to-toe) is more detailed and comes after the primary survey is complete.',
+    tags: ['primary-survey', 'drabc', 'rapid-assessment', 'time-critical'],
+  },
+
+  // ==========================================
+  // ADDITIONAL AIRWAY MANAGEMENT
+  // ==========================================
+  {
+    id: 'aw-008',
+    type: 'mcq',
+    category: 'Airway Management',
+    difficulty: 'hard',
+    question: 'A patient with suspected cervical spine injury requires airway management. After the jaw-thrust maneuver fails to open the airway adequately, what should you do?',
+    options: [
+      'Perform a head-tilt/chin-lift since airway takes priority over spinal precautions',
+      'Insert an NPA and perform a modified jaw-thrust with manual in-line stabilization',
+      'Wait for the patient to regain consciousness',
+      'Perform a surgical cricothyroidotomy',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'If the jaw-thrust fails to open the airway in a suspected c-spine injury patient, the next step is to use an NPA (which can be used with an intact gag reflex) and perform a modified jaw-thrust with manual in-line stabilization (MILS). If these fail, a head-tilt/chin-lift may be necessary as airway always takes priority — but it should be the last resort. Never withhold airway management due to spinal concerns.',
+    tags: ['c-spine', 'jaw-thrust', 'npa', 'airway-priority'],
+  },
+
+  // ==========================================
+  // ADDITIONAL MEDICAL EMERGENCIES
+  // ==========================================
+  {
+    id: 'me-009',
+    type: 'mcq',
+    category: 'Medical Emergencies',
+    difficulty: 'medium',
+    question: 'A patient with chronic renal failure on dialysis misses two consecutive sessions. She presents with weakness, dyspnea, and a pericardial friction rub. What complication should you suspect?',
+    options: [
+      'Pneumonia',
+      'Uremic pericarditis',
+      'Myocardial infarction',
+      'Pulmonary embolism',
+    ],
+    correctAnswer: 1,
+    explanation:
+      'Uremic pericarditis is a complication of severe uremia (elevated blood urea nitrogen and creatinine) in patients with renal failure, especially those who miss dialysis. The hallmark finding is a pericardial friction rub. This is a medical emergency as it can progress to cardiac tamponade. Treatment includes emergent dialysis. Do NOT administer NSAIDs for pain as they are contraindicated in renal failure.',
+    tags: ['renal-failure', 'pericarditis', 'uremia', 'dialysis'],
+  },
+  {
+    id: 'me-010',
+    type: 'mcq',
+    category: 'Medical Emergencies',
+    difficulty: 'medium',
+    question: 'What is the correct position for a patient with suspected acute myocardial infarction?',
+    options: [
+      'Prone position',
+      'Supine with legs elevated 30 degrees',
+      'Semi-Fowler\'s or position of comfort (usually sitting up slightly)',
+      'Trendelenburg position',
+    ],
+    correctAnswer: 2,
+    explanation:
+      'Patients with chest pain suspected of AMI should be placed in semi-Fowler\'s position or whatever position is most comfortable for them (usually sitting up slightly). This reduces the work of breathing and may help with chest discomfort. Never place a chest pain patient flat or in Trendelenburg, as this increases cardiac workload and may worsen dyspnea.',
+    tags: ['ami', 'positioning', 'chest-pain', 'patient-comfort'],
+  },
 ];

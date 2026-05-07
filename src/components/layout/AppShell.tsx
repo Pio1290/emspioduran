@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense, useMemo } from 'react';
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -26,6 +26,7 @@ import {
   Timer,
   Pill,
   Brain,
+  Loader2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -39,24 +40,40 @@ import {
 import { useAppStore, type Page } from '@/lib/store/app-store';
 import { usePWA } from '@/hooks/use-pwa';
 import { useIsMobile } from '@/hooks/use-mobile';
+
+// Eagerly load HomePage (default route)
 import { HomePage } from '@/components/modules/HomePage';
-import { SelfAssessment } from '@/components/modules/SelfAssessment';
-import { PreHospitalScenarios } from '@/components/modules/PreHospitalScenarios';
-import { AcronymsDatabase } from '@/components/modules/AcronymsDatabase';
-import { RadioGuide } from '@/components/modules/RadioGuide';
-import { ProgressPage } from '@/components/modules/ProgressPage';
-import { SettingsPage } from '@/components/modules/SettingsPage';
-import { DailyChallenge } from '@/components/modules/DailyChallenge';
-import { BookmarkReview } from '@/components/modules/BookmarkReview';
-import { Achievements } from '@/components/modules/Achievements';
-import { StudyReview } from '@/components/modules/StudyReview';
-import { PracticeExam } from '@/components/modules/PracticeExam';
-import { ProcedureChecklist } from '@/components/modules/ProcedureChecklist';
-import { StudyStats } from '@/components/modules/StudyStats';
-import { Leaderboard } from '@/components/modules/Leaderboard';
-import { StudyTimer } from '@/components/modules/StudyTimer';
-import { DrugReference } from '@/components/modules/DrugReference';
-import { ProcedureSimulation } from '@/components/modules/ProcedureSimulation';
+
+// Lazy load all other modules for performance
+const SelfAssessment = lazy(() => import('@/components/modules/SelfAssessment').then(m => ({ default: m.SelfAssessment })));
+const PreHospitalScenarios = lazy(() => import('@/components/modules/PreHospitalScenarios').then(m => ({ default: m.PreHospitalScenarios })));
+const AcronymsDatabase = lazy(() => import('@/components/modules/AcronymsDatabase').then(m => ({ default: m.AcronymsDatabase })));
+const RadioGuide = lazy(() => import('@/components/modules/RadioGuide').then(m => ({ default: m.RadioGuide })));
+const ProgressPage = lazy(() => import('@/components/modules/ProgressPage').then(m => ({ default: m.ProgressPage })));
+const SettingsPage = lazy(() => import('@/components/modules/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const DailyChallenge = lazy(() => import('@/components/modules/DailyChallenge').then(m => ({ default: m.DailyChallenge })));
+const BookmarkReview = lazy(() => import('@/components/modules/BookmarkReview').then(m => ({ default: m.BookmarkReview })));
+const Achievements = lazy(() => import('@/components/modules/Achievements').then(m => ({ default: m.Achievements })));
+const StudyReview = lazy(() => import('@/components/modules/StudyReview').then(m => ({ default: m.StudyReview })));
+const PracticeExam = lazy(() => import('@/components/modules/PracticeExam').then(m => ({ default: m.PracticeExam })));
+const ProcedureChecklist = lazy(() => import('@/components/modules/ProcedureChecklist').then(m => ({ default: m.ProcedureChecklist })));
+const StudyStats = lazy(() => import('@/components/modules/StudyStats').then(m => ({ default: m.StudyStats })));
+const Leaderboard = lazy(() => import('@/components/modules/Leaderboard').then(m => ({ default: m.Leaderboard })));
+const StudyTimer = lazy(() => import('@/components/modules/StudyTimer').then(m => ({ default: m.StudyTimer })));
+const DrugReference = lazy(() => import('@/components/modules/DrugReference').then(m => ({ default: m.DrugReference })));
+const ProcedureSimulation = lazy(() => import('@/components/modules/ProcedureSimulation').then(m => ({ default: m.ProcedureSimulation })));
+
+// Module loading fallback with skeleton spinner
+function ModuleLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-[50vh]">
+      <div className="flex flex-col items-center gap-3">
+        <Loader2 className="h-8 w-8 text-teal-500 animate-spin" />
+        <p className="text-sm text-muted-foreground">Loading module...</p>
+      </div>
+    </div>
+  );
+}
 
 const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'home', label: 'Home', icon: Home },
@@ -83,47 +100,39 @@ const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
 
 const allNavItems = [...mainNavItems, ...moreNavItems];
 
+// Lazy component map — avoids re-creating lazy components on every render
+const LAZY_COMPONENTS: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
+  'assessment': SelfAssessment,
+  'scenarios': PreHospitalScenarios,
+  'daily-challenge': DailyChallenge,
+  'acronyms': AcronymsDatabase,
+  'radio': RadioGuide,
+  'study-review': StudyReview,
+  'bookmarks': BookmarkReview,
+  'achievements': Achievements,
+  'progress': ProgressPage,
+  'settings': SettingsPage,
+  'practice-exam': PracticeExam,
+  'procedures': ProcedureChecklist,
+  'study-stats': StudyStats,
+  'leaderboard': Leaderboard,
+  'study-timer': StudyTimer,
+  'drug-reference': DrugReference,
+  'procedure-simulation': ProcedureSimulation,
+};
+
 function PageRenderer({ page }: { page: Page }) {
-  switch (page) {
-    case 'home':
-      return <HomePage />;
-    case 'assessment':
-      return <SelfAssessment />;
-    case 'scenarios':
-      return <PreHospitalScenarios />;
-    case 'daily-challenge':
-      return <DailyChallenge />;
-    case 'acronyms':
-      return <AcronymsDatabase />;
-    case 'radio':
-      return <RadioGuide />;
-    case 'study-review':
-      return <StudyReview />;
-    case 'bookmarks':
-      return <BookmarkReview />;
-    case 'achievements':
-      return <Achievements />;
-    case 'progress':
-      return <ProgressPage />;
-    case 'settings':
-      return <SettingsPage />;
-    case 'practice-exam':
-      return <PracticeExam />;
-    case 'procedures':
-      return <ProcedureChecklist />;
-    case 'study-stats':
-      return <StudyStats />;
-    case 'leaderboard':
-      return <Leaderboard />;
-    case 'study-timer':
-      return <StudyTimer />;
-    case 'drug-reference':
-      return <DrugReference />;
-    case 'procedure-simulation':
-      return <ProcedureSimulation />;
-    default:
-      return <HomePage />;
-  }
+  // HomePage is eagerly loaded — no Suspense needed
+  if (page === 'home') return <HomePage />;
+
+  const LazyComponent = LAZY_COMPONENTS[page];
+  if (!LazyComponent) return <HomePage />;
+
+  return (
+    <Suspense fallback={<ModuleLoader />}>
+      <LazyComponent />
+    </Suspense>
+  );
 }
 
 export function AppShell() {

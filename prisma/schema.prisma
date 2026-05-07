@@ -1,8 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+// TESDA EMS NC II Assessment Review PWA - Database Schema
 
 generator client {
   provider = "prisma-client-js"
@@ -13,20 +9,36 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+// Leaderboard entries for timed assessments and practice exams
+model LeaderboardEntry {
+  id           String   @id @default(cuid())
+  playerName   String   @default("Anonymous EMT")
+  score        Int      // percentage score (0-100)
+  totalQuestions Int
+  correctAnswers Int
+  mode         String   // "practice" | "timed" | "exam"
+  timeTaken    Int      // seconds
+  categories   String   @default("{}") // JSON string of category scores
+  createdAt    DateTime @default(now())
 }
 
-model Post {
-  id        String   @id @default(cuid())
-  title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+// Study session records for analytics
+model StudySession {
+  id              String   @id @default(cuid())
+  sessionType     String   // "assessment" | "exam" | "daily" | "quick-quiz" | "scenario" | "flashcard"
+  questionsAnswered Int    @default(0)
+  correctAnswers  Int      @default(0)
+  timeSpent       Int      @default(0) // seconds
+  categories      String   @default("{}") // JSON string of category breakdown
+  completedAt     DateTime @default(now())
+}
+
+// Daily challenge results
+model DailyChallengeResult {
+  id           String   @id @default(cuid())
+  date         String   @unique // YYYY-MM-DD format
+  score        Int      @default(0)
+  totalQuestions Int    @default(0)
+  starRating   Int      @default(0) // 1-5 stars
+  completedAt  DateTime @default(now())
 }
