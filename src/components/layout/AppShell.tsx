@@ -23,6 +23,9 @@ import {
   GraduationCap,
   Award,
   ClipboardList,
+  Timer,
+  Pill,
+  Brain,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -51,6 +54,9 @@ import { PracticeExam } from '@/components/modules/PracticeExam';
 import { ProcedureChecklist } from '@/components/modules/ProcedureChecklist';
 import { StudyStats } from '@/components/modules/StudyStats';
 import { Leaderboard } from '@/components/modules/Leaderboard';
+import { StudyTimer } from '@/components/modules/StudyTimer';
+import { DrugReference } from '@/components/modules/DrugReference';
+import { ProcedureSimulation } from '@/components/modules/ProcedureSimulation';
 
 const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'home', label: 'Home', icon: Home },
@@ -64,6 +70,9 @@ const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
 const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'procedures', label: 'Procedures', icon: ClipboardList },
   { page: 'study-review', label: 'Study Review', icon: GraduationCap },
+  { page: 'study-timer', label: 'Study Timer', icon: Timer },
+  { page: 'drug-reference', label: 'Drug Reference', icon: Pill },
+  { page: 'procedure-simulation', label: 'Simulations', icon: Brain },
   { page: 'study-stats', label: 'Study Stats', icon: BarChart3 },
   { page: 'leaderboard', label: 'Leaderboard', icon: Trophy },
   { page: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
@@ -106,6 +115,12 @@ function PageRenderer({ page }: { page: Page }) {
       return <StudyStats />;
     case 'leaderboard':
       return <Leaderboard />;
+    case 'study-timer':
+      return <StudyTimer />;
+    case 'drug-reference':
+      return <DrugReference />;
+    case 'procedure-simulation':
+      return <ProcedureSimulation />;
     default:
       return <HomePage />;
   }

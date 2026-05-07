@@ -180,7 +180,7 @@ export function HomePage() {
 
   return (
     <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-6">
-      {/* Welcome Hero with Particle Animation + Dot Pattern */}
+      {/* Welcome Hero with Particle Animation + ECG Line + Dot Pattern */}
       <Card className="border-0 bg-gradient-to-br from-teal-600 to-emerald-700 text-white overflow-hidden relative ems-pattern-overlay">
         {/* Particle animation layer */}
         <div className="absolute inset-0 overflow-hidden">
@@ -197,6 +197,20 @@ export function HomePage() {
               }}
             />
           ))}
+        </div>
+        {/* Animated ECG/heartbeat line SVG */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-[0.12]">
+          <svg className="w-full h-full" viewBox="0 0 800 200" preserveAspectRatio="none">
+            <path
+              d="M0,100 L100,100 L120,100 L130,60 L140,140 L150,40 L160,160 L170,100 L200,100 L300,100 L320,100 L330,70 L340,130 L350,50 L360,150 L370,100 L400,100 L500,100 L520,100 L530,65 L540,135 L550,45 L560,155 L570,100 L600,100 L700,100 L720,100 L730,55 L740,145 L750,35 L760,165 L770,100 L800,100"
+              fill="none"
+              stroke="white"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="ems-ecg-line"
+            />
+          </svg>
         </div>
         {/* Enhanced dot pattern overlay */}
         <div className="absolute inset-0 ems-dot-pattern opacity-60" />
@@ -270,7 +284,7 @@ export function HomePage() {
         </Card>
       )}
 
-      {/* Quick Stats with Aurora Background + Hover Lift + Pulse on Hover */}
+      {/* Quick Stats with Aurora Background + Hover Lift + Animated Background Pattern */}
       <div className="rounded-xl ems-aurora-bg p-1">
         {!mounted ? (
           /* Skeleton loading for stats cards */
@@ -288,50 +302,54 @@ export function HomePage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group">
-              <div className="flex items-center gap-2 mb-2">
+            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group relative overflow-hidden">
+              <div className="absolute inset-0 ems-dot-pattern opacity-40 pointer-events-none" />
+              <div className="relative flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded-md bg-teal-50 dark:bg-teal-900/30 group-hover:scale-110 transition-transform">
                   <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
                 </div>
                 <span className="text-xs text-muted-foreground font-medium">Answered</span>
               </div>
-              <p className="text-2xl font-bold ems-stat-gradient">{totalQuestionsAnswered}</p>
-              <p className="text-xs text-muted-foreground">questions total</p>
+              <p className="text-2xl font-bold ems-stat-gradient relative">{totalQuestionsAnswered}</p>
+              <p className="text-xs text-muted-foreground relative">questions total</p>
             </Card>
 
-            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group">
-              <div className="flex items-center gap-2 mb-2">
+            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group relative overflow-hidden">
+              <div className="absolute inset-0 ems-dot-pattern opacity-40 pointer-events-none" />
+              <div className="relative flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform">
                   <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 <span className="text-xs text-muted-foreground font-medium">Accuracy</span>
               </div>
-              <p className="text-2xl font-bold ems-stat-gradient">{accuracy}%</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-2xl font-bold ems-stat-gradient relative">{accuracy}%</p>
+              <p className="text-xs text-muted-foreground relative">
                 {correctAnswers}/{totalQuestionsAnswered} correct
               </p>
             </Card>
 
-            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group">
-              <div className="flex items-center gap-2 mb-2">
+            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group relative overflow-hidden">
+              <div className="absolute inset-0 ems-dot-pattern opacity-40 pointer-events-none" />
+              <div className="relative flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30 group-hover:scale-110 transition-transform">
                   <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
                 </div>
                 <span className="text-xs text-muted-foreground font-medium">Streak</span>
               </div>
-              <p className="text-2xl font-bold ems-stat-gradient">{streakDays}</p>
-              <p className="text-xs text-muted-foreground">day{streakDays !== 1 ? 's' : ''}</p>
+              <p className="text-2xl font-bold ems-stat-gradient relative">{streakDays}</p>
+              <p className="text-xs text-muted-foreground relative">day{streakDays !== 1 ? 's' : ''}</p>
             </Card>
 
-            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group">
-              <div className="flex items-center gap-2 mb-2">
+            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group relative overflow-hidden">
+              <div className="absolute inset-0 ems-dot-pattern opacity-40 pointer-events-none" />
+              <div className="relative flex items-center gap-2 mb-2">
                 <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-900/30 group-hover:scale-110 transition-transform">
                   <Clock className="h-4 w-4 text-sky-500 dark:text-sky-400" />
                 </div>
                 <span className="text-xs text-muted-foreground font-medium">Study Time</span>
               </div>
-              <p className="text-2xl font-bold ems-stat-gradient">{studyDisplay}</p>
-              <p className="text-xs text-muted-foreground">total time</p>
+              <p className="text-2xl font-bold ems-stat-gradient relative">{studyDisplay}</p>
+              <p className="text-xs text-muted-foreground relative">total time</p>
             </Card>
           </div>
         )}
@@ -439,6 +457,104 @@ export function HomePage() {
             </Card>
           ))}
         </div>
+      </div>
+
+      {/* Readiness Score + Today's Progress Row */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Readiness Score Gauge */}
+        <Card className="ems-glow-hover ems-card-depth overflow-hidden">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-4">
+              {/* Readiness gauge arc */}
+              <div className="relative shrink-0 ems-readiness-gauge">
+                <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="34" fill="none" stroke="currentColor" strokeWidth="6" className="text-muted/20" />
+                  <circle
+                    cx="40" cy="40" r="34" fill="none"
+                    stroke="url(#readinessGrad)"
+                    strokeWidth="6"
+                    strokeDasharray={`${(accuracy / 100) * 213.6} 213.6`}
+                    strokeLinecap="round"
+                    className="ems-readiness-gauge-arc"
+                  />
+                  <defs>
+                    <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#0d9488" />
+                      <stop offset="100%" stopColor="#059669" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-lg font-bold ems-stat-gradient">{accuracy}%</span>
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-sm flex items-center gap-1.5">
+                  <Target className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                  Exam Readiness
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {accuracy >= 80 ? 'You\'re well prepared!' : accuracy >= 60 ? 'Almost there, keep going!' : accuracy >= 40 ? 'More practice needed' : 'Just getting started'}
+                </p>
+                <div className="mt-2">
+                  <Badge
+                    className={`text-xs border-0 ${
+                      accuracy >= 80 ? 'ems-grade-outstanding' : accuracy >= 60 ? 'ems-grade-very-good' : accuracy >= 40 ? 'ems-grade-good' : accuracy >= 20 ? 'ems-grade-fair' : 'ems-grade-needs-improvement'
+                    }`}
+                  >
+                    {accuracy >= 80 ? 'Outstanding' : accuracy >= 60 ? 'Very Good' : accuracy >= 40 ? 'Good' : accuracy >= 20 ? 'Fair' : 'Needs Work'}
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Today's Progress Ring */}
+        <Card className="ems-glow-hover ems-card-depth overflow-hidden">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-4">
+              {/* Circular progress ring for daily goal */}
+              <div className="relative shrink-0">
+                <svg className="h-20 w-20 -rotate-90" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="34" fill="none" stroke="currentColor" strokeWidth="6" className="text-muted/20" />
+                  <circle
+                    cx="40" cy="40" r="34" fill="none"
+                    stroke="url(#dailyGoalGrad)"
+                    strokeWidth="6"
+                    strokeDasharray={`${Math.min(((totalQuestionsAnswered % 10) / 10), 1) * 213.6} 213.6`}
+                    strokeLinecap="round"
+                    className="transition-all duration-700"
+                  />
+                  <defs>
+                    <linearGradient id="dailyGoalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#f59e0b" />
+                      <stop offset="100%" stopColor="#f97316" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-sm font-bold text-amber-600 dark:text-amber-400">{totalQuestionsAnswered % 10}/10</span>
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-sm flex items-center gap-1.5">
+                  <Zap className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+                  Today&apos;s Progress
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Daily goal: 10 questions
+                </p>
+                <div className="mt-2">
+                  <Progress
+                    value={Math.min(((totalQuestionsAnswered % 10) / 10) * 100, 100)}
+                    className="h-2 ems-shimmer-progress"
+                  />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Quick Quiz & Daily Tip Row - Skeleton while mounting */}
@@ -586,9 +702,9 @@ export function HomePage() {
         </Card>
       </div>
 
-      {/* Motivational Quote - Daily selection with gradient divider */}
+      {/* Motivational Quote - Daily selection with gradient divider + left border gradient */}
       <div className="ems-gradient-divider" />
-      <Card className="border-teal-200/50 dark:border-teal-800/50 bg-gradient-to-r from-teal-50/30 to-emerald-50/30 dark:from-teal-950/10 dark:to-emerald-950/10 ems-card-inner-shadow">
+      <Card className="border-teal-200/50 dark:border-teal-800/50 bg-gradient-to-r from-teal-50/30 to-emerald-50/30 dark:from-teal-950/10 dark:to-emerald-950/10 ems-card-inner-shadow ems-left-border-gradient">
         <CardContent className="p-5">
           <div className="flex items-start gap-3">
             <Quote className="h-5 w-5 text-teal-500 dark:text-teal-400 shrink-0 mt-0.5" />

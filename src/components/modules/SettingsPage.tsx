@@ -27,6 +27,8 @@ import {
   Database,
   AlertTriangle,
   CheckCircle2,
+  Flame,
+  Sparkles,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -60,7 +62,7 @@ const fontSizeMap: Record<FontSize, string> = {
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { isInstallable, isInstalled, isOnline, install, offlineReady } = usePWA();
-  const { totalQuestionsAnswered, scenarioAttempts, totalStudyTimeSeconds } = useProgressStore();
+  const { totalQuestionsAnswered, scenarioAttempts, totalStudyTimeSeconds, streakDays } = useProgressStore();
   const { achievements, resetAchievements: resetAchievementsStore } = useAchievementStore();
   const { setHasCompletedOnboarding } = useAppStore();
   const { toast } = useToast();
@@ -265,6 +267,8 @@ export function SettingsPage() {
 
   const unlockedCount = achievements.filter((a) => a.unlockedAt !== null).length;
 
+  const studyMinutes = Math.floor(totalStudyTimeSeconds / 60);
+
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
       <div className="animate-ems-slide-up">
@@ -276,6 +280,41 @@ export function SettingsPage() {
           Customize your study experience
         </p>
       </div>
+
+      {/* Profile / Study Stats Summary */}
+      <Card className="animate-ems-slide-up border-0 bg-gradient-to-br from-teal-600 to-emerald-700 text-white overflow-hidden relative">
+        <div className="absolute inset-0 ems-dot-pattern opacity-30" />
+        <CardContent className="p-5 relative z-10">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-2xl bg-white/20 shrink-0">
+              <svg width="40" height="40" viewBox="0 0 28 28" className="text-white">
+                <rect x="10" y="2" width="8" height="24" rx="2" fill="currentColor" opacity="0.9" />
+                <rect x="2" y="10" width="24" height="8" rx="2" fill="currentColor" opacity="0.9" />
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-bold">Future EMT</h2>
+              <p className="text-teal-100 text-xs">TESDA EMS NC II Assessment Reviewer</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-3 mt-4">
+            <div className="p-2.5 rounded-xl bg-white/15 text-center">
+              <p className="text-xl font-bold">{totalQuestionsAnswered}</p>
+              <p className="text-[10px] text-teal-100">Questions</p>
+            </div>
+            <div className="p-2.5 rounded-xl bg-white/15 text-center">
+              <p className="text-xl font-bold flex items-center justify-center gap-1">
+                {streakDays}<Flame className="h-4 w-4" />
+              </p>
+              <p className="text-[10px] text-teal-100">Day Streak</p>
+            </div>
+            <div className="p-2.5 rounded-xl bg-white/15 text-center">
+              <p className="text-xl font-bold">{studyMinutes >= 60 ? `${Math.floor(studyMinutes / 60)}h` : `${studyMinutes}m`}</p>
+              <p className="text-[10px] text-teal-100">Study Time</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Appearance */}
       <Card className="animate-ems-slide-up stagger-1 shadow-sm">
@@ -317,34 +356,37 @@ export function SettingsPage() {
 
           <Separator />
 
-          {/* Question Font Size */}
-          <div className="flex items-center justify-between p-3 rounded-xl hover:bg-muted/30 transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="p-1.5 rounded-lg bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
-                <Type className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-              </div>
-              <div>
-                <p className="text-sm font-medium">Question Font Size</p>
-                <p className="text-xs text-muted-foreground">
-                  Adjust text size for questions
-                </p>
+          {/* Question Font Size - with visual preview */}
+          <div className="p-3 rounded-xl hover:bg-muted/30 transition-colors">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className="p-1.5 rounded-lg bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
+                  <Type className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">Question Font Size</p>
+                  <p className="text-xs text-muted-foreground">
+                    Adjust text size for questions
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="flex gap-1">
+            <div className="flex gap-2">
               {(['small', 'medium', 'large'] as FontSize[]).map((size) => (
-                <Button
+                <button
                   key={size}
-                  variant={questionFontSize === size ? 'default' : 'outline'}
-                  size="sm"
                   onClick={() => handleFontSizeChange(size)}
-                  className={`text-xs capitalize min-w-[60px] ${
+                  className={`flex-1 p-2.5 rounded-xl border-2 transition-all duration-200 text-center ${
                     questionFontSize === size
-                      ? 'bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white'
-                      : ''
+                      ? 'border-teal-500 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20 shadow-md shadow-teal-500/10'
+                      : 'border-transparent bg-muted/50 hover:border-teal-200 dark:hover:border-teal-800'
                   }`}
                 >
-                  {size === 'small' ? 'S' : size === 'medium' ? 'M' : 'L'}
-                </Button>
+                  <span className={`font-medium ${fontSizeMap[size]} leading-tight block ${questionFontSize === size ? 'ems-gradient-text' : 'text-muted-foreground'}`}>
+                    Aa
+                  </span>
+                  <span className="text-[10px] text-muted-foreground mt-0.5 block capitalize">{size}</span>
+                </button>
               ))}
             </div>
           </div>
@@ -609,6 +651,79 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* Theme Preview Card - when toggling theme */}
+      <Card className="animate-ems-slide-up shadow-sm overflow-hidden">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-amber-100 to-orange-100 dark:from-indigo-900/40 dark:to-purple-900/40">
+              {isDark ? <Moon className="h-4 w-4 text-indigo-400" /> : <Sun className="h-4 w-4 text-amber-600" />}
+            </div>
+            Theme Preview
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-3">
+            <div
+              className={`ems-theme-preview rounded-xl p-3 cursor-pointer ${!isDark ? 'border-teal-500 shadow-md shadow-teal-500/10' : ''}`}
+              onClick={() => setTheme('light')}
+            >
+              <div className="bg-white rounded-lg p-2.5 border border-gray-200 shadow-sm">
+                <div className="h-2 w-12 bg-gray-200 rounded mb-1.5" />
+                <div className="h-1.5 w-20 bg-gray-100 rounded mb-2" />
+                <div className="flex gap-1">
+                  <div className="h-1.5 flex-1 bg-teal-400 rounded" />
+                  <div className="h-1.5 flex-1 bg-gray-100 rounded" />
+                </div>
+              </div>
+              <p className="text-xs text-center mt-1.5 font-medium">Light</p>
+            </div>
+            <div
+              className={`ems-theme-preview rounded-xl p-3 cursor-pointer ${isDark ? 'border-teal-500 shadow-md shadow-teal-500/10' : ''}`}
+              onClick={() => setTheme('dark')}
+            >
+              <div className="bg-gray-900 rounded-lg p-2.5 border border-gray-700 shadow-sm">
+                <div className="h-2 w-12 bg-gray-700 rounded mb-1.5" />
+                <div className="h-1.5 w-20 bg-gray-800 rounded mb-2" />
+                <div className="flex gap-1">
+                  <div className="h-1.5 flex-1 bg-teal-500 rounded" />
+                  <div className="h-1.5 flex-1 bg-gray-800 rounded" />
+                </div>
+              </div>
+              <p className="text-xs text-center mt-1.5 font-medium">Dark</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* What's New Section */}
+      <Card className="animate-ems-slide-up shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
+              <Sparkles className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            </div>
+            What&apos;s New
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2.5">
+          {[
+            { label: 'ECG Heartbeat Animation', desc: 'Animated heartbeat line in hero card', badge: 'New' },
+            { label: 'Exam Readiness Gauge', desc: 'Visual readiness score on home page', badge: 'New' },
+            { label: 'Confidence Self-Rating', desc: 'Rate your confidence after each answer', badge: 'New' },
+            { label: 'Grade Performance Card', desc: 'TESDA-style performance level on Progress', badge: 'New' },
+            { label: 'Study Recommendations', desc: 'Smart suggestions for what to study next', badge: 'New' },
+          ].map((item, i) => (
+            <div key={i} className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/30 transition-colors">
+              <Badge className={`text-[10px] border-0 shrink-0 mt-0.5 ${i < 3 ? 'ems-new-badge-pulse ems-grade-outstanding' : 'bg-muted text-muted-foreground'}`}>{item.badge}</Badge>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium">{item.label}</p>
+                <p className="text-xs text-muted-foreground">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
       {/* About Section */}
       <Card className="animate-ems-slide-up shadow-sm">
         <CardHeader className="pb-3">
@@ -633,7 +748,17 @@ export function SettingsPage() {
               <Code className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm text-muted-foreground">Version</span>
             </div>
-            <Badge variant="secondary" className="text-xs">1.2.0</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="text-xs">2.0.0</Badge>
+              <a
+                href="https://github.com/ems-nc2-reviewer/changelog"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-teal-600 dark:text-teal-400 hover:underline"
+              >
+                Changelog
+              </a>
+            </div>
           </div>
           <Separator />
           <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">

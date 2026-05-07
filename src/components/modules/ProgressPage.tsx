@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   BarChart3,
   CheckCircle2,
@@ -17,6 +17,9 @@ import {
   Minus,
   Calendar,
   Milestone,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -38,17 +41,17 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useState } from 'react';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
 import { questionCategories, questions } from '@/lib/data';
 import { useMounted } from '@/hooks/use-mounted';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Study Streak Calendar - GitHub-style contribution graph for last 30 days
+// Study Streak Calendar - GitHub-style contribution graph with month navigation
 function StudyStreakCalendar() {
   const { questionAttempts } = useProgressStore();
   const { completedChallenges } = useDailyChallengeStore();
+  const [calendarOffset, setCalendarOffset] = useState(0);
   const today = new Date();
 
   // Build activity map: date -> count of questions answered
@@ -58,7 +61,6 @@ function StudyStreakCalendar() {
       const date = new Date(attempt.timestamp).toISOString().split('T')[0];
       map[date] = (map[date] || 0) + 1;
     }
-    // Also mark daily challenge days
     for (const c of completedChallenges) {
       map[c.date] = (map[c.date] || 0) + c.totalQuestions;
     }
@@ -71,22 +73,31 @@ function StudyStreakCalendar() {
     return vals.length > 0 ? Math.max(...vals) : 1;
   }, [activityMap]);
 
+  // Calculate base date from offset
+  const baseDate = useMemo(() => {
+    const now = new Date();
+    now.setMonth(now.getMonth() + calendarOffset);
+    return now;
+  }, [calendarOffset]);
+
+  const monthLabel = baseDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
   // Generate last 30 days
   const days = useMemo(() => {
     const result: { date: string; dayLabel: string; count: number; isToday: boolean }[] = [];
     for (let i = 29; i >= 0; i--) {
-      const d = new Date(today);
+      const d = new Date(baseDate);
       d.setDate(d.getDate() - i);
       const dateStr = d.toISOString().split('T')[0];
       result.push({
         date: dateStr,
         dayLabel: d.toLocaleDateString('en-US', { weekday: 'narrow' }),
         count: activityMap[dateStr] || 0,
-        isToday: i === 0,
+        isToday: d.toDateString() === today.toDateString(),
       });
     }
     return result;
-  }, [today, activityMap]);
+  }, [baseDate, activityMap, calendarOffset, questionAttempts, completedChallenges]);
 
   const getIntensityClass = (count: number, isToday: boolean) => {
     if (count === 0) {
@@ -104,6 +115,23 @@ function StudyStreakCalendar() {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <button
+            onClick={() => setCalendarOffset(prev => Math.max(prev - 1, -6))}
+            className="ems-calendar-nav-btn p-1 rounded-md"
+            disabled={calendarOffset <= -6}
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+          <span className="font-medium">{monthLabel}</span>
+          <button
+            onClick={() => setCalendarOffset(prev => Math.min(prev + 1, 0))}
+            className="ems-calendar-nav-btn p-1 rounded-md"
+            disabled={calendarOffset >= 0}
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>Last 30 days</span>
           <div className="flex items-center gap-1.5">
@@ -547,6 +575,94 @@ export function ProgressPage() {
         </CardContent>
       </Card>
 
+      {/* Grade Card - Estimated TESDA Performance Level */}
+      <Card className="animate-ems-slide-up shadow-sm ems-glow-hover overflow-hidden">
+        <CardContent className="p-5">
+          <div className="flex items-center gap-4">
+            <div className={`px-4 py-2 rounded-xl text-white font-bold text-lg shrink-0 ${
+              accuracy >= 90 ? 'ems-grade-outstanding' : accuracy >= 80 ? 'ems-grade-very-good' : accuracy >= 70 ? 'ems-grade-good' : accuracy >= 60 ? 'ems-grade-fair' : 'ems-grade-needs-improvement'
+            }`}>
+              {accuracy >= 90 ? '⭐' : accuracy >= 80 ? '🎯' : accuracy >= 70 ? '✅' : accuracy >= 60 ? '📖' : '💪'}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-sm">TESDA Performance Level</h3>
+              <p className={`text-lg font-bold ${
+                accuracy >= 90 ? 'text-emerald-600 dark:text-emerald-400' : accuracy >= 80 ? 'text-teal-600 dark:text-teal-400' : accuracy >= 70 ? 'text-amber-600 dark:text-amber-400' : accuracy >= 60 ? 'text-orange-600 dark:text-orange-400' : 'text-red-600 dark:text-red-400'
+              }`}>
+                {accuracy >= 90 ? 'Outstanding' : accuracy >= 80 ? 'Very Good' : accuracy >= 70 ? 'Good' : accuracy >= 60 ? 'Fair' : 'Needs Improvement'}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {accuracy >= 70 ? 'You meet TESDA competency standards' : 'Continue studying to meet TESDA standards'}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Study Recommendations Card */}
+      <Card className="animate-ems-slide-up shadow-sm ems-glow-hover">
+        <CardHeader className="pb-3 ems-card-header-gradient">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Lightbulb className="h-4 w-4 text-amber-500" />
+            Study Recommendations
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {totalQuestionsAnswered === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Start answering questions to get personalized recommendations!
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {(() => {
+                const entries = Object.entries(categoryStats);
+                const sorted = entries.sort((a, b) => {
+                  const pctA = a[1].total > 0 ? (a[1].correct / a[1].total) * 100 : 101;
+                  const pctB = b[1].total > 0 ? (b[1].correct / b[1].total) * 100 : 101;
+                  return pctA - pctB;
+                });
+                const weakest = sorted.find(([_, s]) => s.total > 0);
+                const unattempted = sorted.filter(([_, s]) => s.total === 0);
+                const recommendations: { text: string; color: string; icon: React.ElementType }[] = [];
+                if (weakest) {
+                  const pct = Math.round((weakest[1].correct / weakest[1].total) * 100);
+                  recommendations.push({
+                    text: `Focus on ${weakest[0]} (${pct}% accuracy) — your weakest area`,
+                    color: pct < 50 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400',
+                    icon: Target,
+                  });
+                }
+                if (unattempted.length > 0) {
+                  recommendations.push({
+                    text: `Try ${unattempted[0][0]} — you haven't attempted it yet`,
+                    color: 'text-teal-600 dark:text-teal-400',
+                    icon: BookOpen,
+                  });
+                }
+                if (accuracy < 70) {
+                  recommendations.push({
+                    text: 'Review incorrect answers to identify knowledge gaps',
+                    color: 'text-amber-600 dark:text-amber-400',
+                    icon: Activity,
+                  });
+                }
+                return recommendations.slice(0, 3).map((rec, i) => {
+                  const Icon = rec.icon;
+                  return (
+                    <div key={i} className="flex items-start gap-3 p-2.5 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors">
+                      <div className="p-1.5 rounded-lg bg-teal-100 dark:bg-teal-900/30 shrink-0 mt-0.5">
+                        <Icon className={`h-3.5 w-3.5 ${rec.color}`} />
+                      </div>
+                      <p className="text-sm">{rec.text}</p>
+                    </div>
+                  );
+                });
+              })()}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Performance Trend */}
       <Card className="shadow-sm animate-ems-slide-up ems-glow-hover">
         <CardHeader className="pb-3 ems-card-header-gradient">
@@ -743,6 +859,80 @@ export function ProgressPage() {
                   </div>
                 );
               })()}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Time Distribution Donut Chart */}
+      <Card className="animate-ems-slide-up shadow-sm ems-glow-hover">
+        <CardHeader className="pb-3 ems-card-header-gradient">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Clock className="h-4 w-4 text-sky-600" />
+            Time Distribution by Category
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {totalQuestionsAnswered === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Answer questions to see your study time distribution
+            </p>
+          ) : (
+            <div className="flex items-center gap-6">
+              {/* SVG donut chart */}
+              <div className="relative shrink-0">
+                <svg className="h-32 w-32" viewBox="0 0 120 120">
+                  {(() => {
+                    const catEntries = Object.entries(categoryStats).filter(([_, s]) => s.total > 0);
+                    if (catEntries.length === 0) return <circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" strokeWidth="12" className="text-muted/20" />;
+                    const total = catEntries.reduce((sum, [_, s]) => sum + s.total, 0);
+                    const colors = ['#0d9488', '#059669', '#10b981', '#06b6d4', '#0ea5e9', '#6366f1', '#8b5cf6', '#a855f7', '#f59e0b', '#ef4444'];
+                    let cumulativeOffset = 0;
+                    const circumference = 2 * Math.PI * 48;
+                    return catEntries.map(([cat, stats], i) => {
+                      const pct = stats.total / total;
+                      const dashArray = `${pct * circumference} ${(1 - pct) * circumference}`;
+                      const offset = -cumulativeOffset * circumference;
+                      cumulativeOffset += pct;
+                      return (
+                        <circle
+                          key={cat}
+                          cx="60" cy="60" r="48"
+                          fill="none"
+                          stroke={colors[i % colors.length]}
+                          strokeWidth="12"
+                          strokeDasharray={dashArray}
+                          strokeDashoffset={offset}
+                          className="ems-donut-segment"
+                          transform="rotate(-90 60 60)"
+                        />
+                      );
+                    });
+                  })()}
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center">
+                    <p className="text-sm font-bold">{totalQuestionsAnswered}</p>
+                    <p className="text-[9px] text-muted-foreground">total</p>
+                  </div>
+                </div>
+              </div>
+              {/* Legend */}
+              <div className="flex-1 min-w-0 space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar">
+                {Object.entries(categoryStats)
+                  .filter(([_, s]) => s.total > 0)
+                  .sort((a, b) => b[1].total - a[1].total)
+                  .map(([cat, stats], i) => {
+                    const colors = ['#0d9488', '#059669', '#10b981', '#06b6d4', '#0ea5e9', '#6366f1', '#8b5cf6', '#a855f7', '#f59e0b', '#ef4444'];
+                    return (
+                      <div key={cat} className="flex items-center gap-2">
+                        <div className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: colors[i % colors.length] }} />
+                        <span className="text-xs truncate flex-1">{cat}</span>
+                        <span className="text-xs text-muted-foreground shrink-0">{stats.total}</span>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
           )}
         </CardContent>

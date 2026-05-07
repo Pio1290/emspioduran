@@ -15,6 +15,7 @@ import {
   Trophy,
   Calendar,
   Sparkles,
+  Target,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,7 @@ import { useAppStore } from '@/lib/store/app-store';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
 import { useAchievementStore } from '@/lib/store/achievement-store';
-import { questions } from '@/lib/data';
+import { questions, questionCategories } from '@/lib/data';
 
 // Seeded random number generator based on date string
 function seededRandom(seed: string) {
@@ -75,23 +76,24 @@ function getTodayString(): string {
   return new Date().toISOString().split('T')[0];
 }
 
-// Star display component with filled/empty star icons
+// Star display component with filled/empty star icons and animated entrance
 function StarRating({ stars, maxStars = 3, size = 'sm' }: { stars: number; maxStars?: number; size?: 'sm' | 'md' | 'lg' }) {
   const sizeClasses = {
     sm: 'h-3.5 w-3.5',
-    md: 'h-5 w-5',
-    lg: 'h-8 w-8',
+    md: 'h-6 w-6',
+    lg: 'h-10 w-10',
   };
   return (
-    <span className="flex items-center gap-0.5">
+    <span className="flex items-center gap-1">
       {Array.from({ length: maxStars }).map((_, i) => (
         <Star
           key={i}
           className={`${sizeClasses[size]} ${
             i < stars
-              ? 'text-amber-500 fill-amber-500'
+              ? 'text-amber-500 fill-amber-500 ems-star-pop'
               : 'text-muted-foreground/30'
           } transition-all duration-200`}
+          style={{ animationDelay: `${i * 0.1}s` }}
         />
       ))}
     </span>
@@ -276,6 +278,96 @@ function DailyChallengeSetup() {
           </div>
           <p className="text-2xl font-bold">{bestStreak}</p>
           <p className="text-xs text-muted-foreground">day{bestStreak !== 1 ? 's' : ''}</p>
+        </Card>
+      </div>
+
+      {/* Today's Focus Suggestion + Beat Your Best */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {/* Today's Focus - which category to study based on weak areas */}
+        <Card className="ems-card-hover-lift ems-card-depth">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="p-1.5 rounded-md bg-amber-50 dark:bg-amber-900/30">
+                <Target className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+              </div>
+              <span className="text-xs text-muted-foreground font-medium">Today's Focus</span>
+            </div>
+            {(() => {
+              const { getQuestionsByCategory } = useProgressStore.getState();
+              const catStats = getQuestionsByCategory();
+              const entries = Object.entries(catStats).filter(([_, s]) => s.total > 0);
+              if (entries.length === 0) {
+                return <p className="text-sm font-medium">Start assessing to discover your focus area</p>;
+              }
+              const sorted = entries.sort((a, b) => {
+                const pctA = (a[1].correct / a[1].total) * 100;
+                const pctB = (b[1].correct / b[1].total) * 100;
+                return pctA - pctB;
+              });
+              const weakest = sorted[0];
+              const pct = Math.round((weakest[1].correct / weakest[1].total) * 100);
+              return (
+                <>
+                  <p className="text-sm font-semibold">{weakest[0]}</p>
+                  <p className="text-xs text-muted-foreground">{pct}% accuracy — needs your attention</p>
+                  <div className="mt-2 h-1.5 rounded-full bg-muted/60 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500'} transition-all duration-500`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </>
+              );
+            })()}
+          </CardContent>
+        </Card>
+
+        {/* Beat Your Best comparison */}
+        <Card className="ems-card-hover-lift ems-card-depth">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30">
+                <Trophy className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
+              </div>
+              <span className="text-xs text-muted-foreground font-medium">Beat Your Best</span>
+            </div>
+            {(() => {
+              const challenges = useDailyChallengeStore.getState().completedChallenges;
+              if (challenges.length === 0) {
+                return <p className="text-sm font-medium">Complete today's challenge to start tracking!</p>;
+              }
+              const bestScore = Math.max(...challenges.map(c => c.score));
+              const bestPct = Math.round((bestScore / (challenges[0]?.totalQuestions || 10)) * 100);
+              const todayChallenge = challenges.find(c => c.date === getTodayString());
+              const todayPct = todayChallenge ? Math.round((todayChallenge.score / todayChallenge.totalQuestions) * 100) : null;
+              return (
+                <>
+                  <div className="flex items-baseline gap-3">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Best Score</p>
+                      <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">{bestPct}%</p>
+                    </div>
+                    {todayPct !== null && (
+                      <>
+                        <span className="text-muted-foreground">vs</span>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Today</p>
+                          <p className={`text-2xl font-bold ${todayPct >= bestPct ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}`}>
+                            {todayPct}%
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  {todayPct !== null && todayPct >= bestPct && (
+                    <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">
+                      🎉 New personal best!
+                    </p>
+                  )}
+                </>
+              );
+            })()}
+          </CardContent>
         </Card>
       </div>
 

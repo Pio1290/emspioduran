@@ -557,6 +557,9 @@ function ActiveAssessment() {
   const [showEndDialog, setShowEndDialog] = useState(false);
   const [showShortcutsDialog, setShowShortcutsDialog] = useState(false);
   const [lastAnswerCorrect, setLastAnswerCorrect] = useState<boolean | null>(null);
+  const [slideDirection, setSlideDirection] = useState<'left' | 'right'>('left');
+  const [confidenceRatings, setConfidenceRatings] = useState<Record<number, 'sure' | 'maybe' | 'guess'>>({});
+  const [showConfidence, setShowConfidence] = useState(false);
 
   // Timer for timed mode
   const [timeLeft, setTimeLeft] = useState<number | null>(() => {
@@ -622,11 +625,15 @@ function ActiveAssessment() {
       toggleExplanation();
     }
     setLastAnswerCorrect(null);
+    setSlideDirection('left');
+    setShowConfidence(false);
     nextQuestion();
   };
 
   const handlePrevious = () => {
     setLastAnswerCorrect(null);
+    setSlideDirection('right');
+    setShowConfidence(false);
     previousQuestion();
   };
 
@@ -763,13 +770,29 @@ function ActiveAssessment() {
           </span>
           <div className="flex items-center gap-2">
             {assessmentMode === 'timed' && timeLeft !== null && (
-              <Badge
-                variant={timeLeft < 300 ? 'destructive' : 'secondary'}
-                className={`font-mono gap-1 ${timeLeft < 300 ? 'ems-timer-pulse' : ''}`}
-              >
-                <Clock className="h-3 w-3" />
-                {formatTime(timeLeft)}
-              </Badge>
+              <div className="flex items-center gap-2">
+                {/* Circular countdown ring for timed mode */}
+                <div className="relative shrink-0">
+                  <svg className="h-8 w-8 -rotate-90" viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-muted/30" />
+                    <circle
+                      cx="18" cy="18" r="15" fill="none"
+                      stroke={timeLeft < 300 ? '#ef4444' : '#14b8a6'}
+                      strokeWidth="2.5"
+                      strokeDasharray={`${((timeLeft / (session?.timeRemaining || 1800)) * 94.2)} 94.2`}
+                      strokeLinecap="round"
+                      className="transition-all duration-1000"
+                    />
+                  </svg>
+                  <Clock className={`absolute inset-0 m-auto h-3 w-3 ${timeLeft < 300 ? 'text-red-500 ems-timer-pulse' : 'text-teal-600 dark:text-teal-400'}`} />
+                </div>
+                <Badge
+                  variant={timeLeft < 300 ? 'destructive' : 'secondary'}
+                  className={`font-mono gap-1 ${timeLeft < 300 ? 'ems-timer-pulse' : ''}`}
+                >
+                  {formatTime(timeLeft)}
+                </Badge>
+              </div>
             )}
             <Badge variant="secondary" className="gap-1">
               <Timer className="h-3 w-3" />
@@ -786,28 +809,42 @@ function ActiveAssessment() {
       </div>
 
       {/* Question Card */}
-      <Card className="shadow-sm animate-ems-scale-in ems-card-depth ems-glow-hover">
+      <Card className={`shadow-sm ems-card-depth ems-glow-hover ${slideDirection === 'left' ? 'ems-question-slide-left' : 'ems-question-slide-right'}`} key={`q-${currentIndex}`}>
         <CardHeader className="pb-3 ems-card-header-gradient">
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="outline" className="text-xs border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400 gap-1.5">
               <span className="h-2 w-2 rounded-full bg-teal-500" />
               {currentQ.category}
             </Badge>
+            {/* Question type badge with icon */}
             <Badge
               variant="secondary"
-              className={`text-xs ${
+              className={`text-xs gap-1 ${
                 currentQ.type === 'mcq'
-                  ? ''
+                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                   : currentQ.type === 'true-false'
                   ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
                   : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
               }`}
             >
               {currentQ.type === 'mcq'
-                ? 'Multiple Choice'
+                ? <><Grid3X3 className="h-2.5 w-2.5" /> MCQ</>
                 : currentQ.type === 'true-false'
-                ? 'True / False'
-                : 'Scenario-Based'}
+                ? <><AlertCircle className="h-2.5 w-2.5" /> T/F</>
+                : <><BookOpen className="h-2.5 w-2.5" /> Scenario</>}
+            </Badge>
+            {/* Difficulty shield badge */}
+            <Badge
+              className={`text-xs border-0 gap-1 ${
+                (questions.find(q => q.id === currentQ.id)?.difficulty || 'medium') === 'easy'
+                  ? 'ems-shield-easy'
+                  : (questions.find(q => q.id === currentQ.id)?.difficulty || 'medium') === 'medium'
+                  ? 'ems-shield-medium'
+                  : 'ems-shield-hard'
+              }`}
+            >
+              <Award className="h-2.5 w-2.5" />
+              {(questions.find(q => q.id === currentQ.id)?.difficulty || 'medium').charAt(0).toUpperCase() + (questions.find(q => q.id === currentQ.id)?.difficulty || 'medium').slice(1)}
             </Badge>
             <div className="flex-1" />
             <Button
@@ -927,6 +964,43 @@ function ActiveAssessment() {
               <BookOpen className="h-4 w-4" />
               Show Explanation
             </Button>
+          )}
+
+          {/* Confidence Level Self-Rating (Practice Mode, after answering) */}
+          {isPracticeMode && hasAnsweredCurrent && !showConfidence && (
+            <div className="flex items-center justify-center gap-2 pt-1">
+              <span className="text-xs text-muted-foreground">How confident were you?</span>
+              <div className="flex gap-1.5">
+                <button
+                  onClick={() => { setConfidenceRatings(prev => ({ ...prev, [currentIndex]: 'sure' })); setShowConfidence(true); }}
+                  className="px-3 py-1 rounded-full text-xs font-semibold ems-confidence-sure ems-press-down"
+                >
+                  💪 Sure
+                </button>
+                <button
+                  onClick={() => { setConfidenceRatings(prev => ({ ...prev, [currentIndex]: 'maybe' })); setShowConfidence(true); }}
+                  className="px-3 py-1 rounded-full text-xs font-semibold ems-confidence-maybe ems-press-down"
+                >
+                  🤔 Maybe
+                </button>
+                <button
+                  onClick={() => { setConfidenceRatings(prev => ({ ...prev, [currentIndex]: 'guess' })); setShowConfidence(true); }}
+                  className="px-3 py-1 rounded-full text-xs font-semibold ems-confidence-guess ems-press-down"
+                >
+                  🎲 Guess
+                </button>
+              </div>
+            </div>
+          )}
+          {isPracticeMode && hasAnsweredCurrent && showConfidence && confidenceRatings[currentIndex] && (
+            <div className="flex items-center justify-center gap-1.5 pt-1">
+              <span className="text-xs text-muted-foreground">Confidence:</span>
+              <Badge className={`text-xs border-0 ${
+                confidenceRatings[currentIndex] === 'sure' ? 'ems-confidence-sure' : confidenceRatings[currentIndex] === 'maybe' ? 'ems-confidence-maybe' : 'ems-confidence-guess'
+              }`}>
+                {confidenceRatings[currentIndex] === 'sure' ? '💪 Sure' : confidenceRatings[currentIndex] === 'maybe' ? '🤔 Maybe' : '🎲 Guess'}
+              </Badge>
+            </div>
           )}
         </CardContent>
       </Card>
