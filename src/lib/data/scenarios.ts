@@ -1251,4 +1251,640 @@ export const scenarios: Scenario[] = [
       'Never pull the cord to deliver the placenta—allow natural delivery',
     ],
   },
+
+  // ==========================================
+  // SCENARIO 11: Pediatric Febrile Seizure
+  // ==========================================
+  {
+    id: 'pediatric-febrile-seizure',
+    title: 'Pediatric Febrile Seizure',
+    description:
+      'A toddler is having a seizure associated with high fever. Navigate through pediatric seizure management and febrile seizure assessment.',
+    category: 'Pediatrics',
+    difficulty: 'medium',
+    initialStepId: 'fs-step1',
+    steps: {
+      'fs-step1': {
+        id: 'fs-step1',
+        narrative:
+          'You respond to a home where a 2-year-old child is actively seizing. The mother is holding the child and is frantic. She says the child had a fever of 39.5°C (103°F) today and suddenly started shaking uncontrollably about 2 minutes ago. The child\'s eyes are rolled back and their body is stiff with rhythmic jerking. What is your first action?',
+        choices: [
+          {
+            text: 'Place a spoon or bite block in the child\'s mouth to prevent tongue biting',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'NEVER place anything in the mouth of a seizing patient. This outdated practice can cause dental fractures, airway obstruction, or injury to the provider. The tongue cannot be "swallowed" during a seizure.',
+          },
+          {
+            text: 'Restrain the child to prevent injury from the jerking movements',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Do NOT restrain a seizing patient. Restraining can cause fractures, muscle tears, and other injuries. Protect the child from nearby hazards but allow the seizure to run its course.',
+          },
+          {
+            text: 'Ensure the area is safe, position the child on their side if possible, and note the time',
+            nextStepId: 'fs-step2',
+            isCorrect: true,
+            feedback:
+              'Correct! During an active seizure: protect from injury (move dangerous objects away), position on the side if possible to maintain airway and allow secretions to drain, and note the time the seizure started. Do NOT put anything in the mouth or restrain the patient.',
+          },
+        ],
+      },
+      'fs-step2': {
+        id: 'fs-step2',
+        narrative:
+          'The seizure stops after about 3 minutes total. The child is now limp, cyanotic around the lips, and not breathing normally. What is your immediate next action?',
+        choices: [
+          {
+            text: 'Begin CPR immediately — the child is in cardiac arrest',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'The child is postictal, not in cardiac arrest. After a seizure, patients often have a period of apnea and unresponsiveness. Check for pulse and provide airway management first before starting compressions.',
+          },
+          {
+            text: 'Open the airway with a head-tilt/chin-lift and check for breathing and pulse',
+            nextStepId: 'fs-step3',
+            isCorrect: true,
+            feedback:
+              'Correct! Postictal patients often have airway compromise from relaxed muscles and secretions. Open the airway, suction if needed, and assess breathing and pulse. Provide assisted ventilations with BVM if breathing is inadequate.',
+          },
+          {
+            text: 'Wait for the child to wake up — postictal sleep is normal',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'While postictal sleep is normal, cyanosis and inadequate breathing require immediate intervention. Airway management takes priority. Never ignore cyanosis in a pediatric patient.',
+          },
+        ],
+      },
+      'fs-step3': {
+        id: 'fs-step3',
+        narrative:
+          'You open the airway and the child begins breathing shallowly. The SpO2 is 89%. There is no evidence of trauma. The child feels very hot to touch. What is your management now?',
+        choices: [
+          {
+            text: 'Administer high-flow oxygen, begin cooling measures, and transport',
+            nextStepId: 'fs-step4',
+            isCorrect: true,
+            feedback:
+              'Correct! This child has had a febrile seizure with ongoing hypoxemia. Administer high-flow oxygen, begin gentle cooling (remove excess clothing, lukewarm sponging — NOT cold water or alcohol), and transport. Monitor for recurrent seizures during transport.',
+          },
+          {
+            text: 'Immerse the child in cold water to rapidly reduce the fever',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Rapid cooling with cold water can cause vasoconstriction and shivering, which actually increases core temperature and may trigger another seizure. Use gentle cooling measures: remove excess clothing and apply lukewarm (not cold) compresses.',
+          },
+          {
+            text: 'Administer aspirin to reduce the fever',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Aspirin is CONTRAINDICATED in children with viral illnesses due to the risk of Reye\'s syndrome, a rare but life-threatening condition affecting the brain and liver. Use paracetamol (acetaminophen) instead for pediatric fever.',
+          },
+        ],
+      },
+      'fs-step4': {
+        id: 'fs-step4',
+        narrative:
+          'During transport, the child becomes more alert but is still febrile. The mother asks if this is epilepsy and if the child will have seizures for life. How do you respond?',
+        choices: [
+          {
+            text: 'Tell her the child definitely has epilepsy and needs lifelong medication',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'You cannot diagnose epilepsy in the field. Febrile seizures are common in children aged 6 months to 5 years and are NOT epilepsy. Most children outgrow them. Leave diagnosis to the physician.',
+          },
+          {
+            text: 'Explain that febrile seizures are common in young children with fever and are usually benign, but the child needs medical evaluation',
+            nextStepId: null,
+            isCorrect: true,
+            feedback:
+              'Correct! Febrile seizures affect 2-5% of children aged 6 months to 5 years. They are triggered by rapid rise in body temperature, not epilepsy. Most children outgrow them and they generally do not cause long-term problems. However, medical evaluation is needed to rule out serious causes like meningitis.',
+          },
+        ],
+      },
+    },
+    summary:
+      'This scenario covered pediatric febrile seizure management: seizure precautions (nothing in mouth, no restraint), postictal airway management, gentle cooling measures, contraindication of aspirin in children (Reye syndrome risk), and parental reassurance about the generally benign nature of febrile seizures.',
+    keyLearningPoints: [
+      'NEVER place anything in a seizing patient\'s mouth',
+      'NEVER restrain a seizing patient — protect from injury instead',
+      'Note the time when a seizure starts and how long it lasts',
+      'Postictal patients need airway management — suction, positioning, oxygen',
+      'Febrile seizures are common in children 6 months to 5 years with high fever',
+      'Gentle cooling only: remove clothing, lukewarm compresses — never cold water or alcohol',
+      'Aspirin is contraindicated in children (Reye\'s syndrome risk) — use paracetamol',
+      'Febrile seizures ≠ epilepsy — most children outgrow them',
+    ],
+  },
+
+  // ==========================================
+  // SCENARIO 12: Chest Pain from Suspected MI
+  // ==========================================
+  {
+    id: 'chest-pain-mi',
+    title: 'Chest Pain – Suspected Myocardial Infarction',
+    description:
+      'A middle-aged man calls for help with severe chest pain. Navigate through cardiac emergency assessment and pre-hospital management of acute coronary syndrome.',
+    category: 'Cardiac Emergencies',
+    difficulty: 'medium',
+    initialStepId: 'mi-step1',
+    steps: {
+      'mi-step1': {
+        id: 'mi-step1',
+        narrative:
+          'You respond to a 52-year-old male complaining of severe substernal chest pain that started 30 minutes ago while resting. He describes it as a "heavy pressure" radiating to his left arm and jaw. He is diaphoretic, pale, and anxious. He has a history of hypertension and smokes a pack of cigarettes daily. What is your initial assessment priority?',
+        choices: [
+          {
+            text: 'Immediately obtain a 12-lead ECG and start an IV',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'While an ECG and IV access are important, the first priority is the primary survey (ABCs) and ensuring the patient is stable. Assessment before intervention.',
+          },
+          {
+            text: 'Perform a primary survey (ABCs), obtain baseline vitals, and place the patient on a cardiac monitor',
+            nextStepId: 'mi-step2',
+            isCorrect: true,
+            feedback:
+              'Correct! Always start with ABCs. This patient\'s presentation (substernal chest pressure, radiation to left arm/jaw, diaphoresis, risk factors) is classic for acute coronary syndrome (ACS). Place on cardiac monitor, obtain vitals, and prepare for immediate interventions.',
+          },
+          {
+            text: 'Give the patient nitroglycerin immediately since he has chest pain',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Nitroglycerin should NOT be given before checking blood pressure and ensuring the patient has not taken erectile dysfunction medications. Giving nitroglycerin to a hypotensive patient can be dangerous.',
+          },
+        ],
+      },
+      'mi-step2': {
+        id: 'mi-step2',
+        narrative:
+          'Primary survey is intact. The patient is alert, breathing at 22 breaths/min, pulse 110 bpm, BP 150/95 mmHg, SpO2 94%. The cardiac monitor shows sinus tachycardia. The pain is 8/10. What medication should you assist with FIRST per EMS protocols?',
+        choices: [
+          {
+            text: 'Administer aspirin 162-325 mg chewed',
+            nextStepId: 'mi-step3',
+            isCorrect: true,
+            feedback:
+              'Correct! Aspirin is the first medication for suspected ACS (after oxygen if SpO2 is low). It inhibits platelet aggregation and reduces mortality in acute MI. The dose is 162-325 mg, chewed for rapid absorption. Check for allergies first.',
+          },
+          {
+            text: 'Administer nitroglycerin 0.4 mg sublingual',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'While nitroglycerin is appropriate for chest pain, aspirin should be given first as it has the greatest mortality benefit in ACS. Also, you must check BP (must be >100 systolic) and ask about erectile dysfunction medication use before giving nitroglycerin.',
+          },
+          {
+            text: 'Administer morphine for pain relief',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Morphine is no longer a first-line medication for ACS. Current guidelines emphasize aspirin and nitroglycerin first. Morphine may be considered if pain persists after nitroglycerin, but it can delay the absorption of oral antiplatelet medications.',
+          },
+        ],
+      },
+      'mi-step3': {
+        id: 'mi-step3',
+        narrative:
+          'The patient has taken aspirin. His BP is 150/95 mmHg and he has not taken any erectile dysfunction medications. You assist with one nitroglycerin 0.4 mg sublingual. After 5 minutes, the pain is still 7/10. What is your next action?',
+        choices: [
+          {
+            text: 'Give a second dose of nitroglycerin and reassess',
+            nextStepId: 'mi-step4',
+            isCorrect: true,
+            feedback:
+              'Correct! Nitroglycerin can be repeated every 3-5 minutes up to 3 doses, provided BP remains above 100 mmHg systolic. Recheck BP before each dose. If pain persists after 3 doses, consider morphine (if authorized) and prepare for rapid transport.',
+          },
+          {
+            text: 'The nitroglycerin isn\'t working — this must not be cardiac chest pain',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Relief of chest pain with nitroglycerin does NOT confirm cardiac origin, and lack of relief does NOT rule it out. Up to 20% of MI patients do not get pain relief from nitroglycerin. Continue treating as ACS until proven otherwise.',
+          },
+          {
+            text: 'Give the patient a beta-blocker to reduce heart rate and oxygen demand',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Beta-blockers are not typically given in the pre-hospital setting for ACS. They can cause hypotension and bradycardia. Hospital administration is more appropriate after initial stabilization and ECG confirmation.',
+          },
+        ],
+      },
+      'mi-step4': {
+        id: 'mi-step4',
+        narrative:
+          'After 3 doses of nitroglycerin, the pain has decreased to 4/10 but is still present. BP is now 120/75 mmHg. You are 15 minutes from the nearest hospital with a cardiac catheterization lab. The cardiac monitor now shows ST elevation in leads II, III, and aVF. What is your priority?',
+        choices: [
+          {
+            text: 'Continue monitoring and transport at normal speed since the pain is decreasing',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'ST elevation indicates STEMI (ST-Elevation Myocardial Infarction), a time-critical emergency. The goal is "door-to-balloon" time of ≤90 minutes. Transport emergently and notify the receiving hospital to activate the cath lab.',
+          },
+          {
+            text: 'Transport emergently, notify the hospital to activate the cardiac catheterization team, and monitor continuously',
+            nextStepId: null,
+            isCorrect: true,
+            feedback:
+              'Correct! This is a STEMI (inferior MI based on ST elevation in II, III, aVF). Time is muscle. Transport emergently, pre-notify the hospital with a STEMI alert so the cath lab team can be ready. Monitor for complications like arrhythmias and cardiogenic shock. Keep the patient calm and pain-free.',
+          },
+        ],
+      },
+    },
+    summary:
+      'This scenario covered the pre-hospital management of acute coronary syndrome: primary survey, medication sequence (aspirin first, then nitroglycerin), proper nitroglycerin administration with BP checks, recognition of STEMI on monitor, and the critical importance of rapid transport with hospital pre-notification.',
+    keyLearningPoints: [
+      'Always perform ABCs first — assessment before intervention',
+      'Aspirin is the first medication for suspected ACS (162-325 mg chewed)',
+      'Check BP (>100 systolic) before each nitroglycerin dose',
+      'Nitroglycerin can be given up to 3 times (every 3-5 minutes) if BP permits',
+      'Ask about erectile dysfunction medications before nitroglycerin (contraindicated within 24-48h)',
+      'Lack of pain relief with nitroglycerin does NOT rule out ACS',
+      'ST elevation = STEMI = time-critical emergency (door-to-balloon ≤90 min)',
+      'Pre-notify hospital for STEMI alert — activate cath lab team',
+      'Inferior MI (II, III, aVF) — monitor for bradycardia and hypotension',
+    ],
+  },
+
+  // ==========================================
+  // SCENARIO 13: Diabetic Emergency – Hypoglycemia
+  // ==========================================
+  {
+    id: 'diabetic-hypoglycemia',
+    title: 'Diabetic Emergency – Hypoglycemia Unconscious',
+    description:
+      'A young diabetic patient is found unconscious at school. Navigate through severe hypoglycemia management in a patient who cannot protect their airway.',
+    category: 'Medical Emergencies',
+    difficulty: 'hard',
+    initialStepId: 'hyp-step1',
+    steps: {
+      'hyp-step1': {
+        id: 'hyp-step1',
+        narrative:
+          'You respond to a local high school where a 16-year-old female with Type 1 diabetes was found unconscious in the classroom. Her teacher says she seemed confused and shaky about 30 minutes ago, then became unresponsive. A medic alert bracelet identifies her as a diabetic. She is unresponsive to painful stimuli, pale, and diaphoretic. Breathing is adequate at 14 breaths/min, pulse is 120 bpm. What is your immediate priority?',
+        choices: [
+          {
+            text: 'Administer oral glucose immediately',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'This patient is UNRESPONSIVE and cannot protect her airway. Oral glucose, liquids, or food should NEVER be given to an unresponsive patient — aspiration risk is life-threatening.',
+          },
+          {
+            text: 'Open the airway, administer high-flow oxygen, check blood glucose, and establish IV access',
+            nextStepId: 'hyp-step2',
+            isCorrect: true,
+            feedback:
+              'Correct! This unresponsive diabetic patient likely has severe hypoglycemia. Maintain airway, give oxygen, check blood glucose to confirm, and establish IV access for D50 administration. If no IV access, consider glucagon IM.',
+          },
+          {
+            text: 'Administer insulin — her blood sugar must be too high since she\'s unresponsive',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'This is a dangerous assumption. Diabetic patients who are unresponsive are more likely hypoglycemic than hyperglycemic, especially with a history of confusion/shakiness before loss of consciousness. Giving insulin to a hypoglycemic patient could be fatal. ALWAYS check blood glucose first.',
+          },
+        ],
+      },
+      'hyp-step2': {
+        id: 'hyp-step2',
+        narrative:
+          'Blood glucose is 28 mg/dL — critically low. You have IV access. What medication do you administer?',
+        choices: [
+          {
+            text: 'Administer D50 (50% dextrose) 25g IV push',
+            nextStepId: 'hyp-step3',
+            isCorrect: true,
+            feedback:
+              'Correct! D50 (25g dextrose) IV push is the treatment of choice for severe hypoglycemia in an unresponsive patient with IV access. It rapidly raises blood glucose. The response should be seen within minutes. If no IV access, give glucagon 1mg IM.',
+          },
+          {
+            text: 'Administer glucagon 1mg IM since IV access might fail',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Glucagon IM is appropriate when IV access is NOT available. Since you have IV access, D50 is the preferred treatment — it works faster and more reliably than glucagon. Glucagon takes 10-20 minutes to work and may be ineffective in patients with depleted glycogen stores.',
+          },
+          {
+            text: 'Administer oral glucose gel between the cheek and gum',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Buccal glucose is for patients with altered mental status who STILL have a gag reflex. This patient is unresponsive to painful stimuli and cannot protect her airway. Buccal glucose in an unresponsive patient risks aspiration. Use IV dextrose.',
+          },
+        ],
+      },
+      'hyp-step3': {
+        id: 'hyp-step3',
+        narrative:
+          'After D50 administration, the patient begins to regain consciousness within 2 minutes. She is now confused but able to speak. Repeat blood glucose is 85 mg/dL. She says she skipped lunch because she was studying for an exam and took her usual insulin dose. What is your next step?',
+        choices: [
+          {
+            text: 'Let her stay at school since her glucose is now normal and she feels better',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'She must be transported to the hospital for evaluation and monitoring. The D50 effect is temporary, and her blood glucose could drop again. She needs a meal, monitoring, and possibly adjustment of her insulin regimen. Repeat hypoglycemia is a significant risk.',
+          },
+          {
+            text: 'Give her something to eat, transport to the hospital, and encourage her to eat regular meals',
+            nextStepId: null,
+            isCorrect: true,
+            feedback:
+              'Correct! After D50, the patient needs food to sustain blood glucose levels. Transport for evaluation and monitoring because: 1) D50 effect is temporary, 2) recurrent hypoglycemia is common, 3) she needs diabetes education about meal timing with insulin, 4) the underlying cause needs assessment.',
+          },
+        ],
+      },
+    },
+    summary:
+      'This scenario covered severe hypoglycemia management: recognition in an unresponsive diabetic patient, the critical rule of never giving oral substances to unresponsive patients, IV dextrose as first-line treatment with IV access, glucagon as alternative without IV access, and the importance of post-treatment food and hospital evaluation.',
+    keyLearningPoints: [
+      'NEVER give oral anything to an unresponsive patient — aspiration risk',
+      'Unresponsive diabetic = likely hypoglycemia until proven otherwise',
+      'Check blood glucose immediately in any unresponsive diabetic patient',
+      'D50 (25g dextrose) IV push is the treatment of choice with IV access',
+      'Glucagon 1mg IM is the alternative when no IV access is available',
+      'D50 effect is temporary — patient needs food and hospital monitoring',
+      'Skipping meals with insulin use is a common cause of hypoglycemia',
+      'Blood glucose <60 mg/dL = hypoglycemia; <40 mg/dL = severe/emergent',
+    ],
+  },
+
+  // ==========================================
+  // SCENARIO 14: Drowning / Near-Drowning
+  // ==========================================
+  {
+    id: 'drowning-near-drowning',
+    title: 'Drowning / Near-Drowning Incident',
+    description:
+      'A child is pulled from a swimming pool after submersion. Navigate through drowning resuscitation and post-drowning management.',
+    category: 'Pediatrics',
+    difficulty: 'hard',
+    initialStepId: 'dr-step1',
+    steps: {
+      'dr-step1': {
+        id: 'dr-step1',
+        narrative:
+          'You respond to a residential pool where a 6-year-old child was pulled from the water after being submerged for an unknown duration. Bystanders have laid the child on the pool deck. The child is unresponsive, not breathing, and has no pulse. A bystander says they think the child was underwater for about 3-4 minutes. What is your first action?',
+        choices: [
+          {
+            text: 'Begin CPR immediately with chest compressions (CAB sequence)',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'For drowning victims, the AHA recommends starting with rescue breaths (ABC sequence), not compressions. Drowning is a primary respiratory arrest — the heart stops because of hypoxia. Giving 2-5 initial rescue breaths before compressions can help reverse the hypoxia that caused the arrest.',
+          },
+          {
+            text: 'Give 2-5 rescue breaths first, then begin chest compressions (ABC sequence for drowning)',
+            nextStepId: 'dr-step2',
+            isCorrect: true,
+            feedback:
+              'Correct! For drowning victims, the AHA recommends the ABC sequence (Airway, Breathing, Compressions) rather than CAB. Drowning is primarily a respiratory event — the hypoxia causes cardiac arrest. Giving initial rescue breaths re-oxygenates the blood before compressions circulate it. Give 2-5 effective breaths, then start 30:2 CPR.',
+          },
+          {
+            text: 'Check for spinal injury before doing anything since diving might have caused it',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'While cervical spine injury is a concern in diving accidents, in this scenario there is no indication of diving. Cardiac arrest takes absolute priority over spinal precautions. Do not delay CPR for spinal assessment in a pulseless patient.',
+          },
+        ],
+      },
+      'dr-step2': {
+        id: 'dr-step2',
+        narrative:
+          'You give 5 rescue breaths and begin CPR (30:2 ratio for single rescuer). Another EMT arrives with an AED. The child is still unresponsive with no pulse after about 2 minutes of CPR. What is your AED procedure?',
+        choices: [
+          {
+            text: 'Use pediatric AED pads if available (or adult pads with pediatric key/attenuator), then follow standard AED sequence',
+            nextStepId: 'dr-step3',
+            isCorrect: true,
+            feedback:
+              'Correct! Use pediatric pads or a pediatric key/attenuator for children under 8 years old. If only adult pads are available, use them but ensure they do not touch each other on the child\'s small chest (use anterior-posterior placement if needed). The AED sequence is the same: analyze, shock if advised, resume CPR.',
+          },
+          {
+            text: 'Do not use an AED on a drowning victim — water makes it dangerous',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'An AED can be used safely on wet skin as long as the chest is dried enough for pads to adhere and no one is in standing water around the patient. Quickly dry the chest, apply pads, and use the AED. Defibrillation is a critical intervention if the patient is in a shockable rhythm.',
+          },
+          {
+            text: 'Continue CPR for at least 10 minutes before using the AED',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'The AED should be used as soon as it is available. Early defibrillation is part of the chain of survival. Do not delay AED use — attach pads as soon as possible while minimizing CPR interruptions.',
+          },
+        ],
+      },
+      'dr-step3': {
+        id: 'dr-step3',
+        narrative:
+          'The AED analyzes and advises "No Shock." You resume CPR. After 2 more minutes of CPR, you recheck and find a pulse. The child begins breathing spontaneously but is still unresponsive. There is water and foam coming from the mouth. What is your management now?',
+        choices: [
+          {
+            text: 'Suction the airway, place in recovery position, administer high-flow oxygen, and transport emergently',
+            nextStepId: 'dr-step4',
+            isCorrect: true,
+            feedback:
+              'Correct! After ROSC in a drowning victim: suction the airway to clear water/secretions, place in recovery position to facilitate drainage, administer high-flow oxygen, and transport emergently. These patients are at high risk for pulmonary edema, ARDS, and recurrent arrest. All near-drowning patients need hospital evaluation.',
+          },
+          {
+            text: 'The child is breathing — this is a good sign. Transport non-emergently for observation',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Near-drowning patients require emergent transport. They can deteriorate rapidly due to pulmonary complications (edema, ARDS), hypothermia, and secondary drowning. Even patients who initially appear well can develop life-threatening respiratory problems hours later.',
+          },
+        ],
+      },
+      'dr-step4': {
+        id: 'dr-step4',
+        narrative:
+          'During transport, you are monitoring the child. Which of the following is most important to monitor for in a post-drowning patient?',
+        choices: [
+          {
+            text: 'Hypothermia — drowning victims are often hypothermic, which can be protective',
+            nextStepId: null,
+            isCorrect: true,
+            feedback:
+              'Correct! Hypothermia is common in drowning victims and can actually be neuroprotective — cold water reduces brain metabolic demand. This is why prolonged resuscitation efforts are recommended for drowning/hypothermia patients. Monitor core temperature and treat hypothermia actively. Also monitor for respiratory deterioration (pulmonary edema).',
+          },
+          {
+            text: 'Hyperthermia — the body temperature rises after drowning',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Drowning victims are typically hypothermic, not hyperthermic. The cold water cools the body, which can be protective for the brain. "Nobody is dead until warm and dead" is the saying in hypothermia resuscitation.',
+          },
+        ],
+      },
+    },
+    summary:
+      'This scenario covered drowning resuscitation: the ABC (not CAB) sequence for drowning victims, use of pediatric AED pads, airway management after ROSC with suctioning, the importance of emergent transport for all near-drowning patients, and the neuroprotective effect of hypothermia in drowning incidents.',
+    keyLearningPoints: [
+      'Drowning = ABC sequence (rescue breaths FIRST), not CAB',
+      'Drowning is a primary respiratory arrest — hypoxia causes cardiac arrest',
+      'Use pediatric AED pads/key for children under 8',
+      'Dry the chest before applying AED pads — AED is safe on wet patients',
+      'All near-drowning patients need hospital evaluation regardless of initial appearance',
+      '"Secondary drowning" can occur hours later — hospital observation is essential',
+      'Hypothermia is common and can be neuroprotective — "nobody is dead until warm and dead"',
+      'Suction airway after ROSC — water and foam in the airway is common',
+      'Place recovering drowning victim in recovery position for drainage',
+    ],
+  },
+
+  // ==========================================
+  // SCENARIO 15: Multiple Casualty Incident (Triage)
+  // ==========================================
+  {
+    id: 'mci-triage-start',
+    title: 'Mass Casualty Incident – START Triage',
+    description:
+      'A bus has overturned on a highway with 20+ passengers. You are the first arriving unit. Navigate through MCI triage and incident command.',
+    category: 'Operations',
+    difficulty: 'hard',
+    initialStepId: 'mci-step1',
+    steps: {
+      'mci-step1': {
+        id: 'mci-step1',
+        narrative:
+          'You arrive first on scene to find a bus that has overturned on the highway. Approximately 20-25 passengers are scattered around the vehicle. Some are walking, some are on the ground moaning, and others are not moving. Traffic is still flowing in adjacent lanes. What is your first action?',
+        choices: [
+          {
+            text: 'Immediately begin treating the most injured patient you can find',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'In an MCI, treating individual patients before establishing command and triage leads to chaos and worse outcomes. The first priority is scene safety and establishing incident command. One provider cannot treat 20+ patients effectively without organization.',
+          },
+          {
+            text: 'Ensure scene safety, establish Incident Command, and request additional resources',
+            nextStepId: 'mci-step2',
+            isCorrect: true,
+            feedback:
+              'Correct! As the first arriving unit, you are the initial Incident Commander. Ensure scene safety first (request traffic control), then request additional resources (multiple ambulances, rescue units), and begin organizing the response. Your job is NOT to treat patients yet — it is to manage the incident.',
+          },
+          {
+            text: 'Call for help and then immediately start the triage process',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'While calling for help is correct, scene safety must be established BEFORE starting triage. Moving traffic poses a threat to you and the patients. Secure the scene first, then begin triage.',
+          },
+        ],
+      },
+      'mci-step2': {
+        id: 'mci-step2',
+        narrative:
+          'Scene safety is established. Additional units are en route. You begin START triage. What is the FIRST step of START triage?',
+        choices: [
+          {
+            text: 'Assess the most critically injured patient first',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'In START triage, you do NOT begin with the most injured. The first step is to separate the walking wounded. This quickly identifies the least critical patients and reduces the number you need to individually assess.',
+          },
+          {
+            text: 'Instruct all patients who can walk to move to a designated area — these are GREEN (Minor)',
+            nextStepId: 'mci-step3',
+            isCorrect: true,
+            feedback:
+              'Correct! The first step of START triage is to tell everyone who can hear you and walk to move to a designated area. These patients are triaged as GREEN (Minor/Delayed). They are not immediately life-threatened and can wait for treatment. This quickly reduces the number of patients requiring individual assessment.',
+          },
+          {
+            text: 'Begin counting all the patients to determine how many resources you need',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'While knowing patient count is important, the first action in START triage is to separate walking patients. Counting comes after initial sorting. Get the walking patients moving first.',
+          },
+        ],
+      },
+      'mci-step3': {
+        id: 'mci-step3',
+        narrative:
+          'About 8 patients walk to the designated area (GREEN). You now have approximately 15 non-ambulatory patients remaining. You approach the first non-ambulatory patient using RPM (Respirations, Perfusion, Mental status). The patient has no respirations. What do you do?',
+        choices: [
+          {
+            text: 'Begin CPR on this patient immediately',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'In an MCI, CPR is NOT performed during initial triage. The resources and time required for CPR would prevent you from triaging other salvageable patients. This patient is categorized as BLACK (Deceased/Expectant) and you move to the next patient.',
+          },
+          {
+            text: 'Reposition the airway. If respirations still absent: tag BLACK and move on. If respirations begin: tag RED',
+            nextStepId: 'mci-step4',
+            isCorrect: true,
+            feedback:
+              'Correct! In START triage: if a patient is not breathing, reposition the airway once. If they begin breathing, tag them RED (Immediate) — they likely had an airway obstruction. If they still do not breathe after airway repositioning, tag them BLACK (Deceased/Expectant) and move to the next patient. Do not perform CPR.',
+          },
+          {
+            text: 'Tag the patient RED and begin treating them',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'A patient who is not breathing even after airway repositioning is not just RED — they are likely dead. In MCI, you do not start CPR. Tag BLACK and move on. Remember: in MCI, the greatest good for the greatest number is the principle.',
+          },
+        ],
+      },
+      'mci-step4': {
+        id: 'mci-step4',
+        narrative:
+          'You continue triaging non-ambulatory patients using RPM. You find: Patient A — respirations 36/min. Patient B — respirations 20/min, no radial pulse. Patient C — respirations 16/min, radial pulse present, cannot follow commands. Patient D — respirations 18/min, radial pulse present, follows commands. How should these patients be tagged?',
+        choices: [
+          {
+            text: 'A=RED, B=RED, C=RED, D=YELLOW',
+            nextStepId: null,
+            isCorrect: true,
+            feedback:
+              'Correct! Using START RPM: A) Respirations >30/min = RED. B) No radial pulse (perfusion problem) = RED. C) Cannot follow commands (mental status problem) = RED. D) All RPM criteria normal = YELLOW (Delayed). Remember: any single RPM failure = RED, all RPM pass but can\'t walk = YELLOW.',
+          },
+          {
+            text: 'A=YELLOW, B=RED, C=YELLOW, D=GREEN',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Patient A has respirations >30/min which is a RED criterion. Patient C cannot follow commands which is also RED. In START, any ONE RPM failure makes the patient RED. Only patients who pass all RPM criteria but cannot walk are YELLOW.',
+          },
+          {
+            text: 'A=RED, B=YELLOW, C=RED, D=GREEN',
+            nextStepId: null,
+            isCorrect: false,
+            feedback:
+              'Patient B has no radial pulse — this is a RED criterion (perfusion failure). Patient D cannot walk so they are YELLOW, not GREEN (GREEN = walking wounded only).',
+          },
+        ],
+      },
+    },
+    summary:
+      'This scenario covered MCI management using START triage: scene safety and incident command first, the walking wounded step, RPM assessment (Respirations, Perfusion, Mental status), color-coded tagging (RED/YELLOW/GREEN/BLACK), and the principle of "greatest good for greatest number" in MCI.',
+    keyLearningPoints: [
+      'First arriving provider = initial Incident Commander',
+      'Scene safety FIRST, then request resources, then triage',
+      'START triage Step 1: All walking patients → GREEN (Minor)',
+      'RPM: Respirations, Perfusion (pulse/capillary refill), Mental status',
+      'Respirations >30/min = RED; absent after airway repositioning = BLACK',
+      'No radial pulse or capillary refill >2 sec = RED',
+      'Cannot follow commands = RED',
+      'Passes all RPM but can\'t walk = YELLOW (Delayed)',
+      'No CPR in MCI triage — greatest good for greatest number',
+      'Reposition airway once — if breathing starts: RED; if not: BLACK',
+    ],
+  },
 ];

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type Page = 'home' | 'assessment' | 'scenarios' | 'acronyms' | 'radio' | 'progress' | 'settings' | 'daily-challenge' | 'bookmarks' | 'achievements' | 'study-review';
+export type Page = 'home' | 'assessment' | 'scenarios' | 'acronyms' | 'radio' | 'progress' | 'settings' | 'daily-challenge' | 'bookmarks' | 'achievements' | 'study-review' | 'practice-exam' | 'procedures';
 
 export type AssessmentMode = 'practice' | 'timed' | 'review';
 

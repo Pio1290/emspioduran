@@ -16,6 +16,17 @@ export interface ScenarioAttempt {
   completedAt: number;
 }
 
+export interface ExamHistoryEntry {
+  id: string;
+  date: number;
+  totalQuestions: number;
+  correctAnswers: number;
+  score: number;
+  passed: boolean;
+  timeTakenSeconds: number;
+  categoryBreakdown: Record<string, { total: number; correct: number }>;
+}
+
 interface ProgressState {
   // Question attempts
   questionAttempts: QuestionAttempt[];
@@ -45,6 +56,10 @@ interface ProgressState {
   quickQuizStreak: number;
   addQuickQuizResult: (isCorrect: boolean) => void;
 
+  // Exam history
+  examHistory: ExamHistoryEntry[];
+  addExamHistory: (entry: ExamHistoryEntry) => void;
+
   // Reset
   resetProgress: () => void;
 
@@ -66,6 +81,7 @@ const initialState = {
   quickQuizCorrect: 0,
   quickQuizTotal: 0,
   quickQuizStreak: 0,
+  examHistory: [] as ExamHistoryEntry[],
 };
 
 export const useProgressStore = create<ProgressState>()(
@@ -132,6 +148,12 @@ export const useProgressStore = create<ProgressState>()(
           quickQuizTotal: state.quickQuizTotal + 1,
           quickQuizCorrect: state.quickQuizCorrect + (isCorrect ? 1 : 0),
           quickQuizStreak: isCorrect ? state.quickQuizStreak + 1 : 0,
+        })),
+
+      // Exam history
+      addExamHistory: (entry) =>
+        set((state) => ({
+          examHistory: [...state.examHistory, entry],
         })),
 
       // Reset

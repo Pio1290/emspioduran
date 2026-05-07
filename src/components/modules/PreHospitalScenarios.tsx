@@ -202,6 +202,32 @@ function ScenarioList() {
     }
   };
 
+  const getDifficultyShield = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy':
+        return 'ems-shield-easy';
+      case 'medium':
+        return 'ems-shield-medium';
+      case 'hard':
+        return 'ems-shield-hard';
+      default:
+        return '';
+    }
+  };
+
+  const getSeverityIndicator = (difficulty: string) => {
+    switch (difficulty) {
+      case 'easy':
+        return { color: 'bg-emerald-500', label: 'Low Severity' };
+      case 'medium':
+        return { color: 'bg-amber-500', label: 'Moderate Severity' };
+      case 'hard':
+        return { color: 'bg-red-500', label: 'High Severity' };
+      default:
+        return { color: 'bg-slate-500', label: 'Unknown' };
+    }
+  };
+
   const handleStartScenario = (scenarioId: string, initialStepId: string) => {
     startScenario(scenarioId, initialStepId);
   };
@@ -253,7 +279,7 @@ function ScenarioList() {
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-sm">{scenario.title}</h3>
                     </div>
                     <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
@@ -264,12 +290,17 @@ function ScenarioList() {
                         <span className={`h-2 w-2 rounded-full ${categoryDotColors[scenario.category] || 'bg-teal-500'}`} />
                         {scenario.category}
                       </Badge>
-                      <Badge className={`text-xs ${getDifficultyColor(scenario.difficulty)}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold ${getDifficultyShield(scenario.difficulty)}`}>
+                        <Award className="h-3 w-3" />
                         {scenario.difficulty}
-                      </Badge>
+                      </span>
                       <Badge variant="secondary" className="text-xs">
                         {stepCount} steps
                       </Badge>
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <span className={`h-2 w-2 rounded-full ${getSeverityIndicator(scenario.difficulty).color}`} />
+                        {getSeverityIndicator(scenario.difficulty).label}
+                      </span>
                     </div>
                   </div>
                   <Button
@@ -386,9 +417,44 @@ function ActiveScenario() {
           <HeartPulse className="h-4 w-4 text-teal-600 dark:text-teal-400" />
           <h1 className="text-sm font-bold text-teal-700 dark:text-teal-300">{scenario.title}</h1>
           <div className="flex-1" />
-          <Badge variant="outline" className="text-xs border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400">
+          {/* Location badge */}
+          <Badge variant="outline" className="text-xs border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400 gap-1">
+            <span className={`h-2 w-2 rounded-full ${categoryDotColors[scenario.category] || 'bg-teal-500'}`} />
             {scenario.category}
           </Badge>
+          {/* Severity indicator */}
+          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold ${getDifficultyShield(scenario.difficulty)}`}>
+            <Award className="h-3 w-3" />
+            {scenario.difficulty}
+          </span>
+        </div>
+        {/* Decision path breadcrumb trail */}
+        <div className="flex items-center gap-1.5">
+          {session.visitedSteps.map((stepId, i) => (
+            <div key={stepId} className="flex items-center gap-1.5">
+              <div
+                className={`h-5 w-5 rounded-full flex items-center justify-center text-[9px] font-bold ems-breadcrumb-step ${
+                  i < session.choicesMade.length && session.choicesMade[i]?.isCorrect
+                    ? 'bg-emerald-500 text-white'
+                    : i < session.choicesMade.length
+                    ? 'bg-red-500 text-white'
+                    : 'bg-teal-500 text-white'
+                }`}
+                style={{ animationDelay: `${i * 0.08}s` }}
+              >
+                {i + 1}
+              </div>
+              {i < session.visitedSteps.length - 1 && (
+                <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
+              )}
+            </div>
+          ))}
+          {/* Current step indicator */}
+          {!session.isComplete && (
+            <div className="h-5 w-5 rounded-full flex items-center justify-center text-[9px] font-bold bg-teal-300 dark:bg-teal-700 text-white animate-ems-pulse-glow">
+              {session.visitedSteps.length + 1}
+            </div>
+          )}
         </div>
         {/* Timeline progress indicator */}
         <div className="flex items-center gap-2">
@@ -410,6 +476,18 @@ function ActiveScenario() {
           <Badge variant="secondary" className="text-xs shrink-0">
             Step {completedSteps}/{totalSteps}
           </Badge>
+        </div>
+      </div>
+
+      {/* Scene illustration placeholder */}
+      <div className="ems-scene-illustration p-4 flex items-center gap-3 animate-ems-fade-in">
+        <div className="p-3 rounded-xl bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/30 dark:to-emerald-900/30 shrink-0">
+          <HeartPulse className="h-6 w-6 text-teal-600 dark:text-teal-400" />
+        </div>
+        <div>
+          <p className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wide">Scene</p>
+          <p className="text-sm font-medium">{scenario.title}</p>
+          <p className="text-xs text-muted-foreground">{scenario.category} — {scenario.difficulty} difficulty</p>
         </div>
       </div>
 
@@ -435,7 +513,7 @@ function ActiveScenario() {
           {currentStep.choices.map((choice, index) => (
             <Card
               key={index}
-              className={`cursor-pointer hover:shadow-lg hover:border-teal-300 dark:hover:border-teal-700 transition-all duration-300 active:scale-[0.98] animate-ems-slide-in-left stagger-${Math.min(index + 1, 6)} micro-hover-scale`}
+              className={`cursor-pointer hover:shadow-lg hover:border-teal-300 dark:hover:border-teal-700 transition-all duration-300 active:scale-[0.98] animate-ems-slide-in-left stagger-${Math.min(index + 1, 6)} micro-hover-scale border-l-4 ${categoryBorderColors[scenario.category] || 'border-l-teal-500'}`}
               onClick={() => handleChoice(index, currentStep.choices)}
             >
               <CardContent className="p-4">

@@ -14,6 +14,7 @@ import {
   Home,
   Trophy,
   Calendar,
+  Sparkles,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -248,27 +249,27 @@ function DailyChallengeSetup() {
         </CardContent>
       </Card>
 
-      {/* Stats with streak fire */}
+      {/* Stats with streak fire that grows */}
       <div className="grid grid-cols-2 gap-3">
-        <Card className="p-4 hover-lift">
+        <Card className="p-4 ems-card-hover-lift group">
           <div className="flex items-center gap-2 mb-2">
-            <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30">
-              <Flame className={`h-4 w-4 text-orange-500 dark:text-orange-400 ${currentStreak >= 3 ? 'animate-ems-fire' : ''}`} />
+            <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30 group-hover:scale-110 transition-transform">
+              <Flame className={`h-4 w-4 text-orange-500 dark:text-orange-400 ${currentStreak >= 3 ? 'ems-fire-grow' : currentStreak >= 1 ? 'animate-ems-fire' : ''}`} style={{ transformOrigin: 'bottom center' }} />
             </div>
             <span className="text-xs text-muted-foreground font-medium">Current Streak</span>
           </div>
           <div className="flex items-center gap-2">
             <p className="text-2xl font-bold">{currentStreak}</p>
             {currentStreak >= 3 && (
-              <span className="text-lg animate-ems-fire-burst">🔥</span>
+              <span className={`text-lg ${currentStreak >= 7 ? 'ems-fire-grow' : 'animate-ems-fire-burst'}`} style={{ transformOrigin: 'bottom center' }}>🔥</span>
             )}
           </div>
           <p className="text-xs text-muted-foreground">day{currentStreak !== 1 ? 's' : ''}</p>
         </Card>
 
-        <Card className="p-4 hover-lift">
+        <Card className="p-4 ems-card-hover-lift group">
           <div className="flex items-center gap-2 mb-2">
-            <div className="p-1.5 rounded-md bg-amber-50 dark:bg-amber-900/30">
+            <div className="p-1.5 rounded-md bg-amber-50 dark:bg-amber-900/30 group-hover:scale-110 transition-transform">
               <Trophy className="h-4 w-4 text-amber-500 dark:text-amber-400" />
             </div>
             <span className="text-xs text-muted-foreground font-medium">Best Streak</span>
@@ -528,8 +529,24 @@ function DailyChallengeActive() {
 
     return (
       <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
-        <Card className="border-0 bg-gradient-to-br from-amber-500 to-orange-600 text-white">
-          <CardContent className="p-6 text-center">
+        <Card className="border-0 bg-gradient-to-br from-amber-500 to-orange-600 text-white overflow-hidden relative">
+          {/* Sparkles for perfect score */}
+          {percentage >= 95 && (
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <Sparkles
+                  key={i}
+                  className="absolute h-4 w-4 text-amber-200 ems-sparkle"
+                  style={{
+                    left: `${15 + (i * 10)}%`,
+                    top: `${20 + (i % 3) * 20}%`,
+                    animationDelay: `${i * 0.15}s`,
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          <CardContent className="p-6 text-center relative z-10">
             <div className="flex justify-center mb-3">
               <StarRating stars={stars} size="lg" />
             </div>
@@ -545,7 +562,7 @@ function DailyChallengeActive() {
                 {formatTime(timeSeconds)}
               </span>
               <span className="flex items-center gap-1">
-                <Flame className="h-3.5 w-3.5" />
+                <Flame className={`h-3.5 w-3.5 ${currentStreak >= 3 ? 'ems-fire-grow' : ''}`} />
                 {currentStreak + 1} day streak
               </span>
             </div>
@@ -614,18 +631,23 @@ function DailyChallengeActive() {
 
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-4">
-      {/* Progress Bar */}
+      {/* Progress Bar with gradient + shimmer */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
           <span className="font-medium">
             Question {currentIndex + 1} of {totalQuestions}
           </span>
-          <Badge variant="secondary" className="gap-1">
+          <Badge variant="secondary" className="gap-1 ems-countdown-tick" key={elapsedSeconds}>
             <Clock className="h-3 w-3" />
             {formatTime(elapsedSeconds)}
           </Badge>
         </div>
-        <Progress value={progressPercent} className="h-2" />
+        <div className="relative h-2.5 rounded-full bg-muted/60 overflow-hidden ems-shimmer-progress">
+          <div
+            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </div>
 
       {/* Question Card */}
@@ -684,9 +706,9 @@ function DailyChallengeActive() {
                   optionClass += ' border-transparent bg-muted/50 opacity-60';
                 }
               } else if (isSelected) {
-                optionClass += ' border-amber-500 bg-amber-50 dark:bg-amber-950/20';
+                optionClass += ' border-amber-500 bg-amber-50 dark:bg-amber-950/20 ems-answer-glow';
               } else {
-                optionClass += ' border-transparent bg-muted/50 hover:bg-muted';
+                optionClass += ' border-transparent bg-muted/50 hover:bg-amber-50/30 hover:border-amber-200 dark:hover:bg-amber-950/10 hover:shadow-md hover:shadow-amber-500/5';
               }
 
               return (

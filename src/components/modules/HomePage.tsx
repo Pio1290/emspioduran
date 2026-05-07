@@ -167,9 +167,17 @@ export function HomePage() {
     },
   ];
 
+  // Progress arc for Continue Learning
+  const continueProgress = useMemo(() => {
+    if (!hasRecentActivity) return 0;
+    const catStats = categoryStats[lastStudiedCategory || ''];
+    if (!catStats || catStats.total === 0) return 0;
+    return Math.round((catStats.correct / catStats.total) * 100);
+  }, [hasRecentActivity, lastStudiedCategory, categoryStats]);
+
   return (
     <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-6">
-      {/* Welcome Hero with Particle Animation */}
+      {/* Welcome Hero with Particle Animation + Dot Pattern */}
       <Card className="border-0 bg-gradient-to-br from-teal-600 to-emerald-700 text-white overflow-hidden relative">
         {/* Particle animation layer */}
         <div className="absolute inset-0 overflow-hidden">
@@ -187,8 +195,8 @@ export function HomePage() {
             />
           ))}
         </div>
-        {/* Dot pattern overlay */}
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDUpIi8+PC9zdmc+')] opacity-50" />
+        {/* Enhanced dot pattern overlay */}
+        <div className="absolute inset-0 ems-dot-pattern opacity-60" />
         <CardContent className="p-6 relative z-10">
           <div className="flex items-start justify-between">
             <div>
@@ -210,16 +218,36 @@ export function HomePage() {
         </CardContent>
       </Card>
 
-      {/* Continue Where You Left Off */}
+      {/* Continue Where You Left Off - with Progress Arc */}
       {hasRecentActivity && (
         <Card
-          className="cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[0.98] overflow-hidden group border-teal-200 dark:border-teal-800 bg-gradient-to-r from-teal-50/50 to-emerald-50/50 dark:from-teal-950/20 dark:to-emerald-950/20 animate-ems-slide-up"
+          className="cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[0.98] overflow-hidden group border-teal-200 dark:border-teal-800 bg-gradient-to-r from-teal-50/50 to-emerald-50/50 dark:from-teal-950/20 dark:to-emerald-950/20 animate-ems-slide-up ems-conic-border"
           onClick={() => setCurrentPage('assessment')}
         >
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shrink-0">
-                <PlayCircle className="h-5 w-5" />
+              {/* Progress arc/ring */}
+              <div className="relative shrink-0">
+                <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" strokeWidth="3" className="text-teal-100 dark:text-teal-900/40" />
+                  <circle
+                    cx="24" cy="24" r="20" fill="none"
+                    stroke="url(#continueGrad)"
+                    strokeWidth="3"
+                    strokeDasharray={`${(continueProgress / 100) * 125.6} 125.6`}
+                    strokeLinecap="round"
+                    className="transition-all duration-700"
+                  />
+                  <defs>
+                    <linearGradient id="continueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#0d9488" />
+                      <stop offset="100%" stopColor="#059669" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <PlayCircle className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+                </div>
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-sm">Continue Where You Left Off</h3>
@@ -230,59 +258,64 @@ export function HomePage() {
                   )}
                 </p>
               </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-teal-600 dark:text-teal-400">{continueProgress}%</span>
+                <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:translate-x-1 transition-transform" />
+              </div>
             </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Quick Stats with hover lift */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 hover-lift">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="p-1.5 rounded-md bg-teal-50 dark:bg-teal-900/30">
-              <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+      {/* Quick Stats with Aurora Background + Hover Lift + Pulse on Hover */}
+      <div className="rounded-xl ems-aurora-bg p-1">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <Card className="p-4 ems-card-hover-lift group">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="p-1.5 rounded-md bg-teal-50 dark:bg-teal-900/30 group-hover:scale-110 transition-transform">
+                <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              </div>
+              <span className="text-xs text-muted-foreground font-medium">Answered</span>
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Answered</span>
-          </div>
-          <p className="text-2xl font-bold">{totalQuestionsAnswered}</p>
-          <p className="text-xs text-muted-foreground">questions total</p>
-        </Card>
+            <p className="text-2xl font-bold group-hover:ems-pulse-soft transition-all">{totalQuestionsAnswered}</p>
+            <p className="text-xs text-muted-foreground">questions total</p>
+          </Card>
 
-        <Card className="p-4 hover-lift">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30">
-              <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <Card className="p-4 ems-card-hover-lift group">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform">
+                <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <span className="text-xs text-muted-foreground font-medium">Accuracy</span>
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Accuracy</span>
-          </div>
-          <p className="text-2xl font-bold">{accuracy}%</p>
-          <p className="text-xs text-muted-foreground">
-            {correctAnswers}/{totalQuestionsAnswered} correct
-          </p>
-        </Card>
+            <p className="text-2xl font-bold">{accuracy}%</p>
+            <p className="text-xs text-muted-foreground">
+              {correctAnswers}/{totalQuestionsAnswered} correct
+            </p>
+          </Card>
 
-        <Card className="p-4 hover-lift">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30">
-              <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
+          <Card className="p-4 ems-card-hover-lift group">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30 group-hover:scale-110 transition-transform">
+                <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
+              </div>
+              <span className="text-xs text-muted-foreground font-medium">Streak</span>
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Streak</span>
-          </div>
-          <p className="text-2xl font-bold">{streakDays}</p>
-          <p className="text-xs text-muted-foreground">day{streakDays !== 1 ? 's' : ''}</p>
-        </Card>
+            <p className="text-2xl font-bold">{streakDays}</p>
+            <p className="text-xs text-muted-foreground">day{streakDays !== 1 ? 's' : ''}</p>
+          </Card>
 
-        <Card className="p-4 hover-lift">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-900/30">
-              <Clock className="h-4 w-4 text-sky-500 dark:text-sky-400" />
+          <Card className="p-4 ems-card-hover-lift group">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-900/30 group-hover:scale-110 transition-transform">
+                <Clock className="h-4 w-4 text-sky-500 dark:text-sky-400" />
+              </div>
+              <span className="text-xs text-muted-foreground font-medium">Study Time</span>
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Study Time</span>
-          </div>
-          <p className="text-2xl font-bold">{studyDisplay}</p>
-          <p className="text-xs text-muted-foreground">total time</p>
-        </Card>
+            <p className="text-2xl font-bold">{studyDisplay}</p>
+            <p className="text-xs text-muted-foreground">total time</p>
+          </Card>
+        </div>
       </div>
 
       {/* Daily Challenge & Bookmarks Row */}
@@ -355,17 +388,17 @@ export function HomePage() {
         </Card>
       </div>
 
-      {/* Quick Actions */}
+      {/* Quick Actions - Glass-morphism cards */}
       <div>
         <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-teal-600" />
+          <TrendingUp className="h-5 w-5 ems-gradient-text" />
           Quick Actions
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {quickActions.map((action) => (
             <Card
               key={action.page}
-              className="cursor-pointer hover:shadow-md transition-all duration-200 active:scale-[0.98] overflow-hidden group hover-lift"
+              className="cursor-pointer transition-all duration-200 active:scale-[0.98] overflow-hidden group ems-glass-card"
               onClick={() => setCurrentPage(action.page)}
             >
               <CardContent className="p-4">
@@ -472,11 +505,12 @@ export function HomePage() {
 
       {/* Category Progress */}
       <div>
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2 ems-gradient-text">
           📊 Category Progress
         </h2>
-        <Card>
-          <CardContent className="p-4 space-y-3">
+        <Card className="overflow-hidden">
+          <div className="absolute inset-0 ems-dot-pattern opacity-30 pointer-events-none" />
+          <CardContent className="p-4 space-y-3 relative">
             {questionCategories.map((category) => {
               const stats = categoryStats[category] || { total: 0, correct: 0 };
               const percentage =
@@ -501,7 +535,7 @@ export function HomePage() {
                   </div>
                   <Progress
                     value={percentage}
-                    className="h-2"
+                    className="h-2 ems-shimmer-progress"
                   />
                   <Separator className="mt-3 last:hidden" />
                 </div>

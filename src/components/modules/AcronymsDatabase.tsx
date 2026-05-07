@@ -538,14 +538,14 @@ export function AcronymsDatabase() {
           </button>
         </div>
 
-        {/* Search bar */}
+        {/* Search bar with glow on focus */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search acronyms, full form, or definition..."
             value={searchQuery}
             onChange={handleSearchChange}
-            className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500"
+            className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500 ems-search-glow"
           />
         </div>
 
@@ -629,37 +629,50 @@ export function AcronymsDatabase() {
                     <div className="flex-1 h-px bg-gradient-to-r from-teal-200 to-transparent dark:from-teal-800 dark:to-transparent" />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
-                    {acronymsInGroup.map((acronym, idx) => (
-                      <Card
-                        key={`${acronym.acronym}-${acronym.category}`}
-                        className={`cursor-pointer hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 active:scale-[0.98] min-h-[68px] border-l-2 ${categoryDotColors[acronym.category] ? '' : ''} animate-ems-slide-in-left stagger-${Math.min(idx + 1, 6)}`}
-                        style={{ borderLeftColor: `var(--tw-shadow-color, transparent)` }}
-                        onClick={() => setSelectedAcronym(acronym)}
-                      >
-                        <CardContent className="p-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-start gap-2 flex-1 min-w-0">
-                              {/* Category color dot */}
-                              <span className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${categoryDotColors[acronym.category] || 'bg-slate-500'}`} />
-                              <div className="flex-1 min-w-0">
-                                <h3 className="text-lg font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
-                                  {acronym.acronym}
-                                </h3>
-                                <p className="text-sm text-foreground/80 line-clamp-1 mt-0.5">
-                                  {acronym.fullForm}
-                                </p>
+                    {acronymsInGroup.map((acronym, idx) => {
+                      const flashcardProg = getFlashcardProgress();
+                      const isKnown = flashcardProg.known.includes(acronym.acronym);
+                      const isUnknown = flashcardProg.unknown.includes(acronym.acronym);
+                      const masteryLevel = isKnown ? 100 : isUnknown ? 30 : 0;
+                      const masteryColor = masteryLevel >= 80 ? 'bg-emerald-500' : masteryLevel >= 40 ? 'bg-amber-500' : masteryLevel > 0 ? 'bg-red-400' : 'bg-muted/30';
+                      return (
+                        <Card
+                          key={`${acronym.acronym}-${acronym.category}`}
+                          className={`cursor-pointer hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 active:scale-[0.98] min-h-[68px] border-l-2 animate-ems-slide-in-left stagger-${Math.min(idx + 1, 6)} ${idx % 2 === 0 ? 'ems-row-even' : 'ems-row-odd'}`}
+                          onClick={() => setSelectedAcronym(acronym)}
+                        >
+                          <CardContent className="p-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-start gap-2 flex-1 min-w-0">
+                                {/* Category color dot */}
+                                <span className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${categoryDotColors[acronym.category] || 'bg-slate-500'}`} />
+                                <div className="flex-1 min-w-0">
+                                  <h3 className="text-lg font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                                    {acronym.acronym}
+                                  </h3>
+                                  <p className="text-sm text-foreground/80 line-clamp-1 mt-0.5">
+                                    {acronym.fullForm}
+                                  </p>
+                                  {/* Mastery level indicator */}
+                                  <div className="mt-1.5 flex items-center gap-1.5">
+                                    <div className="flex-1 h-1 rounded-full bg-muted/50 overflow-hidden">
+                                      <div className={`ems-mastery-bar ${masteryColor}`} style={{ width: `${masteryLevel}%` }} />
+                                    </div>
+                                    <span className="text-[10px] text-muted-foreground">{masteryLevel > 0 ? (isKnown ? 'Known' : 'Learning') : 'New'}</span>
+                                  </div>
+                                </div>
                               </div>
+                              <Badge
+                                variant="secondary"
+                                className={`text-xs shrink-0 capitalize ${categoryColors[acronym.category] || ''}`}
+                              >
+                                {acronym.category}
+                              </Badge>
                             </div>
-                            <Badge
-                              variant="secondary"
-                              className={`text-xs shrink-0 capitalize ${categoryColors[acronym.category] || ''}`}
-                            >
-                              {acronym.category}
-                            </Badge>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -668,22 +681,22 @@ export function AcronymsDatabase() {
         </ScrollArea>
       )}
 
-      {/* Acronym detail dialog - Flashcard mode style */}
+      {/* Acronym detail dialog - Flashcard mode style with expand animation */}
       <Dialog
         open={!!selectedAcronym}
         onOpenChange={(open) => !open && setSelectedAcronym(null)}
       >
         {selectedAcronym && (
-          <DialogContent className="max-w-lg animate-ems-slide-up">
+          <DialogContent className="max-w-lg animate-ems-scale-in">
             <DialogHeader>
               <div className="flex items-center gap-3">
                 <div className={`p-3 rounded-2xl bg-gradient-to-br ${categoryGradientBg[selectedAcronym.category] || 'from-teal-500/10 to-emerald-500/10 dark:from-teal-900/20 dark:to-emerald-900/20'}`}>
-                  <span className="text-2xl font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                  <span className="text-2xl font-bold ems-gradient-text">
                     {selectedAcronym.acronym}
                   </span>
                 </div>
                 <div>
-                  <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                  <DialogTitle className="text-2xl font-bold ems-gradient-text">
                     {selectedAcronym.acronym}
                   </DialogTitle>
                   <DialogDescription className="text-base font-medium text-foreground/90 pt-1">
@@ -692,7 +705,7 @@ export function AcronymsDatabase() {
                 </div>
               </div>
             </DialogHeader>
-            <div className="space-y-4 pt-2">
+            <div className="space-y-4 pt-2 ems-expand-collapse">
               <Badge
                 variant="secondary"
                 className={`text-sm capitalize ${categoryColors[selectedAcronym.category] || ''}`}

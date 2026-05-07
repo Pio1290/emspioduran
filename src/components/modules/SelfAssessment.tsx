@@ -694,7 +694,7 @@ function ActiveAssessment() {
           </Badge>
         </div>
       )}
-      {/* Progress Bar - Gradient */}
+      {/* Progress Bar - Gradient with Shimmer */}
       <div className="space-y-2 animate-ems-fade-in">
         <div className="flex items-center justify-between text-sm">
           <span className="font-medium flex items-center gap-2">
@@ -717,7 +717,7 @@ function ActiveAssessment() {
                   </linearGradient>
                 </defs>
               </svg>
-              <span className="absolute text-[10px] font-bold">{currentIndex + 1}</span>
+              <span className="absolute text-[10px] font-bold animate-ems-count-up">{currentIndex + 1}</span>
             </span>
             of {totalQuestions}
           </span>
@@ -725,7 +725,7 @@ function ActiveAssessment() {
             {assessmentMode === 'timed' && timeLeft !== null && (
               <Badge
                 variant={timeLeft < 300 ? 'destructive' : 'secondary'}
-                className={`font-mono gap-1 ${timeLeft < 300 ? 'animate-ems-red-pulse' : ''}`}
+                className={`font-mono gap-1 ${timeLeft < 300 ? 'ems-timer-pulse' : ''}`}
               >
                 <Clock className="h-3 w-3" />
                 {formatTime(timeLeft)}
@@ -737,7 +737,7 @@ function ActiveAssessment() {
             </Badge>
           </div>
         </div>
-        <div className="relative h-2.5 rounded-full bg-muted/60 overflow-hidden">
+        <div className="relative h-2.5 rounded-full bg-muted/60 overflow-hidden ems-shimmer-progress">
           <div
             className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-teal-500 to-emerald-500 animate-ems-progress-fill transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
@@ -749,7 +749,8 @@ function ActiveAssessment() {
       <Card className="shadow-sm animate-ems-scale-in">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="outline" className="text-xs border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400">
+            <Badge variant="outline" className="text-xs border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400 gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-teal-500" />
               {currentQ.category}
             </Badge>
             <Badge
@@ -812,9 +813,9 @@ function ActiveAssessment() {
                   optionClass += ' border-transparent bg-muted/50 opacity-60';
                 }
               } else if (isSelected) {
-                optionClass += ' border-teal-500 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20';
+                optionClass += ' border-teal-500 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20 ems-answer-glow';
               } else {
-                optionClass += ' border-transparent bg-muted/50 hover:bg-gradient-to-r hover:from-teal-50/50 hover:to-emerald-50/50 hover:border-teal-200 dark:hover:from-teal-950/10 dark:hover:to-emerald-950/10 dark:hover:border-teal-800';
+                optionClass += ' border-transparent bg-muted/50 hover:bg-gradient-to-r hover:from-teal-50/50 hover:to-emerald-50/50 hover:border-teal-200 dark:hover:from-teal-950/10 dark:hover:to-emerald-950/10 dark:hover:border-teal-800 hover:shadow-md hover:shadow-teal-500/5';
               }
 
               return (

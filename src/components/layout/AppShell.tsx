@@ -21,6 +21,8 @@ import {
   Bookmark,
   Trophy,
   GraduationCap,
+  Award,
+  ClipboardList,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -45,21 +47,25 @@ import { DailyChallenge } from '@/components/modules/DailyChallenge';
 import { BookmarkReview } from '@/components/modules/BookmarkReview';
 import { Achievements } from '@/components/modules/Achievements';
 import { StudyReview } from '@/components/modules/StudyReview';
+import { PracticeExam } from '@/components/modules/PracticeExam';
+import { ProcedureChecklist } from '@/components/modules/ProcedureChecklist';
 
 const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'home', label: 'Home', icon: Home },
   { page: 'assessment', label: 'Assess', icon: ClipboardCheck },
+  { page: 'practice-exam', label: 'Exam', icon: Award },
   { page: 'scenarios', label: 'Scenarios', icon: Activity },
   { page: 'daily-challenge', label: 'Daily', icon: Zap },
   { page: 'acronyms', label: 'Acronyms', icon: BookOpen },
-  { page: 'radio', label: 'Radio', icon: Radio },
 ];
 
 const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
+  { page: 'procedures', label: 'Procedures', icon: ClipboardList },
   { page: 'study-review', label: 'Study Review', icon: GraduationCap },
   { page: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
   { page: 'achievements', label: 'Achievements', icon: Trophy },
   { page: 'progress', label: 'Progress', icon: BarChart3 },
+  { page: 'radio', label: 'Radio', icon: Radio },
   { page: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -89,6 +95,10 @@ function PageRenderer({ page }: { page: Page }) {
       return <ProgressPage />;
     case 'settings':
       return <SettingsPage />;
+    case 'practice-exam':
+      return <PracticeExam />;
+    case 'procedures':
+      return <ProcedureChecklist />;
     default:
       return <HomePage />;
   }
