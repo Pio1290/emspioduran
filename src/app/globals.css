@@ -925,6 +925,307 @@
   vertical-align: middle;
 }
 
+/* ========== Phase 6: Skeleton, Card Depth, Micro-interactions ========== */
+
+/* Skeleton shimmer - animated gradient for loading states */
+@keyframes ems-skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.ems-skeleton-shimmer {
+  background: linear-gradient(90deg,
+    rgba(20, 184, 166, 0.08) 25%,
+    rgba(20, 184, 166, 0.18) 50%,
+    rgba(20, 184, 166, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: ems-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+.dark .ems-skeleton-shimmer {
+  background: linear-gradient(90deg,
+    rgba(20, 184, 166, 0.12) 25%,
+    rgba(20, 184, 166, 0.22) 50%,
+    rgba(20, 184, 166, 0.12) 75%
+  );
+  background-size: 200% 100%;
+  animation: ems-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+/* Multi-layer shadow for card depth */
+.ems-card-depth {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 8px rgba(0, 0, 0, 0.04),
+    0 8px 16px rgba(0, 0, 0, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dark .ems-card-depth {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 4px 8px rgba(0, 0, 0, 0.15),
+    0 8px 16px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Subtle glow on card hover */
+.ems-glow-hover {
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
+}
+.ems-glow-hover:hover {
+  box-shadow: 0 0 16px 4px rgba(20, 184, 166, 0.12), 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+  border-color: rgba(20, 184, 166, 0.3);
+}
+.dark .ems-glow-hover:hover {
+  box-shadow: 0 0 16px 4px rgba(20, 184, 166, 0.08), 0 8px 25px -5px rgba(0, 0, 0, 0.3);
+  border-color: rgba(20, 184, 166, 0.2);
+}
+
+/* Active press-down effect for buttons */
+.ems-press-down {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.ems-press-down:active {
+  transform: scale(0.97);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Horizontal shake for errors (utility class) */
+.ems-shake {
+  animation: ems-shake 0.5s ease-in-out;
+}
+
+/* Mini confetti burst for correct answers */
+@keyframes ems-confetti-mini {
+  0% { transform: scale(0.8); opacity: 0; }
+  30% { transform: scale(1.08); opacity: 1; }
+  60% { transform: scale(0.96); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.ems-confetti-mini {
+  animation: ems-confetti-mini 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Keyboard focus ring with teal glow */
+.ems-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.3), 0 0 0 1px rgba(20, 184, 166, 0.5);
+  border-radius: inherit;
+}
+
+/* Gradient fade divider line */
+.ems-gradient-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.3), rgba(16, 185, 129, 0.3), transparent);
+  border: none;
+  margin: 1rem 0;
+}
+.dark .ems-gradient-divider {
+  background: linear-gradient(90deg, transparent, rgba(20, 184, 166, 0.2), rgba(16, 185, 129, 0.2), transparent);
+}
+
+/* Hero heading with text shadow for depth */
+.ems-hero-text {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.dark .ems-hero-text {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Staggered entry delays (ems-stagger-1 through ems-stagger-6) */
+.ems-stagger-1 { animation-delay: 0.06s; }
+.ems-stagger-2 { animation-delay: 0.12s; }
+.ems-stagger-3 { animation-delay: 0.18s; }
+.ems-stagger-4 { animation-delay: 0.24s; }
+.ems-stagger-5 { animation-delay: 0.30s; }
+.ems-stagger-6 { animation-delay: 0.36s; }
+
+/* ========== Page Transition Animations ========== */
+
+/* Slide-up + fade for entering */
+@keyframes ems-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.ems-page-enter {
+  animation: ems-page-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Slide-down + fade for exiting */
+@keyframes ems-page-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+}
+.ems-page-exit {
+  animation: ems-page-exit 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ========== Card Group Hover Dim ========== */
+.ems-card-group:hover .ems-card-group-item {
+  opacity: 0.7;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.ems-card-group:hover .ems-card-group-item:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.ems-card-group .ems-card-group-item {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* ========== Decorative Corner Accent ========== */
+.ems-corner-accent {
+  position: relative;
+  overflow: hidden;
+}
+.ems-corner-accent::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 28px 28px 0;
+  border-color: transparent rgba(20, 184, 166, 0.2) transparent transparent;
+  pointer-events: none;
+  transition: border-width 0.3s ease;
+}
+.ems-corner-accent:hover::before {
+  border-width: 0 36px 36px 0;
+  border-color: transparent rgba(20, 184, 166, 0.35) transparent transparent;
+}
+.dark .ems-corner-accent::before {
+  border-color: transparent rgba(20, 184, 166, 0.15) transparent transparent;
+}
+.dark .ems-corner-accent:hover::before {
+  border-color: transparent rgba(20, 184, 166, 0.25) transparent transparent;
+}
+
+/* ========== Gradient Border Glow on Hover ========== */
+.ems-gradient-border-hover {
+  position: relative;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.ems-gradient-border-hover::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #0d9488, #059669, #10b981);
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.3s ease;
+}
+.ems-gradient-border-hover:hover::after {
+  opacity: 0.4;
+}
+.ems-gradient-border-hover:hover {
+  box-shadow: 0 0 12px 2px rgba(20, 184, 166, 0.15);
+}
+
+/* ========== Section Heading with Left Border Accent ========== */
+.ems-section-heading {
+  border-left: 4px solid;
+  border-image: linear-gradient(to bottom, #0d9488, #059669) 1;
+  padding-left: 12px;
+}
+
+/* ========== Stat Number Gradient ========== */
+.ems-stat-gradient {
+  background: linear-gradient(135deg, #0d9488, #059669);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dark .ems-stat-gradient {
+  background: linear-gradient(135deg, #2dd4bf, #34d399);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ========== Pattern Overlay for Banners ========== */
+.ems-pattern-overlay {
+  position: relative;
+}
+.ems-pattern-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.02) 75%, transparent 75%);
+  background-size: 100% 100%, 100% 100%, 4px 4px;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ========== Tooltip Animation ========== */
+@keyframes ems-tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.ems-tooltip-animate {
+  animation: ems-tooltip-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ========== Selected Answer Prominent Animation ========== */
+@keyframes ems-answer-select {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.015); }
+  50% { transform: scale(0.99); }
+  100% { transform: scale(1); }
+}
+.ems-answer-select {
+  animation: ems-answer-select 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ========== Card Header Gradient ========== */
+.ems-card-header-gradient {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.06), rgba(16, 185, 129, 0.04));
+  border-bottom: 1px solid rgba(20, 184, 166, 0.1);
+}
+.dark .ems-card-header-gradient {
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.08), rgba(16, 185, 129, 0.05));
+  border-bottom: 1px solid rgba(20, 184, 166, 0.08);
+}
+
+/* ========== Inner Shadow on Cards for Depth ========== */
+.ems-card-inner-shadow {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.03),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.dark .ems-card-inner-shadow {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+    0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
   .animate-ems-slide-up,
@@ -1006,6 +1307,39 @@
     animation: none !important;
   }
   .ems-answer-glow {
+    animation: none !important;
+  }
+  /* Phase 6 reduced-motion additions */
+  .ems-skeleton-shimmer,
+  .dark .ems-skeleton-shimmer {
+    animation: none !important;
+  }
+  .ems-confetti-mini {
+    animation: none !important;
+  }
+  .ems-page-enter,
+  .ems-page-exit {
+    animation: none !important;
+  }
+  .ems-card-group:hover .ems-card-group-item,
+  .ems-card-group:hover .ems-card-group-item:hover {
+    opacity: 1;
+    transform: none;
+  }
+  .ems-corner-accent::before,
+  .ems-corner-accent:hover::before {
+    transition: none;
+  }
+  .ems-gradient-border-hover::after {
+    transition: none;
+  }
+  .ems-answer-select {
+    animation: none !important;
+  }
+  .ems-press-down:active {
+    transform: none;
+  }
+  .ems-tooltip-animate {
     animation: none !important;
   }
 }

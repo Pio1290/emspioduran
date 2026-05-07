@@ -25,6 +25,8 @@ import { useAppStore } from '@/lib/store/app-store';
 import { useScenarioStore, type ScenarioChoice } from '@/lib/store/scenario-store';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { scenarios, scenarioCategories } from '@/lib/data';
+import { useMounted } from '@/hooks/use-mounted';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const categoryBorderColors: Record<string, string> = {
   'Trauma': 'border-l-red-500',
@@ -183,6 +185,7 @@ function StarRating({ percentage }: { percentage: number }) {
 function ScenarioList() {
   const { setCurrentPage } = useAppStore();
   const { startScenario } = useScenarioStore();
+  const mounted = useMounted();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const filteredScenarios = selectedCategory
@@ -235,7 +238,7 @@ function ScenarioList() {
   return (
     <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-6">
       <div className="animate-ems-slide-up">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
+        <h1 className="text-2xl font-bold flex items-center gap-2 ems-hero-text">
           <Activity className="h-6 w-6 text-red-500" />
           Pre-Hospital Scenarios
         </h1>
@@ -268,13 +271,36 @@ function ScenarioList() {
       </div>
 
       {/* Scenario Cards - Category-colored left borders */}
-      <div className="space-y-3">
+      {!mounted ? (
+        /* Skeleton for scenario loading */
+        <div className="space-y-3">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i} className="overflow-hidden border-l-4 border-l-teal-500">
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-48" />
+                    <Skeleton className="h-3 w-full" />
+                    <div className="flex gap-2">
+                      <Skeleton className="h-5 w-16 rounded-md" />
+                      <Skeleton className="h-5 w-12 rounded-md" />
+                      <Skeleton className="h-5 w-14 rounded-md" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-9 w-16 rounded-md" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+      <div className="space-y-3 ems-card-group">
         {filteredScenarios.map((scenario, idx) => {
           const stepCount = Object.keys(scenario.steps).length;
           return (
             <Card
               key={scenario.id}
-              className={`overflow-hidden hover:shadow-lg transition-all duration-300 border-l-4 ${categoryBorderColors[scenario.category] || 'border-l-teal-500'} animate-ems-slide-in-left stagger-${Math.min(idx + 1, 6)} micro-hover-scale`}
+              className={`overflow-hidden hover:shadow-lg transition-all duration-300 border-l-4 ${categoryBorderColors[scenario.category] || 'border-l-teal-500'} animate-ems-slide-in-left ems-stagger-${Math.min((idx % 6) + 1, 6)} micro-hover-scale ems-card-group-item ems-card-depth ems-corner-accent`}
             >
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -305,7 +331,7 @@ function ScenarioList() {
                   </div>
                   <Button
                     onClick={() => handleStartScenario(scenario.id, scenario.initialStepId)}
-                    className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shrink-0 gap-1 shadow-lg shadow-teal-500/20 btn-ripple"
+                    className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shrink-0 gap-1 shadow-lg shadow-teal-500/20 btn-ripple ems-press-down ems-focus-ring"
                     size="sm"
                   >
                     <Play className="h-3.5 w-3.5" />
@@ -317,6 +343,7 @@ function ScenarioList() {
           );
         })}
       </div>
+      )}
     </div>
   );
 }
@@ -536,7 +563,7 @@ function ActiveScenario() {
               feedbackState.isCorrect
                 ? 'border-emerald-500 bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-950/20 dark:to-green-950/20'
                 : 'border-red-500 bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-950/20 dark:to-rose-950/20'
-            } ${!feedbackState.isCorrect ? 'animate-ems-shake' : 'animate-ems-confetti'}`}
+            } ${!feedbackState.isCorrect ? 'ems-shake' : 'ems-confetti-mini'}`}
           >
             <CardContent className="p-4">
               <div className="flex items-start gap-2">
@@ -565,7 +592,7 @@ function ActiveScenario() {
           {!session.isComplete ? (
             <Button
               onClick={handleContinue}
-              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 btn-ripple"
+              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 btn-ripple ems-press-down ems-focus-ring"
             >
               Continue
               <ChevronRight className="h-4 w-4" />
@@ -770,7 +797,7 @@ function ScenarioComplete({
         </Button>
         <Button
           onClick={onRetry}
-          className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 animate-ems-breathing-glow btn-ripple"
+          className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 animate-ems-breathing-glow btn-ripple ems-press-down ems-focus-ring"
         >
           <RotateCcw className="h-4 w-4" />
           Try Again

@@ -49,6 +49,8 @@ import { Achievements } from '@/components/modules/Achievements';
 import { StudyReview } from '@/components/modules/StudyReview';
 import { PracticeExam } from '@/components/modules/PracticeExam';
 import { ProcedureChecklist } from '@/components/modules/ProcedureChecklist';
+import { StudyStats } from '@/components/modules/StudyStats';
+import { Leaderboard } from '@/components/modules/Leaderboard';
 
 const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'home', label: 'Home', icon: Home },
@@ -62,8 +64,9 @@ const mainNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
 const moreNavItems: { page: Page; label: string; icon: React.ElementType }[] = [
   { page: 'procedures', label: 'Procedures', icon: ClipboardList },
   { page: 'study-review', label: 'Study Review', icon: GraduationCap },
+  { page: 'study-stats', label: 'Study Stats', icon: BarChart3 },
+  { page: 'leaderboard', label: 'Leaderboard', icon: Trophy },
   { page: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
-  { page: 'achievements', label: 'Achievements', icon: Trophy },
   { page: 'progress', label: 'Progress', icon: BarChart3 },
   { page: 'radio', label: 'Radio', icon: Radio },
   { page: 'settings', label: 'Settings', icon: Settings },
@@ -99,6 +102,10 @@ function PageRenderer({ page }: { page: Page }) {
       return <PracticeExam />;
     case 'procedures':
       return <ProcedureChecklist />;
+    case 'study-stats':
+      return <StudyStats />;
+    case 'leaderboard':
+      return <Leaderboard />;
     default:
       return <HomePage />;
   }
@@ -296,10 +303,13 @@ export function AppShell() {
           <AnimatePresence mode="wait">
             <motion.div
               key={currentPage}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{
+                duration: 0.35,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="pb-20 md:pb-6"
             >
               <PageRenderer page={currentPage} />

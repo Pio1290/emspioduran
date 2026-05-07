@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { acronyms, acronymCategories } from '@/lib/data';
 import type { Acronym } from '@/lib/data';
@@ -23,11 +24,14 @@ import {
   Eye,
   EyeOff,
   Filter,
+  Brain,
+  Clock,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 type SortOrder = 'asc' | 'desc';
-type ViewMode = 'list' | 'flashcards';
+type ViewMode = 'list' | 'flashcards' | 'smart-review';
 
 const categoryColors: Record<string, string> = {
   assessment: 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200',
@@ -77,7 +81,151 @@ const categoryBorderColor: Record<string, string> = {
   general: 'border-slate-400 dark:border-slate-600',
 };
 
-// LocalStorage helpers for flashcard progress
+// ============ SPACED REPETITION DATA STRUCTURE ============
+interface SpacedRepetitionItem {
+  nextReviewDate: number; // timestamp
+  interval: number; // days
+  easeFactor: number; // starts at 2.5
+  reviewCount: number;
+  lastReviewDate: number | null; // timestamp
+}
+
+type SpacedRepetitionMap = Record<string, SpacedRepetitionItem>;
+
+function getSpacedRepetition(): SpacedRepetitionMap {
+  if (typeof window === 'undefined') return {};
+  try {
+    const data = localStorage.getItem('ems-spaced-repetition');
+    if (data) return JSON.parse(data);
+  } catch {
+    // ignore
+  }
+  return {};
+}
+
+function saveSpacedRepetition(data: SpacedRepetitionMap) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem('ems-spaced-repetition', JSON.stringify(data));
+  } catch {
+    // ignore
+  }
+}
+
+function isDueForReview(item: SpacedRepetitionItem | undefined): boolean {
+  if (!item) return false; // Never reviewed = not due (needs initial review first)
+  return Date.now() >= item.nextReviewDate;
+}
+
+function isDueSoon(item: SpacedRepetitionItem | undefined): boolean {
+  if (!item) return false;
+  const oneDayFromNow = Date.now() + 24 * 60 * 60 * 1000;
+  return !isDueForReview(item) && item.nextReviewDate <= oneDayFromNow;
+}
+
+function getReviewStatus(acronymKey: string): 'overdue' | 'due-soon' | 'reviewed' | 'new' {
+  const sr = getSpacedRepetition();
+  const item = sr[acronymKey];
+  if (!item) return 'new';
+  if (isDueForReview(item)) return 'overdue';
+  if (isDueSoon(item)) return 'due-soon';
+  return 'reviewed';
+}
+
+function getDueAcronyms(): Acronym[] {
+  const sr = getSpacedRepetition();
+  return acronyms.filter((a) => {
+    const item = sr[a.acronym];
+    return item && isDueForReview(item);
+  });
+}
+
+function getDueCount(): number {
+  const sr = getSpacedRepetition();
+  return acronyms.filter((a) => {
+    const item = sr[a.acronym];
+    return item && isDueForReview(item);
+  }).length;
+}
+
+// SM-2 algorithm inspired spaced repetition update
+function updateSpacedRepetition(acronymKey: string, correct: boolean) {
+  const sr = getSpacedRepetition();
+  const item = sr[acronymKey] || {
+    nextReviewDate: 0,
+    interval: 1,
+    easeFactor: 2.5,
+    reviewCount: 0,
+    lastReviewDate: null,
+  };
+
+  const now = Date.now();
+  let newInterval: number;
+  let newEase = item.easeFactor;
+
+  if (correct) {
+    // Correct: increase interval (double it), adjust ease factor up
+    newInterval = item.interval * 2;
+    newEase = Math.min(item.easeFactor + 0.1, 3.0);
+    // Minimum interval of 1 day
+    newInterval = Math.max(newInterval, 1);
+  } else {
+    // Incorrect: reset interval to 1, adjust ease factor down
+    newInterval = 1;
+    newEase = Math.max(item.easeFactor - 0.2, 1.3);
+  }
+
+  // Apply ease factor to interval for correct answers
+  if (correct && item.reviewCount > 0) {
+    newInterval = Math.round(newInterval * (newEase / 2.5));
+  }
+
+  sr[acronymKey] = {
+    nextReviewDate: now + newInterval * 24 * 60 * 60 * 1000,
+    interval: newInterval,
+    easeFactor: newEase,
+    reviewCount: item.reviewCount + 1,
+    lastReviewDate: now,
+  };
+
+  saveSpacedRepetition(sr);
+}
+
+// Initialize spaced repetition for all acronyms that have been reviewed via flashcards
+function initializeSpacedRepetitionFromFlashcardProgress() {
+  const fc = getFlashcardProgress();
+  const sr = getSpacedRepetition();
+
+  // For known flashcards, set initial spaced repetition entries
+  fc.known.forEach((key) => {
+    if (!sr[key]) {
+      sr[key] = {
+        nextReviewDate: Date.now() + 2 * 24 * 60 * 60 * 1000, // 2 days from now
+        interval: 2,
+        easeFactor: 2.5,
+        reviewCount: 1,
+        lastReviewDate: Date.now(),
+      };
+    }
+  });
+
+  // For unknown flashcards, set them as due soon
+  fc.unknown.forEach((key) => {
+    if (!sr[key]) {
+      sr[key] = {
+        nextReviewDate: Date.now(), // Due now
+        interval: 1,
+        easeFactor: 2.3,
+        reviewCount: 1,
+        lastReviewDate: Date.now(),
+      };
+    }
+  });
+
+  saveSpacedRepetition(sr);
+}
+
+// ============ LOCALSTORAGE HELPERS FOR FLASHCARD PROGRESS ============
 interface FlashcardProgress {
   known: string[];
   unknown: string[];
@@ -112,13 +260,34 @@ function shuffleArray<T>(array: T[]): T[] {
   return shuffled;
 }
 
-// ========== FLASHCARD MODE ==========
+// Review status dot color
+function getReviewDotClass(status: 'overdue' | 'due-soon' | 'reviewed' | 'new'): string {
+  switch (status) {
+    case 'overdue': return 'bg-red-500';
+    case 'due-soon': return 'bg-amber-500';
+    case 'reviewed': return 'bg-emerald-500';
+    case 'new': return 'bg-muted/50';
+  }
+}
+
+function getReviewDotLabel(status: 'overdue' | 'due-soon' | 'reviewed' | 'new'): string {
+  switch (status) {
+    case 'overdue': return 'Overdue';
+    case 'due-soon': return 'Due Soon';
+    case 'reviewed': return 'Reviewed';
+    case 'new': return 'New';
+  }
+}
+
+// ============ FLASHCARD MODE ============
 function FlashcardMode({
   filteredAcronyms,
   selectedCategory,
+  isSmartReview,
 }: {
   filteredAcronyms: Acronym[];
   selectedCategory: string;
+  isSmartReview?: boolean;
 }) {
   const [cardIndex, setCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -126,9 +295,10 @@ function FlashcardMode({
   const [shuffleSeed, setShuffleSeed] = useState<number | null>(null);
   const [showOnlyUnknown, setShowOnlyUnknown] = useState(false);
   const [progressVersion, setProgressVersion] = useState(0);
+  const [srVersion, setSrVersion] = useState(0);
   // Track the category+length to reset card index when filters change
-  const [filterKey, setFilterKey] = useState(`${selectedCategory}-${filteredAcronyms.length}`);
-  const currentFilterKey = `${selectedCategory}-${filteredAcronyms.length}`;
+  const [filterKey, setFilterKey] = useState(`${selectedCategory}-${filteredAcronyms.length}-${isSmartReview}`);
+  const currentFilterKey = `${selectedCategory}-${filteredAcronyms.length}-${isSmartReview}`;
   if (filterKey !== currentFilterKey) {
     setFilterKey(currentFilterKey);
     setCardIndex(0);
@@ -204,7 +374,13 @@ function FlashcardMode({
         newProgress.unknown.push(key);
       }
       saveFlashcardProgress(newProgress);
+
+      // Update spaced repetition
+      updateSpacedRepetition(key, known);
+
       setProgressVersion((v) => v + 1);
+      setSrVersion((v) => v + 1);
+
       // Auto advance
       if (cardIndex < totalCards - 1) {
         setIsFlipped(false);
@@ -225,14 +401,33 @@ function FlashcardMode({
   const isCurrentKnown = currentCard ? progress.known.includes(currentCard.acronym) : false;
   const isCurrentUnknown = currentCard ? progress.unknown.includes(currentCard.acronym) : false;
 
+  // Get spaced repetition info for current card
+  const srData = useMemo(() => {
+    if (!currentCard) return null;
+    const sr = getSpacedRepetition();
+    return sr[currentCard.acronym] || null;
+  }, [currentCard, srVersion]);
+
   if (totalCards === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <Filter className="h-12 w-12 text-muted-foreground/50 mb-4" />
-        <p className="text-lg font-medium text-muted-foreground">No acronyms match your filter</p>
-        <p className="text-sm text-muted-foreground/70 mt-1">
-          Try adjusting your search or category filter
-        </p>
+        {isSmartReview ? (
+          <>
+            <Sparkles className="h-12 w-12 text-teal-500/50 mb-4" />
+            <p className="text-lg font-medium text-muted-foreground">No acronyms due for review!</p>
+            <p className="text-sm text-muted-foreground/70 mt-1">
+              Great job! Check back later for your next review session.
+            </p>
+          </>
+        ) : (
+          <>
+            <Filter className="h-12 w-12 text-muted-foreground/50 mb-4" />
+            <p className="text-lg font-medium text-muted-foreground">No acronyms match your filter</p>
+            <p className="text-sm text-muted-foreground/70 mt-1">
+              Try adjusting your search or category filter
+            </p>
+          </>
+        )}
       </div>
     );
   }
@@ -243,7 +438,7 @@ function FlashcardMode({
       <div className="w-full max-w-lg space-y-2 animate-ems-slide-up">
         <div className="flex items-center justify-between text-sm">
           <span className="text-muted-foreground">
-            {reviewedCount}/{filteredAcronyms.length} reviewed, {knownCount} known
+            {isSmartReview ? 'Smart Review' : `${reviewedCount}/${filteredAcronyms.length} reviewed`}, {knownCount} known
           </span>
           <div className="flex items-center gap-1">
             <Badge
@@ -269,25 +464,42 @@ function FlashcardMode({
       </div>
 
       {/* Filter: show only unknown */}
-      <div className="flex items-center gap-2">
-        <Button
-          variant={showOnlyUnknown ? 'default' : 'outline'}
-          size="sm"
-          onClick={() => {
-            setShowOnlyUnknown(!showOnlyUnknown);
-            setCardIndex(0);
-            setIsFlipped(false);
-          }}
-          className={
-            showOnlyUnknown
-              ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-md shadow-red-500/20'
-              : 'hover:border-red-300 dark:hover:border-red-800'
-          }
-        >
-          {showOnlyUnknown ? <EyeOff className="h-3.5 w-3.5 mr-1" /> : <Eye className="h-3.5 w-3.5 mr-1" />}
-          Don&apos;t Know Only ({unknownCount})
-        </Button>
-      </div>
+      {!isSmartReview && (
+        <div className="flex items-center gap-2">
+          <Button
+            variant={showOnlyUnknown ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => {
+              setShowOnlyUnknown(!showOnlyUnknown);
+              setCardIndex(0);
+              setIsFlipped(false);
+            }}
+            className={
+              showOnlyUnknown
+                ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-md shadow-red-500/20'
+                : 'hover:border-red-300 dark:hover:border-red-800'
+            }
+          >
+            {showOnlyUnknown ? <EyeOff className="h-3.5 w-3.5 mr-1" /> : <Eye className="h-3.5 w-3.5 mr-1" />}
+            Don&apos;t Know Only ({unknownCount})
+          </Button>
+        </div>
+      )}
+
+      {/* Spaced Repetition info for current card */}
+      {srData && currentCard && (
+        <div className="w-full max-w-lg flex items-center justify-between text-xs text-muted-foreground bg-muted/30 rounded-lg px-3 py-2">
+          <span className="flex items-center gap-1.5">
+            <Brain className="h-3.5 w-3.5 text-teal-500" />
+            Reviews: {srData.reviewCount}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Clock className="h-3.5 w-3.5" />
+            Interval: {srData.interval}d
+          </span>
+          <span>Ease: {srData.easeFactor.toFixed(1)}</span>
+        </div>
+      )}
 
       {/* Flashcard with 3D flip */}
       <div className="w-full max-w-lg perspective-[1000px]" style={{ perspective: '1000px' }}>
@@ -447,13 +659,248 @@ function FlashcardMode({
   );
 }
 
-// ========== MAIN COMPONENT ==========
+// ============ SMART REVIEW LIST ============
+function SmartReviewList({
+  onStartReview,
+}: {
+  onStartReview: (acronyms: Acronym[]) => void;
+}) {
+  const [srVersion, setSrVersion] = useState(0);
+  const initRef = useRef(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
+  // Initialize spaced repetition from flashcard progress on first mount
+  // Use ref to track initialization to avoid calling setState in effect
+  useEffect(() => {
+    if (mounted && !initRef.current) {
+      initRef.current = true;
+      initializeSpacedRepetitionFromFlashcardProgress();
+      // Schedule state update after effect to trigger re-render
+      requestAnimationFrame(() => {
+        setSrVersion((v) => v + 1);
+      });
+    }
+  }, [mounted]);
+
+  const dueAcronyms = useMemo(() => {
+    if (!mounted) return [];
+    return getDueAcronyms();
+  }, [mounted, srVersion]);
+
+  const dueSoonAcronyms = useMemo(() => {
+    if (!mounted) return [];
+    const sr = getSpacedRepetition();
+    return acronyms.filter((a) => {
+      const item = sr[a.acronym];
+      return item && isDueSoon(item);
+    });
+  }, [mounted, srVersion]);
+
+  const reviewedAcronyms = useMemo(() => {
+    if (!mounted) return [];
+    const sr = getSpacedRepetition();
+    return acronyms.filter((a) => {
+      const item = sr[a.acronym];
+      return item && !isDueForReview(item) && !isDueSoon(item);
+    });
+  }, [mounted, srVersion]);
+
+  const newAcronyms = useMemo(() => {
+    if (!mounted) return [];
+    const sr = getSpacedRepetition();
+    return acronyms.filter((a) => !sr[a.acronym]);
+  }, [mounted, srVersion]);
+
+  if (!mounted) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="animate-pulse text-muted-foreground">Loading review data...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 space-y-4 animate-ems-slide-up">
+      {/* Summary Card */}
+      <Card className="border-2 border-teal-200/50 dark:border-teal-800/50">
+        <CardContent className="p-5">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-3 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 shadow-lg shadow-teal-500/25">
+              <Brain className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold">Smart Review</h2>
+              <p className="text-sm text-muted-foreground">Spaced repetition for optimal retention</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            <div className="text-center p-2 rounded-lg bg-red-50 dark:bg-red-950/20">
+              <p className="text-lg font-bold text-red-600 dark:text-red-400">{dueAcronyms.length}</p>
+              <p className="text-[10px] text-muted-foreground">Overdue</p>
+            </div>
+            <div className="text-center p-2 rounded-lg bg-amber-50 dark:bg-amber-950/20">
+              <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{dueSoonAcronyms.length}</p>
+              <p className="text-[10px] text-muted-foreground">Due Soon</p>
+            </div>
+            <div className="text-center p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/20">
+              <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">{reviewedAcronyms.length}</p>
+              <p className="text-[10px] text-muted-foreground">Reviewed</p>
+            </div>
+            <div className="text-center p-2 rounded-lg bg-muted/30">
+              <p className="text-lg font-bold text-muted-foreground">{newAcronyms.length}</p>
+              <p className="text-[10px] text-muted-foreground">New</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Review Now Button */}
+      {dueAcronyms.length > 0 && (
+        <Button
+          onClick={() => onStartReview(dueAcronyms)}
+          className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white h-12 text-base gap-2 shadow-xl shadow-teal-500/25 animate-ems-breathing-glow"
+          size="lg"
+        >
+          <Brain className="h-5 w-5" />
+          Review Now ({dueAcronyms.length} due)
+        </Button>
+      )}
+
+      {/* Overdue List */}
+      {dueAcronyms.length > 0 && (
+        <div>
+          <h3 className="text-sm font-semibold text-red-600 dark:text-red-400 mb-2 flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+            Overdue ({dueAcronyms.length})
+          </h3>
+          <div className="space-y-1.5">
+            {dueAcronyms.slice(0, 20).map((a) => {
+              const sr = getSpacedRepetition()[a.acronym];
+              return (
+                <div key={a.acronym} className="flex items-center gap-2 p-2.5 rounded-lg bg-red-50/50 dark:bg-red-950/10 border border-red-200/30 dark:border-red-800/30">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <span className="font-bold text-sm bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">{a.acronym}</span>
+                    <span className="text-xs text-muted-foreground ml-2">{a.fullForm}</span>
+                  </div>
+                  {sr && (
+                    <Badge variant="outline" className="text-[10px] text-red-600 dark:text-red-400 border-red-300 dark:border-red-800 shrink-0">
+                      {sr.interval}d interval
+                    </Badge>
+                  )}
+                </div>
+              );
+            })}
+            {dueAcronyms.length > 20 && (
+              <p className="text-xs text-muted-foreground text-center py-1">+{dueAcronyms.length - 20} more</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Due Soon List */}
+      {dueSoonAcronyms.length > 0 && (
+        <div>
+          <h3 className="text-sm font-semibold text-amber-600 dark:text-amber-400 mb-2 flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+            Due Soon ({dueSoonAcronyms.length})
+          </h3>
+          <div className="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar">
+            {dueSoonAcronyms.slice(0, 15).map((a) => {
+              const sr = getSpacedRepetition()[a.acronym];
+              const dueDate = sr ? new Date(sr.nextReviewDate).toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }) : '';
+              return (
+                <div key={a.acronym} className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200/30 dark:border-amber-800/30">
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <span className="font-bold text-sm">{a.acronym}</span>
+                    <span className="text-xs text-muted-foreground ml-2">{a.fullForm}</span>
+                  </div>
+                  <Badge variant="outline" className="text-[10px] text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-800 shrink-0">
+                    {dueDate}
+                  </Badge>
+                </div>
+              );
+            })}
+            {dueSoonAcronyms.length > 15 && (
+              <p className="text-xs text-muted-foreground text-center py-1">+{dueSoonAcronyms.length - 15} more</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* No items due */}
+      {dueAcronyms.length === 0 && dueSoonAcronyms.length === 0 && (
+        <div className="flex flex-col items-center justify-center py-8 text-center">
+          <Sparkles className="h-10 w-10 text-emerald-500/50 mb-3" />
+          <p className="text-sm font-medium text-muted-foreground">All caught up!</p>
+          <p className="text-xs text-muted-foreground/70 mt-1">
+            Review some flashcards first to build your review schedule.
+          </p>
+        </div>
+      )}
+
+      {/* Recently Reviewed */}
+      {reviewedAcronyms.length > 0 && (
+        <div>
+          <h3 className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mb-2 flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            Recently Reviewed ({reviewedAcronyms.length})
+          </h3>
+          <div className="flex flex-wrap gap-1.5">
+            {reviewedAcronyms.slice(0, 30).map((a) => (
+              <Badge key={a.acronym} variant="outline" className="text-xs border-emerald-200 dark:border-emerald-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1" />
+                {a.acronym}
+              </Badge>
+            ))}
+            {reviewedAcronyms.length > 30 && (
+              <Badge variant="outline" className="text-xs">+{reviewedAcronyms.length - 30} more</Badge>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ MAIN COMPONENT ============
 export function AcronymsDatabase() {
   const { searchQuery, setSearchQuery } = useAppStore();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
   const [selectedAcronym, setSelectedAcronym] = useState<Acronym | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [smartReviewAcronyms, setSmartReviewAcronyms] = useState<Acronym[]>([]);
+  const [srVersion, setSrVersion] = useState(0);
+  const initRef = useRef(false);
+
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
+  // Compute due count from srVersion (derived during render, not in effect)
+  const dueCount = useMemo(() => {
+    if (!mounted) return 0;
+    return getDueCount();
+  }, [mounted, srVersion]);
+
+  // Initialize spaced repetition from flashcard progress on first mount
+  useEffect(() => {
+    if (mounted && !initRef.current) {
+      initRef.current = true;
+      initializeSpacedRepetitionFromFlashcardProgress();
+      requestAnimationFrame(() => {
+        setSrVersion((v) => v + 1);
+      });
+    }
+  }, [mounted]);
 
   const filteredAcronyms = useMemo(() => {
     let result = acronyms;
@@ -491,6 +938,12 @@ export function AcronymsDatabase() {
     setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
   };
 
+  const handleStartSmartReview = useCallback((dueAcronyms: Acronym[]) => {
+    setSmartReviewAcronyms(shuffleArray(dueAcronyms));
+    setViewMode('smart-review');
+    setSrVersion((v) => v + 1);
+  }, []);
+
   // Group acronyms by first letter for section dividers
   const groupedAcronyms = useMemo(() => {
     const groups: Record<string, Acronym[]> = {};
@@ -502,6 +955,11 @@ export function AcronymsDatabase() {
     return groups;
   }, [filteredAcronyms]);
 
+  // Effective acronyms for flashcard/smart-review
+  const effectiveAcronyms = viewMode === 'smart-review' && smartReviewAcronyms.length > 0
+    ? smartReviewAcronyms
+    : filteredAcronyms;
+
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
@@ -509,16 +967,23 @@ export function AcronymsDatabase() {
         <div className="flex items-center gap-2">
           <BookOpen className="h-6 w-6 text-teal-600 shrink-0" />
           <h1 className="text-2xl font-bold text-foreground">EMS Acronyms</h1>
+          {/* Due for review badge */}
+          {dueCount > 0 && (
+            <Badge className="bg-gradient-to-r from-red-500 to-rose-500 text-white border-0 gap-1 animate-ems-pulse-glow">
+              <Brain className="h-3 w-3" />
+              {dueCount} for review
+            </Badge>
+          )}
         </div>
         <p className="text-sm text-muted-foreground">
           Comprehensive database of {acronyms.length} EMS acronyms and abbreviations
         </p>
 
-        {/* View Mode Toggle */}
+        {/* View Mode Toggle - 3 tabs */}
         <div className="flex items-center gap-2">
           <button
             onClick={() => setViewMode('list')}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-300 min-h-[44px] ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all duration-300 min-h-[44px] ${
               viewMode === 'list'
                 ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20'
                 : 'bg-muted/50 text-muted-foreground hover:bg-muted'
@@ -528,7 +993,7 @@ export function AcronymsDatabase() {
           </button>
           <button
             onClick={() => setViewMode('flashcards')}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-300 min-h-[44px] ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all duration-300 min-h-[44px] ${
               viewMode === 'flashcards'
                 ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20'
                 : 'bg-muted/50 text-muted-foreground hover:bg-muted'
@@ -536,48 +1001,74 @@ export function AcronymsDatabase() {
           >
             🃏 Flashcards
           </button>
+          <button
+            onClick={() => {
+              setViewMode('smart-review');
+              setSrVersion((v) => v + 1);
+            }}
+            className={`flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition-all duration-300 min-h-[44px] relative ${
+              viewMode === 'smart-review'
+                ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20'
+                : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+            }`}
+          >
+            🧠 Smart
+            {dueCount > 0 && (
+              <span className={`absolute -top-1 -right-1 h-5 w-5 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                viewMode === 'smart-review'
+                  ? 'bg-white text-teal-600'
+                  : 'bg-red-500 text-white'
+              }`}>
+                {dueCount > 9 ? '9+' : dueCount}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* Search bar with glow on focus */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search acronyms, full form, or definition..."
-            value={searchQuery}
-            onChange={handleSearchChange}
-            className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500 ems-search-glow"
-          />
-        </div>
+        {viewMode !== 'smart-review' && (
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search acronyms, full form, or definition..."
+              value={searchQuery}
+              onChange={handleSearchChange}
+              className="pl-10 h-11 border-teal-200/50 dark:border-teal-800/50 focus:border-teal-500 dark:focus:border-teal-500 ems-search-glow"
+            />
+          </div>
+        )}
 
-        {/* Category filters - Gradient badges */}
-        <div className="flex flex-wrap gap-2">
-          <Badge
-            variant={selectedCategory === 'all' ? 'default' : 'outline'}
-            className={`cursor-pointer min-h-[36px] px-3 text-sm transition-all duration-200 ${
-              selectedCategory === 'all'
-                ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20 border-0'
-                : 'hover:border-teal-300 dark:hover:border-teal-700'
-            }`}
-            onClick={() => setSelectedCategory('all')}
-          >
-            All
-          </Badge>
-          {acronymCategories.map((cat) => (
+        {/* Category filters - Not shown in smart-review card view */}
+        {viewMode !== 'smart-review' && (
+          <div className="flex flex-wrap gap-2">
             <Badge
-              key={cat}
-              variant={selectedCategory === cat ? 'default' : 'outline'}
-              className={`cursor-pointer min-h-[36px] px-3 text-sm capitalize transition-all duration-200 ${
-                selectedCategory === cat
+              variant={selectedCategory === 'all' ? 'default' : 'outline'}
+              className={`cursor-pointer min-h-[36px] px-3 text-sm transition-all duration-200 ${
+                selectedCategory === 'all'
                   ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20 border-0'
                   : 'hover:border-teal-300 dark:hover:border-teal-700'
               }`}
-              onClick={() => setSelectedCategory(cat)}
+              onClick={() => setSelectedCategory('all')}
             >
-              <span className={`h-2 w-2 rounded-full mr-1.5 ${categoryDotColors[cat] || 'bg-slate-500'}`} />
-              {cat}
+              All
             </Badge>
-          ))}
-        </div>
+            {acronymCategories.map((cat) => (
+              <Badge
+                key={cat}
+                variant={selectedCategory === cat ? 'default' : 'outline'}
+                className={`cursor-pointer min-h-[36px] px-3 text-sm capitalize transition-all duration-200 ${
+                  selectedCategory === cat
+                    ? 'bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20 border-0'
+                    : 'hover:border-teal-300 dark:hover:border-teal-700'
+                }`}
+                onClick={() => setSelectedCategory(cat)}
+              >
+                <span className={`h-2 w-2 rounded-full mr-1.5 ${categoryDotColors[cat] || 'bg-slate-500'}`} />
+                {cat}
+              </Badge>
+            ))}
+          </div>
+        )}
 
         {/* Results count and sort (list mode) */}
         {viewMode === 'list' && (
@@ -603,9 +1094,17 @@ export function AcronymsDatabase() {
       </div>
 
       {/* Content area */}
-      {viewMode === 'flashcards' ? (
+      {viewMode === 'smart-review' && smartReviewAcronyms.length === 0 ? (
         <ScrollArea className="flex-1 custom-scrollbar">
-          <FlashcardMode filteredAcronyms={filteredAcronyms} selectedCategory={selectedCategory} />
+          <SmartReviewList onStartReview={handleStartSmartReview} />
+        </ScrollArea>
+      ) : viewMode === 'flashcards' || viewMode === 'smart-review' ? (
+        <ScrollArea className="flex-1 custom-scrollbar">
+          <FlashcardMode
+            filteredAcronyms={effectiveAcronyms}
+            selectedCategory={selectedCategory}
+            isSmartReview={viewMode === 'smart-review'}
+          />
         </ScrollArea>
       ) : (
         <ScrollArea className="flex-1 px-4 custom-scrollbar">
@@ -635,6 +1134,8 @@ export function AcronymsDatabase() {
                       const isUnknown = flashcardProg.unknown.includes(acronym.acronym);
                       const masteryLevel = isKnown ? 100 : isUnknown ? 30 : 0;
                       const masteryColor = masteryLevel >= 80 ? 'bg-emerald-500' : masteryLevel >= 40 ? 'bg-amber-500' : masteryLevel > 0 ? 'bg-red-400' : 'bg-muted/30';
+                      const reviewStatus = mounted ? getReviewStatus(acronym.acronym) : 'new';
+                      const reviewDotColor = getReviewDotClass(reviewStatus);
                       return (
                         <Card
                           key={`${acronym.acronym}-${acronym.category}`}
@@ -644,8 +1145,8 @@ export function AcronymsDatabase() {
                           <CardContent className="p-3">
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex items-start gap-2 flex-1 min-w-0">
-                                {/* Category color dot */}
-                                <span className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${categoryDotColors[acronym.category] || 'bg-slate-500'}`} />
+                                {/* Spaced repetition status dot replaces category dot when there's SR data */}
+                                <span className={`mt-1.5 h-2.5 w-2.5 rounded-full shrink-0 ${reviewStatus !== 'new' ? reviewDotColor : (categoryDotColors[acronym.category] || 'bg-slate-500')}`} title={getReviewDotLabel(reviewStatus)} />
                                 <div className="flex-1 min-w-0">
                                   <h3 className="text-lg font-bold bg-gradient-to-r from-teal-700 to-emerald-700 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">
                                     {acronym.acronym}
@@ -659,6 +1160,16 @@ export function AcronymsDatabase() {
                                       <div className={`ems-mastery-bar ${masteryColor}`} style={{ width: `${masteryLevel}%` }} />
                                     </div>
                                     <span className="text-[10px] text-muted-foreground">{masteryLevel > 0 ? (isKnown ? 'Known' : 'Learning') : 'New'}</span>
+                                    {/* Spaced repetition indicator */}
+                                    {reviewStatus !== 'new' && (
+                                      <span className={`text-[9px] font-medium ${
+                                        reviewStatus === 'overdue' ? 'text-red-500' :
+                                        reviewStatus === 'due-soon' ? 'text-amber-500' :
+                                        'text-emerald-500'
+                                      }`}>
+                                        {reviewStatus === 'overdue' ? '⚠ Review' : reviewStatus === 'due-soon' ? '⏰ Soon' : '✓ OK'}
+                                      </span>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -706,13 +1217,35 @@ export function AcronymsDatabase() {
               </div>
             </DialogHeader>
             <div className="space-y-4 pt-2 ems-expand-collapse">
-              <Badge
-                variant="secondary"
-                className={`text-sm capitalize ${categoryColors[selectedAcronym.category] || ''}`}
-              >
-                <span className={`h-2 w-2 rounded-full mr-1.5 ${categoryDotColors[selectedAcronym.category] || 'bg-slate-500'}`} />
-                {selectedAcronym.category}
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Badge
+                  variant="secondary"
+                  className={`text-sm capitalize ${categoryColors[selectedAcronym.category] || ''}`}
+                >
+                  <span className={`h-2 w-2 rounded-full mr-1.5 ${categoryDotColors[selectedAcronym.category] || 'bg-slate-500'}`} />
+                  {selectedAcronym.category}
+                </Badge>
+                {/* Spaced repetition status in detail dialog */}
+                {mounted && (() => {
+                  const status = getReviewStatus(selectedAcronym.acronym);
+                  const sr = getSpacedRepetition()[selectedAcronym.acronym];
+                  if (status === 'new') return null;
+                  return (
+                    <Badge
+                      variant="outline"
+                      className={`text-xs ${
+                        status === 'overdue' ? 'border-red-400 text-red-600 dark:border-red-600 dark:text-red-400' :
+                        status === 'due-soon' ? 'border-amber-400 text-amber-600 dark:border-amber-600 dark:text-amber-400' :
+                        'border-emerald-400 text-emerald-600 dark:border-emerald-600 dark:text-emerald-400'
+                      }`}
+                    >
+                      <span className={`h-2 w-2 rounded-full mr-1.5 ${getReviewDotClass(status)}`} />
+                      {getReviewDotLabel(status)}
+                      {sr && ` · ${sr.interval}d interval`}
+                    </Badge>
+                  );
+                })()}
+              </div>
               {/* Flashcard-style definition area */}
               <div className={`rounded-2xl p-5 bg-gradient-to-br ${categoryGradientBg[selectedAcronym.category] || 'from-teal-500/10 to-emerald-500/10 dark:from-teal-900/20 dark:to-emerald-900/20'} border border-teal-200/30 dark:border-teal-800/30`}>
                 <h4 className="text-sm font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wide mb-2">

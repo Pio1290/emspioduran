@@ -42,6 +42,8 @@ import { useState } from 'react';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
 import { questionCategories, questions } from '@/lib/data';
+import { useMounted } from '@/hooks/use-mounted';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Study Streak Calendar - GitHub-style contribution graph for last 30 days
 function StudyStreakCalendar() {
@@ -343,6 +345,7 @@ export function ProgressPage() {
     resetProgress,
   } = useProgressStore();
   const { completedChallenges } = useDailyChallengeStore();
+  const mounted = useMounted();
 
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [resetConfirmStep, setResetConfirmStep] = useState(0);
@@ -415,7 +418,7 @@ export function ProgressPage() {
   return (
     <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-6">
       <div className="animate-ems-slide-up">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
+        <h1 className="text-2xl font-bold flex items-center gap-2 ems-hero-text">
           <BarChart3 className="h-6 w-6 text-teal-600" />
           Progress
         </h1>
@@ -425,18 +428,32 @@ export function ProgressPage() {
       </div>
 
       {/* Overall Stats */}
+      {!mounted ? (
+        /* Skeleton loading for stats cards */
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i} className="p-4 ems-card-inner-shadow">
+              <div className="flex items-center gap-2 mb-2">
+                <Skeleton className="h-8 w-8 rounded-xl" />
+              </div>
+              <Skeleton className="h-8 w-16 mb-1" />
+              <Skeleton className="h-3 w-24" />
+            </Card>
+          ))}
+        </div>
+      ) : (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="p-4 border-0 bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up stagger-1">
+        <Card className="p-4 border-0 bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up ems-stagger-1 ems-card-depth ems-corner-accent">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
               <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             </div>
           </div>
-          <p className="text-2xl font-bold">{totalQuestionsAnswered}</p>
+          <p className="text-3xl font-extrabold ems-stat-gradient">{totalQuestionsAnswered}</p>
           <p className="text-xs text-muted-foreground">Questions answered</p>
         </Card>
 
-        <Card className="p-4 border-0 bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-950/30 dark:to-green-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up stagger-2">
+        <Card className="p-4 border-0 bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-950/30 dark:to-green-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up ems-stagger-2 ems-card-depth ems-corner-accent">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-emerald-100 to-green-100 dark:from-emerald-900/40 dark:to-green-900/40">
               <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
@@ -445,18 +462,18 @@ export function ProgressPage() {
               <Trophy className="h-4 w-4 text-amber-500 animate-ems-float" />
             )}
           </div>
-          <p className={`text-2xl font-bold ${getScoreColor(accuracy)}`}>{accuracy}%</p>
+          <p className={`text-3xl font-extrabold ${getScoreColor(accuracy)}`}>{accuracy}%</p>
           <p className="text-xs text-muted-foreground">Accuracy</p>
         </Card>
 
-        <Card className="p-4 border-0 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up stagger-3">
+        <Card className="p-4 border-0 bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up ems-stagger-3 ems-card-depth ems-corner-accent">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-900/40 dark:to-amber-900/40">
               <Flame className={`h-4 w-4 text-orange-500 dark:text-orange-400 ${streakDays > 0 ? 'animate-ems-fire' : ''}`} />
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <p className="text-2xl font-bold">{streakDays}</p>
+            <p className="text-3xl font-extrabold ems-stat-gradient">{streakDays}</p>
             {streakDays >= 3 && (
               <Zap className="h-5 w-5 text-amber-500 fill-amber-500 animate-ems-fire" />
             )}
@@ -464,16 +481,17 @@ export function ProgressPage() {
           <p className="text-xs text-muted-foreground">Day streak 🔥</p>
         </Card>
 
-        <Card className="p-4 border-0 bg-gradient-to-br from-sky-50 to-cyan-50 dark:from-sky-950/30 dark:to-cyan-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up stagger-4">
+        <Card className="p-4 border-0 bg-gradient-to-br from-sky-50 to-cyan-50 dark:from-sky-950/30 dark:to-cyan-950/30 shadow-sm hover-lift transition-all duration-300 animate-ems-slide-up ems-stagger-4 ems-card-depth ems-corner-accent">
           <div className="flex items-center gap-2 mb-2">
             <div className="p-2 rounded-xl bg-gradient-to-br from-sky-100 to-cyan-100 dark:from-sky-900/40 dark:to-cyan-900/40">
               <Clock className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             </div>
           </div>
-          <p className="text-2xl font-bold">{studyDisplay}</p>
+          <p className="text-3xl font-extrabold ems-stat-gradient">{studyDisplay}</p>
           <p className="text-xs text-muted-foreground">Study time</p>
         </Card>
       </div>
+      )}
 
       {/* Overall Accuracy Gauge - Dynamic color */}
       <Card className="animate-ems-scale-in shadow-sm">
@@ -530,47 +548,63 @@ export function ProgressPage() {
       </Card>
 
       {/* Performance Trend */}
-      <Card className="shadow-sm animate-ems-slide-up">
-        <CardHeader className="pb-3">
+      <Card className="shadow-sm animate-ems-slide-up ems-glow-hover">
+        <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Activity className="h-4 w-4 text-teal-600" />
             Performance Trend
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <PerformanceTrend />
+          {mounted ? <PerformanceTrend /> : (
+            <div className="space-y-2">
+              <Skeleton className="h-12 w-full rounded-xl" />
+            </div>
+          )}
         </CardContent>
       </Card>
 
       {/* Study Streak Calendar */}
-      <Card className="shadow-sm animate-ems-slide-up">
-        <CardHeader className="pb-3">
+      <Card className="shadow-sm animate-ems-slide-up ems-glow-hover">
+        <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Calendar className="h-4 w-4 text-teal-600" />
             Study Streak Calendar
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <StudyStreakCalendar />
+          {mounted ? <StudyStreakCalendar /> : (
+            <div className="grid grid-cols-10 gap-1">
+              {Array.from({ length: 30 }).map((_, i) => (
+                <Skeleton key={i} className="aspect-square rounded-sm" />
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
 
       {/* Weekly Activity + Time Studied This Week */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="shadow-sm animate-ems-slide-up">
-          <CardHeader className="pb-3">
+        <Card className="shadow-sm animate-ems-slide-up ems-glow-hover">
+          <CardHeader className="pb-3 ems-card-header-gradient">
             <CardTitle className="text-base flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-teal-600" />
               Weekly Activity
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <WeeklyActivityChart />
+            {mounted ? <WeeklyActivityChart /> : (
+              <div className="flex items-end justify-between gap-1.5 h-24">
+                {Array.from({ length: 7 }).map((_, i) => (
+                  <Skeleton key={i} className="flex-1 rounded-t-md" style={{ height: `${20 + Math.random() * 50}px` }} />
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        <Card className="shadow-sm animate-ems-slide-up">
-          <CardHeader className="pb-3">
+        <Card className="shadow-sm animate-ems-slide-up ems-glow-hover">
+          <CardHeader className="pb-3 ems-card-header-gradient">
             <CardTitle className="text-base flex items-center gap-2">
               <Clock className="h-4 w-4 text-sky-600" />
               This Week
@@ -590,8 +624,8 @@ export function ProgressPage() {
       </div>
 
       {/* Milestones */}
-      <Card className="shadow-sm animate-ems-slide-up">
-        <CardHeader className="pb-3">
+      <Card className="shadow-sm animate-ems-slide-up ems-glow-hover">
+        <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Milestone className="h-4 w-4 text-teal-600" />
             Next Milestones
@@ -609,8 +643,8 @@ export function ProgressPage() {
       </Card>
 
       {/* Category Breakdown */}
-      <Card className="animate-ems-slide-up shadow-sm">
-        <CardHeader className="pb-3">
+      <Card className="animate-ems-slide-up shadow-sm ems-glow-hover">
+        <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-teal-600" />
             Performance by Category
@@ -621,7 +655,7 @@ export function ProgressPage() {
             const stats = categoryStats[category] || { total: 0, correct: 0 };
             const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
             return (
-              <div key={category} className={`animate-ems-slide-in-left stagger-${Math.min(idx + 1, 6)}`}>
+              <div key={category} className={`animate-ems-slide-in-left ems-stagger-${Math.min((idx % 6) + 1, 6)}`}>
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-sm font-medium truncate mr-2">{category}</span>
                   <div className="flex items-center gap-2 shrink-0">
@@ -647,8 +681,8 @@ export function ProgressPage() {
       </Card>
 
       {/* Difficulty Breakdown */}
-      <Card className="animate-ems-slide-up shadow-sm">
-        <CardHeader className="pb-3">
+      <Card className="animate-ems-slide-up shadow-sm ems-glow-hover">
+        <CardHeader className="pb-3 ems-card-header-gradient">
           <CardTitle className="text-base flex items-center gap-2">
             <Target className="h-4 w-4 text-teal-600" />
             Difficulty Breakdown

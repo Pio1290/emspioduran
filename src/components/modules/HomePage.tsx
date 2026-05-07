@@ -26,11 +26,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAppStore } from '@/lib/store/app-store';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
 import { useAchievementStore } from '@/lib/store/achievement-store';
 import { usePWA } from '@/hooks/use-pwa';
+import { useMounted } from '@/hooks/use-mounted';
 import { questionCategories } from '@/lib/data';
 import { QuickQuiz } from '@/components/modules/QuickQuiz';
 import { DailyTip } from '@/components/modules/DailyTip';
@@ -87,6 +89,7 @@ function generateParticles(count: number): { x: number; y: number; delay: number
 
 export function HomePage() {
   const { setCurrentPage } = useAppStore();
+  const mounted = useMounted();
   const {
     totalQuestionsAnswered,
     correctAnswers,
@@ -178,7 +181,7 @@ export function HomePage() {
   return (
     <div className="p-4 md:p-6 max-w-4xl mx-auto space-y-6">
       {/* Welcome Hero with Particle Animation + Dot Pattern */}
-      <Card className="border-0 bg-gradient-to-br from-teal-600 to-emerald-700 text-white overflow-hidden relative">
+      <Card className="border-0 bg-gradient-to-br from-teal-600 to-emerald-700 text-white overflow-hidden relative ems-pattern-overlay">
         {/* Particle animation layer */}
         <div className="absolute inset-0 overflow-hidden">
           {particles.map((p, i) => (
@@ -200,7 +203,7 @@ export function HomePage() {
         <CardContent className="p-6 relative z-10">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold mb-1">
+              <h1 className="text-2xl md:text-3xl font-bold mb-1 ems-hero-text">
                 🚑 {getGreeting()}, Future EMT!
               </h1>
               <p className="text-teal-100 text-sm md:text-base">
@@ -269,53 +272,69 @@ export function HomePage() {
 
       {/* Quick Stats with Aurora Background + Hover Lift + Pulse on Hover */}
       <div className="rounded-xl ems-aurora-bg p-1">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Card className="p-4 ems-card-hover-lift group">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-md bg-teal-50 dark:bg-teal-900/30 group-hover:scale-110 transition-transform">
-                <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+        {!mounted ? (
+          /* Skeleton loading for stats cards */
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[1, 2, 3, 4].map((i) => (
+              <Card key={i} className="p-4 ems-card-inner-shadow">
+                <div className="flex items-center gap-2 mb-2">
+                  <Skeleton className="h-7 w-7 rounded-md" />
+                  <Skeleton className="h-3 w-14" />
+                </div>
+                <Skeleton className="h-8 w-16 mb-1" />
+                <Skeleton className="h-3 w-20" />
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="p-1.5 rounded-md bg-teal-50 dark:bg-teal-900/30 group-hover:scale-110 transition-transform">
+                  <CheckCircle2 className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                </div>
+                <span className="text-xs text-muted-foreground font-medium">Answered</span>
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Answered</span>
-            </div>
-            <p className="text-2xl font-bold group-hover:ems-pulse-soft transition-all">{totalQuestionsAnswered}</p>
-            <p className="text-xs text-muted-foreground">questions total</p>
-          </Card>
+              <p className="text-2xl font-bold ems-stat-gradient">{totalQuestionsAnswered}</p>
+              <p className="text-xs text-muted-foreground">questions total</p>
+            </Card>
 
-          <Card className="p-4 ems-card-hover-lift group">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform">
-                <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="p-1.5 rounded-md bg-emerald-50 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform">
+                  <Target className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <span className="text-xs text-muted-foreground font-medium">Accuracy</span>
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Accuracy</span>
-            </div>
-            <p className="text-2xl font-bold">{accuracy}%</p>
-            <p className="text-xs text-muted-foreground">
-              {correctAnswers}/{totalQuestionsAnswered} correct
-            </p>
-          </Card>
+              <p className="text-2xl font-bold ems-stat-gradient">{accuracy}%</p>
+              <p className="text-xs text-muted-foreground">
+                {correctAnswers}/{totalQuestionsAnswered} correct
+              </p>
+            </Card>
 
-          <Card className="p-4 ems-card-hover-lift group">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30 group-hover:scale-110 transition-transform">
-                <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
+            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="p-1.5 rounded-md bg-orange-50 dark:bg-orange-900/30 group-hover:scale-110 transition-transform">
+                  <Flame className="h-4 w-4 text-orange-500 dark:text-orange-400" />
+                </div>
+                <span className="text-xs text-muted-foreground font-medium">Streak</span>
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Streak</span>
-            </div>
-            <p className="text-2xl font-bold">{streakDays}</p>
-            <p className="text-xs text-muted-foreground">day{streakDays !== 1 ? 's' : ''}</p>
-          </Card>
+              <p className="text-2xl font-bold ems-stat-gradient">{streakDays}</p>
+              <p className="text-xs text-muted-foreground">day{streakDays !== 1 ? 's' : ''}</p>
+            </Card>
 
-          <Card className="p-4 ems-card-hover-lift group">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-900/30 group-hover:scale-110 transition-transform">
-                <Clock className="h-4 w-4 text-sky-500 dark:text-sky-400" />
+            <Card className="p-4 ems-card-hover-lift ems-card-depth ems-corner-accent group">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="p-1.5 rounded-md bg-sky-50 dark:bg-sky-900/30 group-hover:scale-110 transition-transform">
+                  <Clock className="h-4 w-4 text-sky-500 dark:text-sky-400" />
+                </div>
+                <span className="text-xs text-muted-foreground font-medium">Study Time</span>
               </div>
-              <span className="text-xs text-muted-foreground font-medium">Study Time</span>
-            </div>
-            <p className="text-2xl font-bold">{studyDisplay}</p>
-            <p className="text-xs text-muted-foreground">total time</p>
-          </Card>
-        </div>
+              <p className="text-2xl font-bold ems-stat-gradient">{studyDisplay}</p>
+              <p className="text-xs text-muted-foreground">total time</p>
+            </Card>
+          </div>
+        )}
       </div>
 
       {/* Daily Challenge & Bookmarks Row */}
@@ -388,17 +407,17 @@ export function HomePage() {
         </Card>
       </div>
 
-      {/* Quick Actions - Glass-morphism cards */}
+      {/* Quick Actions - Glass-morphism cards with group hover dim */}
       <div>
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2 ems-section-heading">
           <TrendingUp className="h-5 w-5 ems-gradient-text" />
           Quick Actions
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 ems-card-group">
           {quickActions.map((action) => (
             <Card
               key={action.page}
-              className="cursor-pointer transition-all duration-200 active:scale-[0.98] overflow-hidden group ems-glass-card"
+              className="cursor-pointer transition-all duration-200 active:scale-[0.98] overflow-hidden group ems-glass-card ems-card-group-item ems-press-down ems-focus-ring"
               onClick={() => setCurrentPage(action.page)}
             >
               <CardContent className="p-4">
@@ -422,10 +441,27 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* Quick Quiz & Daily Tip Row */}
+      {/* Quick Quiz & Daily Tip Row - Skeleton while mounting */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <QuickQuiz />
-        <DailyTip />
+        {!mounted ? (
+          <>
+            <Card className="p-5 space-y-3">
+              <Skeleton className="h-5 w-32" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-10 w-full rounded-xl" />
+            </Card>
+            <Card className="p-5 space-y-3">
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </Card>
+          </>
+        ) : (
+          <>
+            <QuickQuiz />
+            <DailyTip />
+          </>
+        )}
       </div>
 
       {/* Achievements Section */}
@@ -505,10 +541,10 @@ export function HomePage() {
 
       {/* Category Progress */}
       <div>
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2 ems-gradient-text">
+        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2 ems-section-heading ems-gradient-text">
           📊 Category Progress
         </h2>
-        <Card className="overflow-hidden">
+        <Card className="overflow-hidden ems-glow-hover">
           <div className="absolute inset-0 ems-dot-pattern opacity-30 pointer-events-none" />
           <CardContent className="p-4 space-y-3 relative">
             {questionCategories.map((category) => {
@@ -550,8 +586,9 @@ export function HomePage() {
         </Card>
       </div>
 
-      {/* Motivational Quote - Daily selection */}
-      <Card className="border-teal-200/50 dark:border-teal-800/50 bg-gradient-to-r from-teal-50/30 to-emerald-50/30 dark:from-teal-950/10 dark:to-emerald-950/10">
+      {/* Motivational Quote - Daily selection with gradient divider */}
+      <div className="ems-gradient-divider" />
+      <Card className="border-teal-200/50 dark:border-teal-800/50 bg-gradient-to-r from-teal-50/30 to-emerald-50/30 dark:from-teal-950/10 dark:to-emerald-950/10 ems-card-inner-shadow">
         <CardContent className="p-5">
           <div className="flex items-start gap-3">
             <Quote className="h-5 w-5 text-teal-500 dark:text-teal-400 shrink-0 mt-0.5" />
@@ -569,7 +606,7 @@ export function HomePage() {
 
       {/* PWA Install Prompt */}
       {isInstallable && (
-        <Card className="border-teal-200 dark:border-teal-800 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30">
+        <Card className="border-teal-200 dark:border-teal-800 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 ems-glow-hover ems-corner-accent">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-teal-100 dark:bg-teal-900/50">
@@ -584,7 +621,7 @@ export function HomePage() {
               <Button
                 onClick={install}
                 size="sm"
-                className="bg-teal-600 hover:bg-teal-700 text-white"
+                className="bg-teal-600 hover:bg-teal-700 text-white ems-press-down ems-focus-ring"
               >
                 Install
               </Button>

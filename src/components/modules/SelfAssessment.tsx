@@ -48,6 +48,8 @@ import { useAppStore, type AssessmentMode, type FocusInfo } from '@/lib/store/ap
 import { useAssessmentStore, type AssessmentQuestion } from '@/lib/store/assessment-store';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useStudyTimer } from '@/hooks/use-study-timer';
+import { useMounted } from '@/hooks/use-mounted';
+import { Skeleton } from '@/components/ui/skeleton';
 import { questions, questionCategories, difficultyLevels } from '@/lib/data';
 
 type QuestionCount = 10 | 20 | 30 | 50 | 0; // 0 = All
@@ -72,6 +74,7 @@ function AssessmentSetup() {
   const { assessmentMode, setAssessmentMode, selectedCategories, toggleCategory, selectedDifficulty, toggleDifficulty, setCurrentPage, focusInfo, setFocusInfo } = useAppStore();
   const { startSession } = useAssessmentStore();
   const progressStore = useProgressStore();
+  const mounted = useMounted();
   const [questionCount, setQuestionCount] = useState<QuestionCount>(20);
   const [timeLimit, setTimeLimit] = useState(30);
   const [showFocusSummary, setShowFocusSummary] = useState(false);
@@ -250,7 +253,7 @@ function AssessmentSetup() {
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
       <div className="animate-ems-slide-up">
-        <h1 className="text-2xl font-bold flex items-center gap-2">
+        <h1 className="text-2xl font-bold flex items-center gap-2 ems-hero-text">
           <ClipboardCheck className="h-6 w-6 text-teal-600" />
           Self-Assessment
         </h1>
@@ -259,7 +262,42 @@ function AssessmentSetup() {
         </p>
       </div>
 
-      {/* Mode Selection - Animated border gradients on hover/active */}
+      {!mounted ? (
+        /* Skeleton for assessment setup while mounting */
+        <div className="space-y-4">
+          <Card className="animate-ems-slide-up stagger-1">
+            <CardHeader className="pb-3">
+              <Skeleton className="h-5 w-32" />
+              <Skeleton className="h-3 w-56" />
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 p-3 rounded-xl">
+                  <Skeleton className="h-10 w-10 rounded-xl" />
+                  <div className="flex-1 space-y-1">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-3 w-40" />
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-3">
+              <Skeleton className="h-5 w-36" />
+              <Skeleton className="h-3 w-48" />
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-2">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Skeleton key={i} className="h-8 w-10 rounded-md" />
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+      <>
       <Card className="animate-ems-slide-up stagger-1">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Assessment Mode</CardTitle>
@@ -439,7 +477,7 @@ function AssessmentSetup() {
       <Button
         onClick={handleStart}
         disabled={totalAvailable === 0}
-        className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white h-12 text-base gap-2 shadow-xl shadow-teal-500/25 animate-ems-pulse-glow"
+        className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white h-12 text-base gap-2 shadow-xl shadow-teal-500/25 animate-ems-pulse-glow ems-press-down ems-focus-ring"
         size="lg"
       >
         <Play className="h-5 w-5" />
@@ -494,6 +532,8 @@ function AssessmentSetup() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </>
+      )}
     </div>
   );
 }
@@ -746,8 +786,8 @@ function ActiveAssessment() {
       </div>
 
       {/* Question Card */}
-      <Card className="shadow-sm animate-ems-scale-in">
-        <CardHeader className="pb-3">
+      <Card className="shadow-sm animate-ems-scale-in ems-card-depth ems-glow-hover">
+        <CardHeader className="pb-3 ems-card-header-gradient">
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="outline" className="text-xs border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-400 gap-1.5">
               <span className="h-2 w-2 rounded-full bg-teal-500" />
@@ -808,12 +848,12 @@ function ActiveAssessment() {
                 if (isCorrectOption) {
                   optionClass += ` border-emerald-500 bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-950/20 dark:to-green-950/20 ${lastAnswerCorrect !== null ? 'animate-ems-confetti' : ''}`;
                 } else if (isSelected && !isCorrectOption) {
-                  optionClass += ` border-red-500 bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-950/20 dark:to-rose-950/20 animate-ems-shake`;
+                  optionClass += ` border-red-500 bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-950/20 dark:to-rose-950/20 ems-shake`;
                 } else {
                   optionClass += ' border-transparent bg-muted/50 opacity-60';
                 }
               } else if (isSelected) {
-                optionClass += ' border-teal-500 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20 ems-answer-glow';
+                optionClass += ' border-teal-500 bg-gradient-to-r from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20 ems-answer-glow ems-answer-select';
               } else {
                 optionClass += ' border-transparent bg-muted/50 hover:bg-gradient-to-r hover:from-teal-50/50 hover:to-emerald-50/50 hover:border-teal-200 dark:hover:from-teal-950/10 dark:hover:to-emerald-950/10 dark:hover:border-teal-800 hover:shadow-md hover:shadow-teal-500/5';
               }
@@ -852,7 +892,7 @@ function ActiveAssessment() {
 
           {/* Correct answer celebration */}
           {isPracticeMode && hasAnsweredCurrent && lastAnswerCorrect && (
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-sm font-medium animate-ems-confetti">
+            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-sm font-medium ems-confetti-mini">
               <Sparkles className="h-4 w-4" />
               Correct! Well done!
             </div>
@@ -917,7 +957,7 @@ function ActiveAssessment() {
         <Button
           onClick={handleNext}
           disabled={isReviewMode && !hasAnsweredCurrent}
-          className="gap-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/20"
+          className="gap-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/20 ems-press-down ems-focus-ring"
         >
           {currentIndex === totalQuestions - 1
             ? hasAnsweredCurrent || !isReviewMode
