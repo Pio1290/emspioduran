@@ -383,6 +383,256 @@
   animation: ems-bar-grow 0.6s ease-out both;
 }
 
+/* ========== Score Ring Animation ========== */
+@keyframes ems-score-ring {
+  from { stroke-dashoffset: 283; }
+}
+.animate-ems-score-ring {
+  animation: ems-score-ring 1.2s ease-out forwards;
+}
+
+/* ========== Confetti Particle Burst ========== */
+@keyframes ems-confetti-burst {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translateY(-120px) rotate(720deg) scale(0); opacity: 0; }
+}
+.animate-ems-confetti-burst {
+  animation: ems-confetti-burst 1.5s ease-out forwards;
+}
+
+/* ========== Glow Pulse for recently unlocked ========== */
+@keyframes ems-glow-pulse {
+  0%, 100% { box-shadow: 0 0 8px 2px rgba(251, 191, 36, 0.3); }
+  50% { box-shadow: 0 0 20px 6px rgba(251, 191, 36, 0.5); }
+}
+.animate-ems-glow-pulse {
+  animation: ems-glow-pulse 2s ease-in-out infinite;
+}
+
+/* ========== Shimmer/ Shine for NEW badge ========== */
+@keyframes ems-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.animate-ems-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.6) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: ems-shimmer 2s ease-in-out infinite;
+}
+
+/* ========== Locked diagonal stripe pattern ========== */
+.locked-stripe-overlay {
+  position: relative;
+  overflow: hidden;
+}
+.locked-stripe-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(0,0,0,0.04) 8px,
+    rgba(0,0,0,0.04) 16px
+  );
+  pointer-events: none;
+  border-radius: inherit;
+}
+.dark .locked-stripe-overlay::after {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(255,255,255,0.03) 8px,
+    rgba(255,255,255,0.03) 16px
+  );
+}
+
+/* ========== Gradient border dialog ========== */
+@keyframes ems-gradient-border-spin {
+  0% { --ems-border-angle: 0deg; }
+  100% { --ems-border-angle: 360deg; }
+}
+.gradient-border-dialog {
+  position: relative;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.gradient-border-dialog::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(var(--ems-border-angle, 0deg), #0d9488, #059669, #f59e0b, #0d9488);
+  z-index: -1;
+  animation: ems-gradient-border-spin 3s linear infinite;
+}
+
+/* ========== Animated number counter ========== */
+@keyframes ems-count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-ems-count-up {
+  animation: ems-count-up 0.4s ease-out both;
+}
+
+/* ========== Decorative certificate border ========== */
+.certificate-border {
+  position: relative;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+.certificate-border::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #0d9488, #059669, #f59e0b, #0d9488, #059669);
+  background-size: 300% 300%;
+  z-index: -1;
+  animation: ems-certificate-border-move 4s ease infinite;
+}
+@keyframes ems-certificate-border-move {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ========== Pulsing CTA review button ========== */
+@keyframes ems-review-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); transform: scale(1); }
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); transform: scale(1.02); }
+}
+.animate-ems-review-pulse {
+  animation: ems-review-pulse 2s ease-in-out infinite;
+}
+
+/* ========== Radio Wave Concentric Circles ========== */
+@keyframes ems-radio-wave {
+  0% { transform: scale(0.5); opacity: 0.6; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+.animate-ems-radio-wave {
+  animation: ems-radio-wave 2s ease-out infinite;
+}
+
+/* ========== Blinking LED ========== */
+@keyframes ems-blink-led {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+.animate-ems-blink-led {
+  animation: ems-blink-led 1.2s ease-in-out infinite;
+}
+
+/* ========== Breathing glow for CTA ========== */
+@keyframes ems-breathing-glow {
+  0%, 100% { box-shadow: 0 0 8px 2px rgba(20, 184, 166, 0.3), 0 4px 14px -2px rgba(20, 184, 166, 0.25); }
+  50% { box-shadow: 0 0 16px 6px rgba(20, 184, 166, 0.45), 0 4px 20px -2px rgba(20, 184, 166, 0.4); }
+}
+.animate-ems-breathing-glow {
+  animation: ems-breathing-glow 3s ease-in-out infinite;
+}
+
+/* ========== Bouncing dot nav indicator ========== */
+@keyframes ems-bounce-dot {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-ems-bounce-dot {
+  animation: ems-bounce-dot 1.5s ease-in-out infinite;
+}
+
+/* ========== Card hover scale micro-interaction ========== */
+.micro-hover-scale {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.micro-hover-scale:hover {
+  transform: scale(1.02);
+}
+.micro-hover-scale:active {
+  transform: scale(0.98);
+}
+
+/* ========== Ripple effect on buttons (CSS only) ========== */
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 60%);
+  opacity: 0;
+  transform: scale(0);
+  transition: transform 0.5s ease, opacity 0.5s ease;
+  pointer-events: none;
+}
+.btn-ripple:active::after {
+  opacity: 1;
+  transform: scale(2.5);
+  transition: transform 0s, opacity 0s;
+}
+
+/* ========== Tab underline slide ========== */
+.tab-underline-slide {
+  position: relative;
+}
+.tab-underline-slide::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #0d9488, #059669);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+  border-radius: 1px;
+}
+.tab-underline-slide[data-state="active"]::after,
+.tab-underline-slide[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+
+/* ========== Phonetics alternating row ========== */
+.phonetics-row-even {
+  background: rgba(20, 184, 166, 0.04);
+}
+.dark .phonetics-row-even {
+  background: rgba(20, 184, 166, 0.06);
+}
+.phonetics-row-odd {
+  background: transparent;
+}
+
+/* ========== Priority left border for protocols ========== */
+.protocol-border-priority {
+  border-left: 4px solid #ef4444;
+}
+.protocol-border-general {
+  border-left: 4px solid #14b8a6;
+}
+.protocol-border-medical {
+  border-left: 4px solid #14b8a6;
+}
+.protocol-border-trauma {
+  border-left: 4px solid #f97316;
+}
+.protocol-border-hospital {
+  border-left: 4px solid #10b981;
+}
+.protocol-border-cardiac {
+  border-left: 4px solid #f43f5e;
+}
+
+/* ========== Signal strength indicator ========== */
+.signal-bar {
+  transition: height 0.3s ease, opacity 0.3s ease;
+}
+
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
   .animate-ems-slide-up,
@@ -400,7 +650,24 @@
   .animate-ems-particle,
   .animate-ems-fire-burst,
   .animate-ems-bar-grow,
-  .border-gradient-active {
+  .border-gradient-active,
+  .animate-ems-score-ring,
+  .animate-ems-confetti-burst,
+  .animate-ems-glow-pulse,
+  .animate-ems-shimmer,
+  .animate-ems-count-up,
+  .animate-ems-review-pulse,
+  .animate-ems-radio-wave,
+  .animate-ems-blink-led,
+  .animate-ems-breathing-glow,
+  .animate-ems-bounce-dot,
+  .gradient-border-dialog::before,
+  .certificate-border::before,
+  .btn-ripple::after {
     animation: none !important;
+    transition: none !important;
+  }
+  .micro-hover-scale:hover {
+    transform: none;
   }
 }

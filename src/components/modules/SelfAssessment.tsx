@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   ClipboardCheck,
   Play,
@@ -21,6 +21,12 @@ import {
   X,
   HelpCircle,
   Keyboard,
+  Award,
+  Medal,
+  Zap,
+  TrendingUp,
+  TrendingDown,
+  Minus,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -1077,9 +1083,33 @@ function AssessmentResults() {
   const { session, resetSession, getCurrentScore } = useAssessmentStore();
   const { addQuestionAttempt } = useProgressStore();
   const timer = useStudyTimer();
+  const [showMistakes, setShowMistakes] = useState(false);
 
   useEffect(() => {
     timer.stop();
+  }, []);
+
+  // Animated counter for score
+  const [animatedScore, setAnimatedScore] = useState(0);
+  const scoreAnimStart = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!session) return;
+    const score = getCurrentScore();
+    let rafId: number;
+    const duration = 1200;
+    const animate = (timestamp: number) => {
+      if (!scoreAnimStart.current) scoreAnimStart.current = timestamp;
+      const elapsed = timestamp - scoreAnimStart.current;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setAnimatedScore(Math.round(eased * score.percentage));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
   }, []);
 
   if (!session) return null;
@@ -1124,59 +1154,142 @@ function AssessmentResults() {
     return 'Keep studying — you can do better!';
   };
 
+  // Badge tier based on score
+  const getBadgeTier = (pct: number) => {
+    if (pct >= 90) return { label: 'Gold', icon: '🥇', color: 'from-yellow-400 to-amber-500', textColor: 'text-yellow-600 dark:text-yellow-400' };
+    if (pct >= 70) return { label: 'Silver', icon: '🥈', color: 'from-gray-300 to-gray-400', textColor: 'text-gray-500 dark:text-gray-300' };
+    if (pct >= 50) return { label: 'Bronze', icon: '🥉', color: 'from-amber-600 to-orange-700', textColor: 'text-amber-600 dark:text-amber-400' };
+    return { label: 'Keep Trying', icon: '💪', color: 'from-red-400 to-rose-500', textColor: 'text-red-500 dark:text-red-400' };
+  };
+
+  const badgeTier = getBadgeTier(score.percentage);
+
+  // Time performance estimation (average ~30s per question)
+  const avgTimePerQuestion = timer.elapsedSeconds > 0 && sessionQuestions.length > 0
+    ? timer.elapsedSeconds / sessionQuestions.length
+    : 0;
+  const timePerformance = avgTimePerQuestion > 0
+    ? avgTimePerQuestion < 25
+      ? 'faster'
+      : avgTimePerQuestion > 40
+      ? 'slower'
+      : 'average'
+    : null;
+
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
-      {/* Score Card - Gradient with celebration */}
-      <Card className={`border-0 bg-gradient-to-br ${score.percentage >= 80 ? 'from-teal-600 via-emerald-600 to-teal-700' : score.percentage >= 60 ? 'from-amber-600 via-orange-600 to-amber-700' : 'from-red-600 via-rose-600 to-red-700'} text-white overflow-hidden relative animate-ems-scale-in`}>
-        {/* Confetti decoration for high scores */}
-        {score.percentage >= 80 && (
-          <div className="absolute inset-0 opacity-10">
-            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="confetti-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
-                  <rect x="10" y="5" width="4" height="8" rx="1" fill="white" transform="rotate(30 12 9)" />
-                  <rect x="35" y="15" width="4" height="8" rx="1" fill="white" transform="rotate(-20 37 19)" />
-                  <rect x="20" y="35" width="4" height="8" rx="1" fill="white" transform="rotate(45 22 39)" />
-                  <rect x="45" y="40" width="4" height="8" rx="1" fill="white" transform="rotate(-35 47 44)" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#confetti-pattern)" />
-            </svg>
-          </div>
-        )}
-        <CardContent className="p-6 text-center relative z-10">
-          <p className="text-sm text-white/70 mb-1">Assessment Complete</p>
-          <p className="text-5xl font-bold mb-2">
-            {score.percentage}%
-          </p>
-          <p className="text-white/80">
-            {score.correct} of {score.total} correct
-          </p>
-          <p className="text-white/70 text-sm mt-2">
-            {getScoreMessage(score.percentage)}
-          </p>
-          <div className="flex items-center justify-center gap-4 mt-4 text-sm text-white/70">
-            <span className="flex items-center gap-1">
-              <Timer className="h-3.5 w-3.5" />
-              {timer.formattedTime}
-            </span>
-            <span>{sessionQuestions.length} questions</span>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Score Card - Certificate-style with decorative border */}
+      <div className="certificate-border rounded-xl">
+        <Card className={`border-0 bg-gradient-to-br ${score.percentage >= 80 ? 'from-teal-600 via-emerald-600 to-teal-700' : score.percentage >= 60 ? 'from-amber-600 via-orange-600 to-amber-700' : 'from-red-600 via-rose-600 to-red-700'} text-white overflow-hidden relative animate-ems-scale-in`}>
+          {/* Confetti decoration for high scores */}
+          {score.percentage >= 80 && (
+            <div className="absolute inset-0 opacity-10">
+              <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="confetti-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+                    <rect x="10" y="5" width="4" height="8" rx="1" fill="white" transform="rotate(30 12 9)" />
+                    <rect x="35" y="15" width="4" height="8" rx="1" fill="white" transform="rotate(-20 37 19)" />
+                    <rect x="20" y="35" width="4" height="8" rx="1" fill="white" transform="rotate(45 22 39)" />
+                    <rect x="45" y="40" width="4" height="8" rx="1" fill="white" transform="rotate(-35 47 44)" />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#confetti-pattern)" />
+              </svg>
+            </div>
+          )}
+          <CardContent className="p-6 md:p-8 text-center relative z-10">
+            {/* Badge tier icon */}
+            <div className="mb-3">
+              <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br ${badgeTier.color} shadow-lg`}>
+                <span className="text-3xl">{badgeTier.icon}</span>
+              </div>
+            </div>
 
-      {/* Category Breakdown */}
-      <Card className="animate-ems-slide-up">
+            <p className="text-sm text-white/70 mb-1 uppercase tracking-widest font-medium">Assessment Complete</p>
+
+            {/* Animated score counter */}
+            <p className="text-6xl font-bold mb-1 tabular-nums">
+              {animatedScore}%
+            </p>
+
+            <p className="text-white/80">
+              {score.correct} of {score.total} correct
+            </p>
+            <p className="text-white/70 text-sm mt-2">
+              {getScoreMessage(score.percentage)}
+            </p>
+
+            {/* Badge tier label */}
+            <Badge className={`mt-3 bg-white/20 text-white border-0 gap-1`}>
+              <Award className="h-3 w-3" />
+              {badgeTier.label} Badge
+            </Badge>
+
+            <div className="flex items-center justify-center gap-4 mt-4 text-sm text-white/70">
+              <span className="flex items-center gap-1">
+                <Timer className="h-3.5 w-3.5" />
+                {timer.formattedTime}
+              </span>
+              <span>{sessionQuestions.length} questions</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Time Performance Card */}
+      {timePerformance && (
+        <Card className="animate-ems-slide-up">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className={`p-2.5 rounded-xl ${
+                timePerformance === 'faster'
+                  ? 'bg-gradient-to-br from-emerald-100 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30'
+                  : timePerformance === 'slower'
+                  ? 'bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30'
+                  : 'bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/30 dark:to-emerald-900/30'
+              }`}>
+                {timePerformance === 'faster' ? (
+                  <TrendingUp className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                ) : timePerformance === 'slower' ? (
+                  <TrendingDown className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                ) : (
+                  <Minus className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+                )}
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold">
+                  Time Performance
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Avg. {avgTimePerQuestion.toFixed(1)}s per question — {' '}
+                  {timePerformance === 'faster'
+                    ? 'Faster than average! Great speed! ⚡'
+                    : timePerformance === 'slower'
+                    ? 'Slower than average. Take your time to be accurate.'
+                    : 'Average pace. Good balance of speed and accuracy.'}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Category Breakdown - With mini progress bars and badges */}
+      <Card className="animate-ems-slide-up stagger-1">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Performance by Category</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {Object.entries(categoryBreakdown).map(([category, stats]) => {
             const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+            const catBadge = pct >= 90 ? '🌟' : pct >= 70 ? '✅' : pct >= 50 ? '📖' : '⚠️';
             return (
               <div key={category}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-sm font-medium truncate mr-2">{category}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm">{catBadge}</span>
+                    <span className="text-sm font-medium truncate">{category}</span>
+                  </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs text-muted-foreground">
                       {stats.correct}/{stats.total}
@@ -1201,9 +1314,20 @@ function AssessmentResults() {
         </CardContent>
       </Card>
 
+      {/* Review Mistakes - Prominent pulsing button */}
+      {incorrectQuestions.length > 0 && !showMistakes && (
+        <Button
+          onClick={() => setShowMistakes(true)}
+          className="w-full bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white gap-2 h-12 text-base shadow-lg shadow-red-500/25 animate-ems-review-pulse btn-ripple"
+        >
+          <XCircle className="h-5 w-5" />
+          Review Mistakes ({incorrectQuestions.length})
+        </Button>
+      )}
+
       {/* Incorrect Answers Review */}
-      {incorrectQuestions.length > 0 && (
-        <Card className="animate-ems-slide-up stagger-1">
+      {showMistakes && incorrectQuestions.length > 0 && (
+        <Card className="animate-ems-slide-up">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <XCircle className="h-4 w-4 text-red-500" />
@@ -1255,7 +1379,7 @@ function AssessmentResults() {
         </div>
       )}
 
-      {/* Action Buttons */}
+      {/* Action Buttons - Better spacing and visual weight */}
       <div className="flex gap-3 animate-ems-slide-up stagger-2">
         <Button
           variant="outline"
@@ -1264,7 +1388,7 @@ function AssessmentResults() {
             setFocusInfo({ isFocus: false, summary: '', categories: [] });
             setCurrentPage('home');
           }}
-          className="flex-1 gap-2"
+          className="flex-1 gap-2 micro-hover-scale"
         >
           <Home className="h-4 w-4" />
           Back to Home
@@ -1274,7 +1398,7 @@ function AssessmentResults() {
             resetSession();
             setFocusInfo({ isFocus: false, summary: '', categories: [] });
           }}
-          className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
+          className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 animate-ems-breathing-glow btn-ripple"
         >
           <RotateCcw className="h-4 w-4" />
           Try Again

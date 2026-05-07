@@ -41,7 +41,7 @@ import {
 import { useState } from 'react';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
-import { questionCategories } from '@/lib/data';
+import { questionCategories, questions } from '@/lib/data';
 
 // Study Streak Calendar - GitHub-style contribution graph for last 30 days
 function StudyStreakCalendar() {
@@ -355,6 +355,35 @@ export function ProgressPage() {
 
   const categoryStats = getQuestionsByCategory();
 
+  // Build a questionId -> difficulty map for lookup
+  const questionDifficultyMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const q of questions) {
+      map[q.id] = q.difficulty;
+    }
+    return map;
+  }, []);
+
+  // Difficulty breakdown stats
+  const difficultyStats = useMemo(() => {
+    const levels = [
+      { key: 'easy', label: 'Easy', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-900/30', barGradient: 'from-emerald-500 to-green-400', barBg: 'bg-emerald-100 dark:bg-emerald-900/20' },
+      { key: 'medium', label: 'Medium', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-900/30', barGradient: 'from-amber-500 to-orange-400', barBg: 'bg-amber-100 dark:bg-amber-900/20' },
+      { key: 'hard', label: 'Hard', color: 'text-red-600 dark:text-red-400', bg: 'bg-red-100 dark:bg-red-900/30', barGradient: 'from-red-500 to-rose-400', barBg: 'bg-red-100 dark:bg-red-900/20' },
+    ];
+
+    return levels.map((level) => {
+      const attempts = questionAttempts.filter((a) => {
+        const diff = questionDifficultyMap[a.questionId];
+        return diff === level.key;
+      });
+      const total = attempts.length;
+      const correct = attempts.filter((a) => a.isCorrect).length;
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+      return { ...level, total, correct, accuracy };
+    });
+  }, [questionAttempts, questionDifficultyMap]);
+
   // Time studied this week
   const weeklyStudyMinutes = useMemo(() => {
     const now = new Date();
@@ -614,6 +643,74 @@ export function ProgressPage() {
               </div>
             );
           })}
+        </CardContent>
+      </Card>
+
+      {/* Difficulty Breakdown */}
+      <Card className="animate-ems-slide-up shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Target className="h-4 w-4 text-teal-600" />
+            Difficulty Breakdown
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {questionAttempts.length === 0 ? (
+            <div className="text-center py-6">
+              <div className="p-3 rounded-full bg-muted/30 w-12 h-12 mx-auto mb-3 flex items-center justify-center">
+                <Target className="h-5 w-5 text-muted-foreground" />
+              </div>
+              <p className="text-sm text-muted-foreground">Answer more questions to see breakdown</p>
+              <p className="text-xs text-muted-foreground mt-1">Performance by Easy, Medium, and Hard levels</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {difficultyStats.map((level) => (
+                <div key={level.key} className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className={`px-2 py-0.5 rounded-md text-xs font-semibold ${level.color} ${level.bg}`}>
+                        {level.label}
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {level.total} question{level.total !== 1 ? 's' : ''}
+                      </span>
+                    </div>
+                    <span className={`text-sm font-bold ${level.total > 0 ? level.color : 'text-muted-foreground'}`}>
+                      {level.total > 0 ? `${level.accuracy}%` : '—'}
+                    </span>
+                  </div>
+                  <div className={`relative h-3 rounded-full ${level.barBg} overflow-hidden`}>
+                    {level.total > 0 && (
+                      <div
+                        className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${level.barGradient} animate-ems-progress-fill transition-all duration-500`}
+                        style={{ width: `${level.accuracy}%` }}
+                      />
+                    )}
+                  </div>
+                  {level.total > 0 && (
+                    <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                      <span>{level.correct} correct</span>
+                      <span>{level.total - level.correct} incorrect</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {/* Summary */}
+              {(() => {
+                const withData = difficultyStats.filter((l) => l.total > 0);
+                if (withData.length === 0) return null;
+                const strongest = withData.reduce((a, b) => a.accuracy > b.accuracy ? a : b);
+                return (
+                  <div className="pt-2 mt-2 border-t border-border/50">
+                    <p className="text-xs text-muted-foreground text-center">
+                      Your strongest area: <span className={`font-semibold ${strongest.color}`}>{strongest.label}</span> ({strongest.accuracy}% accuracy)
+                    </p>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
         </CardContent>
       </Card>
 

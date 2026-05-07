@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Activity,
   Play,
@@ -14,6 +14,8 @@ import {
   Lightbulb,
   Award,
   HeartPulse,
+  Share2,
+  Copy,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -45,6 +47,137 @@ const categoryDotColors: Record<string, string> = {
   'Pediatric': 'bg-violet-500',
   'Geriatric': 'bg-orange-500',
 };
+
+// ========== Animated number counter hook ==========
+function useAnimatedCounter(target: number, duration: number = 1200) {
+  const [count, setCount] = useState(0);
+  const startTime = useRef<number | null>(null);
+
+  useEffect(() => {
+    startTime.current = null;
+    let rafId: number;
+    const animate = (timestamp: number) => {
+      if (!startTime.current) startTime.current = timestamp;
+      const elapsed = timestamp - startTime.current;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setCount(Math.round(eased * target));
+      if (progress < 1) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, duration]);
+
+  return count;
+}
+
+// ========== Confetti Particles ==========
+function ConfettiParticles() {
+  const particles = Array.from({ length: 20 }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    delay: Math.random() * 0.8,
+    size: 4 + Math.random() * 6,
+    color: ['#0d9488', '#059669', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'][Math.floor(Math.random() * 6)],
+    rotation: Math.random() * 360,
+  }));
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none z-20">
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="absolute animate-ems-confetti-burst"
+          style={{
+            left: `${p.x}%`,
+            bottom: '40%',
+            width: `${p.size}px`,
+            height: `${p.size}px`,
+            backgroundColor: p.color,
+            borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+            animationDelay: `${p.delay}s`,
+            transform: `rotate(${p.rotation}deg)`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ========== Score Ring SVG ==========
+function ScoreRing({ percentage, size = 140 }: { percentage: number; size?: number }) {
+  const radius = (size - 12) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (percentage / 100) * circumference;
+
+  const getColor = (pct: number) => {
+    if (pct >= 67) return { stroke: '#059669', bg: 'rgba(5, 150, 105, 0.1)' };
+    if (pct >= 34) return { stroke: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' };
+    return { stroke: '#ef4444', bg: 'rgba(239, 68, 68, 0.1)' };
+  };
+
+  const colors = getColor(percentage);
+  const animatedCount = useAnimatedCounter(percentage);
+
+  return (
+    <div className="relative inline-flex items-center justify-center">
+      <svg width={size} height={size} className="-rotate-90">
+        {/* Background circle */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={colors.bg}
+          strokeWidth="8"
+        />
+        {/* Progress arc */}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={colors.stroke}
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="animate-ems-score-ring"
+          style={{ '--ems-ring-target': offset } as React.CSSProperties}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-3xl font-bold" style={{ color: colors.stroke }}>
+          {animatedCount}%
+        </span>
+        <span className="text-xs text-muted-foreground">Score</span>
+      </div>
+    </div>
+  );
+}
+
+// ========== Star Rating ==========
+function StarRating({ percentage }: { percentage: number }) {
+  const stars = percentage >= 67 ? 3 : percentage >= 34 ? 2 : 1;
+  return (
+    <div className="flex items-center gap-1 justify-center">
+      {[1, 2, 3].map((s) => (
+        <Star
+          key={s}
+          className={`h-7 w-7 transition-all duration-300 ${
+            s <= stars
+              ? 'text-amber-400 fill-amber-400 drop-shadow-sm'
+              : 'text-muted-foreground/30'
+          }`}
+          style={{ animationDelay: `${s * 0.15}s` }}
+        />
+      ))}
+    </div>
+  );
+}
 
 // ========== SCENARIO LIST ==========
 function ScenarioList() {
@@ -115,7 +248,7 @@ function ScenarioList() {
           return (
             <Card
               key={scenario.id}
-              className={`overflow-hidden hover:shadow-lg transition-all duration-300 border-l-4 ${categoryBorderColors[scenario.category] || 'border-l-teal-500'} animate-ems-slide-in-left stagger-${Math.min(idx + 1, 6)}`}
+              className={`overflow-hidden hover:shadow-lg transition-all duration-300 border-l-4 ${categoryBorderColors[scenario.category] || 'border-l-teal-500'} animate-ems-slide-in-left stagger-${Math.min(idx + 1, 6)} micro-hover-scale`}
             >
               <CardContent className="p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -127,7 +260,7 @@ function ScenarioList() {
                       {scenario.description}
                     </p>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <Badge variant="outline" className={`text-xs gap-1 ${categoryDotColors[scenario.category] ? '' : ''}`}>
+                      <Badge variant="outline" className="text-xs gap-1">
                         <span className={`h-2 w-2 rounded-full ${categoryDotColors[scenario.category] || 'bg-teal-500'}`} />
                         {scenario.category}
                       </Badge>
@@ -141,7 +274,7 @@ function ScenarioList() {
                   </div>
                   <Button
                     onClick={() => handleStartScenario(scenario.id, scenario.initialStepId)}
-                    className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shrink-0 gap-1 shadow-lg shadow-teal-500/20"
+                    className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shrink-0 gap-1 shadow-lg shadow-teal-500/20 btn-ripple"
                     size="sm"
                   >
                     <Play className="h-3.5 w-3.5" />
@@ -302,7 +435,7 @@ function ActiveScenario() {
           {currentStep.choices.map((choice, index) => (
             <Card
               key={index}
-              className={`cursor-pointer hover:shadow-lg hover:border-teal-300 dark:hover:border-teal-700 transition-all duration-300 active:scale-[0.98] animate-ems-slide-in-left stagger-${Math.min(index + 1, 6)}`}
+              className={`cursor-pointer hover:shadow-lg hover:border-teal-300 dark:hover:border-teal-700 transition-all duration-300 active:scale-[0.98] animate-ems-slide-in-left stagger-${Math.min(index + 1, 6)} micro-hover-scale`}
               onClick={() => handleChoice(index, currentStep.choices)}
             >
               <CardContent className="p-4">
@@ -354,7 +487,7 @@ function ActiveScenario() {
           {!session.isComplete ? (
             <Button
               onClick={handleContinue}
-              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
+              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 btn-ripple"
             >
               Continue
               <ChevronRight className="h-4 w-4" />
@@ -362,7 +495,7 @@ function ActiveScenario() {
           ) : (
             <Button
               onClick={() => setShowCompletion(true)}
-              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
+              className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 btn-ripple animate-ems-breathing-glow"
             >
               View Results
               <Star className="h-4 w-4" />
@@ -382,7 +515,7 @@ function ActiveScenario() {
   );
 }
 
-// ========== SCENARIO COMPLETE - Badge/certificate aesthetic ==========
+// ========== SCENARIO COMPLETE - Enhanced with score ring, stars, performance summary, confetti, share ==========
 function ScenarioComplete({
   scenario,
   onRetry,
@@ -392,13 +525,15 @@ function ScenarioComplete({
   onRetry: () => void;
   onBack: () => void;
 }) {
-  const { getScore } = useScenarioStore();
+  const { getScore, session } = useScenarioStore();
   const score = getScore();
+  const [copied, setCopied] = useState(false);
 
-  const getScoreColor = (pct: number) => {
-    if (pct >= 80) return 'text-emerald-600 dark:text-emerald-400';
-    if (pct >= 60) return 'text-amber-600 dark:text-amber-400';
-    return 'text-red-600 dark:text-red-400';
+  // Get performance gradient class based on score
+  const getGradientClass = (pct: number) => {
+    if (pct >= 67) return 'from-emerald-600 via-teal-600 to-emerald-700';
+    if (pct >= 34) return 'from-amber-600 via-orange-600 to-amber-700';
+    return 'from-red-600 via-rose-600 to-red-700';
   };
 
   const getMessage = (pct: number) => {
@@ -408,41 +543,114 @@ function ScenarioComplete({
     return 'Keep practicing — review the material and try again.';
   };
 
+  // Build performance summary from choices
+  const performanceSteps = session?.choicesMade?.map((choice, idx) => ({
+    step: idx + 1,
+    isCorrect: choice.isCorrect,
+  })) ?? [];
+
+  // Share results
+  const handleShare = async () => {
+    const stars = score.percentage >= 67 ? 3 : score.percentage >= 34 ? 2 : 1;
+    const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    const text = `🚑 EMS NC II Scenario: ${scenario.title}\n${starStr}\nScore: ${score.percentage}% (${score.correct}/${score.total})\n\n#TESDA #EMSNcII #AssessmentReviewer`;
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback - ignore
+    }
+  };
+
   return (
     <div className="p-4 md:p-6 max-w-2xl mx-auto space-y-6">
-      {/* Certificate-style score card */}
-      <Card className={`border-0 overflow-hidden relative animate-ems-scale-in ${
-        score.percentage >= 80
-          ? 'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700'
-          : score.percentage >= 60
-          ? 'bg-gradient-to-br from-amber-600 via-orange-600 to-amber-700'
-          : 'bg-gradient-to-br from-red-600 via-rose-600 to-red-700'
-      } text-white`}>
-        {/* Decorative border pattern */}
+      {/* Certificate-style score card with gradient background */}
+      <Card className={`border-0 overflow-hidden relative animate-ems-scale-in bg-gradient-to-br ${getGradientClass(score.percentage)} text-white`}>
+        {/* Confetti particles for good scores */}
+        {score.percentage >= 67 && <ConfettiParticles />}
+
+        {/* Decorative inner border pattern */}
         <div className="absolute inset-3 border-2 border-white/20 rounded-xl" />
         <div className="absolute inset-4 border border-white/10 rounded-xl" />
-        <CardContent className="p-8 text-center relative z-10">
-          <div className="mb-3">
-            <Award className={`h-12 w-12 mx-auto ${score.percentage >= 80 ? 'text-yellow-300' : 'text-white/80'}`} />
+
+        <CardContent className="p-6 md:p-8 text-center relative z-10">
+          {/* Score Ring */}
+          <div className="flex justify-center mb-4">
+            <ScoreRing percentage={score.percentage} size={140} />
           </div>
+
+          {/* Star Rating */}
+          <div className="mb-3">
+            <StarRating percentage={score.percentage} />
+          </div>
+
           <p className="text-sm text-white/70 mb-1 uppercase tracking-widest font-medium">Scenario Complete</p>
-          <p className="text-5xl font-bold mb-2">{score.percentage}%</p>
           <p className="text-white/80">
             {score.correct} of {score.total} correct decisions
           </p>
           <p className="text-white/60 text-sm mt-2">{getMessage(score.percentage)}</p>
-          {score.percentage >= 80 && (
-            <div className="mt-4 flex items-center justify-center gap-1 text-yellow-300">
-              {[...Array(Math.min(Math.floor(score.percentage / 20), 5))].map((_, i) => (
-                <Star key={i} className="h-5 w-5 fill-yellow-300" />
-              ))}
-            </div>
-          )}
+
+          {/* Share Results Button */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleShare}
+            className="mt-4 gap-2 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white btn-ripple"
+          >
+            {copied ? (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                Copied!
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5" />
+                Share Results
+              </>
+            )}
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Performance Summary - Decision step breakdown */}
+      <Card className="animate-ems-slide-up">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center gap-2">
+            <Activity className="h-4 w-4 text-teal-600" />
+            Performance Summary
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            {performanceSteps.map((step, idx) => (
+              <div
+                key={idx}
+                className={`flex items-center gap-3 p-2 rounded-lg animate-ems-slide-in-left ${
+                  step.isCorrect
+                    ? 'bg-emerald-50 dark:bg-emerald-950/20'
+                    : 'bg-red-50 dark:bg-red-950/20'
+                }`}
+                style={{ animationDelay: `${idx * 0.08}s` }}
+              >
+                {step.isCorrect ? (
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                ) : (
+                  <XCircle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0" />
+                )}
+                <span className="text-sm font-medium">Step {step.step}</span>
+                <span className={`text-xs ml-auto ${step.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                  {step.isCorrect ? 'Correct' : 'Incorrect'}
+                </span>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
 
       {/* Summary */}
-      <Card className="animate-ems-slide-up">
+      <Card className="animate-ems-slide-up stagger-1">
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-teal-600" />
@@ -457,7 +665,7 @@ function ScenarioComplete({
       </Card>
 
       {/* Key Learning Points */}
-      <Card className="animate-ems-slide-up stagger-1">
+      <Card className="animate-ems-slide-up stagger-2">
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-amber-500" />
@@ -477,14 +685,14 @@ function ScenarioComplete({
       </Card>
 
       {/* Action Buttons */}
-      <div className="flex gap-3 animate-ems-slide-up stagger-2">
-        <Button variant="outline" onClick={onBack} className="flex-1 gap-2">
+      <div className="flex gap-3 animate-ems-slide-up stagger-3">
+        <Button variant="outline" onClick={onBack} className="flex-1 gap-2 micro-hover-scale">
           <ArrowLeft className="h-4 w-4" />
           Back to Scenarios
         </Button>
         <Button
           onClick={onRetry}
-          className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
+          className="flex-1 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 animate-ems-breathing-glow btn-ripple"
         >
           <RotateCcw className="h-4 w-4" />
           Try Again

@@ -211,7 +211,7 @@ export function AppShell() {
                         </div>
                         <span className="font-medium">{item.label}</span>
                         {currentPage === item.page && (
-                          <div className="ml-auto h-2 w-2 rounded-full bg-teal-500" />
+                          <div className="ml-auto h-2 w-2 rounded-full bg-teal-500 animate-ems-bounce-dot" />
                         )}
                       </button>
                     ))}
@@ -261,7 +261,7 @@ export function AppShell() {
                   </div>
                   <span>{item.label}</span>
                   {currentPage === item.page && (
-                    <div className="ml-auto h-2 w-2 rounded-full bg-teal-500 animate-ems-pulse-glow" />
+                    <div className="ml-auto h-2 w-2 rounded-full bg-teal-500 animate-ems-bounce-dot" />
                   )}
                 </button>
               ))}
@@ -270,7 +270,7 @@ export function AppShell() {
               <div className="p-3 mt-4 animate-ems-slide-up">
                 <Button
                   onClick={install}
-                  className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20"
+                  className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 shadow-lg shadow-teal-500/20 animate-ems-breathing-glow btn-ripple"
                   size="sm"
                 >
                   <Download className="h-4 w-4" />
@@ -318,6 +318,9 @@ export function AppShell() {
                   <span className="text-[10px] font-medium leading-tight">
                     {item.label}
                   </span>
+                  {isActive && (
+                    <span className="h-1 w-1 rounded-full bg-white animate-ems-bounce-dot" />
+                  )}
                 </button>
               );
             })}
@@ -360,7 +363,7 @@ export function AppShell() {
                       </div>
                       <span className="font-medium">{item.label}</span>
                       {currentPage === item.page && (
-                        <div className="ml-auto h-2 w-2 rounded-full bg-teal-500" />
+                        <div className="ml-auto h-2 w-2 rounded-full bg-teal-500 animate-ems-bounce-dot" />
                       )}
                     </button>
                   ))}
@@ -378,7 +381,7 @@ export function AppShell() {
             <span className="text-sm pl-3 text-muted-foreground hidden sm:inline">Study offline?</span>
             <Button
               onClick={install}
-              className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 rounded-full shadow-lg shadow-teal-500/25"
+              className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white gap-2 rounded-full shadow-lg shadow-teal-500/25 animate-ems-breathing-glow btn-ripple"
             >
               <Download className="h-4 w-4" />
               Install EMS NC II Reviewer

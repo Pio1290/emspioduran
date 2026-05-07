@@ -39,6 +39,12 @@ interface ProgressState {
   totalStudyTimeSeconds: number;
   addStudyTime: (seconds: number) => void;
 
+  // Quick Quiz stats
+  quickQuizCorrect: number;
+  quickQuizTotal: number;
+  quickQuizStreak: number;
+  addQuickQuizResult: (isCorrect: boolean) => void;
+
   // Reset
   resetProgress: () => void;
 
@@ -57,6 +63,9 @@ const initialState = {
   lastStudyDate: null as string | null,
   bookmarkedQuestionIds: [] as string[],
   totalStudyTimeSeconds: 0,
+  quickQuizCorrect: 0,
+  quickQuizTotal: 0,
+  quickQuizStreak: 0,
 };
 
 export const useProgressStore = create<ProgressState>()(
@@ -115,6 +124,14 @@ export const useProgressStore = create<ProgressState>()(
       addStudyTime: (seconds) =>
         set((state) => ({
           totalStudyTimeSeconds: state.totalStudyTimeSeconds + seconds,
+        })),
+
+      // Quick Quiz
+      addQuickQuizResult: (isCorrect) =>
+        set((state) => ({
+          quickQuizTotal: state.quickQuizTotal + 1,
+          quickQuizCorrect: state.quickQuizCorrect + (isCorrect ? 1 : 0),
+          quickQuizStreak: isCorrect ? state.quickQuizStreak + 1 : 0,
         })),
 
       // Reset

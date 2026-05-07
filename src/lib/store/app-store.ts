@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export type Page = 'home' | 'assessment' | 'scenarios' | 'acronyms' | 'radio' | 'progress' | 'settings' | 'daily-challenge' | 'bookmarks' | 'achievements' | 'study-review';
 
@@ -47,48 +48,66 @@ interface AppState {
   // Online status
   isOnline: boolean;
   setIsOnline: (online: boolean) => void;
+
+  // Onboarding
+  hasCompletedOnboarding: boolean;
+  setHasCompletedOnboarding: (completed: boolean) => void;
 }
 
-export const useAppStore = create<AppState>()((set) => ({
-  // Navigation
-  currentPage: 'home',
-  setCurrentPage: (page) => set({ currentPage: page }),
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      // Navigation
+      currentPage: 'home' as Page,
+      setCurrentPage: (page) => set({ currentPage: page }),
 
-  // Assessment state
-  assessmentMode: 'practice',
-  selectedCategories: [],
-  selectedDifficulty: [],
-  setAssessmentMode: (mode) => set({ assessmentMode: mode }),
-  toggleCategory: (category) =>
-    set((state) => ({
-      selectedCategories: state.selectedCategories.includes(category)
-        ? state.selectedCategories.filter((c) => c !== category)
-        : [...state.selectedCategories, category],
-    })),
-  toggleDifficulty: (difficulty) =>
-    set((state) => ({
-      selectedDifficulty: state.selectedDifficulty.includes(difficulty)
-        ? state.selectedDifficulty.filter((d) => d !== difficulty)
-        : [...state.selectedDifficulty, difficulty],
-    })),
+      // Assessment state
+      assessmentMode: 'practice' as AssessmentMode,
+      selectedCategories: [] as string[],
+      selectedDifficulty: [] as string[],
+      setAssessmentMode: (mode) => set({ assessmentMode: mode }),
+      toggleCategory: (category) =>
+        set((state) => ({
+          selectedCategories: state.selectedCategories.includes(category)
+            ? state.selectedCategories.filter((c) => c !== category)
+            : [...state.selectedCategories, category],
+        })),
+      toggleDifficulty: (difficulty) =>
+        set((state) => ({
+          selectedDifficulty: state.selectedDifficulty.includes(difficulty)
+            ? state.selectedDifficulty.filter((d) => d !== difficulty)
+            : [...state.selectedDifficulty, difficulty],
+        })),
 
-  // Focus mode
-  focusInfo: { isFocus: false, summary: '', categories: [] },
-  setFocusInfo: (info) => set({ focusInfo: info }),
+      // Focus mode
+      focusInfo: { isFocus: false, summary: '', categories: [] },
+      setFocusInfo: (info) => set({ focusInfo: info }),
 
-  // UI state
-  sidebarOpen: false,
-  setSidebarOpen: (open) => set({ sidebarOpen: open }),
-  searchQuery: '',
-  setSearchQuery: (query) => set({ searchQuery: query }),
+      // UI state
+      sidebarOpen: false,
+      setSidebarOpen: (open) => set({ sidebarOpen: open }),
+      searchQuery: '',
+      setSearchQuery: (query) => set({ searchQuery: query }),
 
-  // PWA install
-  installPromptEvent: null,
-  setInstallPromptEvent: (event) => set({ installPromptEvent: event }),
-  isInstalled: false,
-  setIsInstalled: (installed) => set({ isInstalled: installed }),
+      // PWA install
+      installPromptEvent: null,
+      setInstallPromptEvent: (event) => set({ installPromptEvent: event }),
+      isInstalled: false,
+      setIsInstalled: (installed) => set({ isInstalled: installed }),
 
-  // Online status
-  isOnline: true,
-  setIsOnline: (online) => set({ isOnline: online }),
-}));
+      // Online status
+      isOnline: true,
+      setIsOnline: (online) => set({ isOnline: online }),
+
+      // Onboarding
+      hasCompletedOnboarding: false,
+      setHasCompletedOnboarding: (completed) => set({ hasCompletedOnboarding: completed }),
+    }),
+    {
+      name: 'ems-app-settings',
+      partialize: (state) => ({
+        hasCompletedOnboarding: state.hasCompletedOnboarding,
+      }),
+    }
+  )
+);

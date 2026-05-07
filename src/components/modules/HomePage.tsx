@@ -32,6 +32,8 @@ import { useDailyChallengeStore } from '@/lib/store/daily-challenge-store';
 import { useAchievementStore } from '@/lib/store/achievement-store';
 import { usePWA } from '@/hooks/use-pwa';
 import { questionCategories } from '@/lib/data';
+import { QuickQuiz } from '@/components/modules/QuickQuiz';
+import { DailyTip } from '@/components/modules/DailyTip';
 
 // EMS Motivational Quotes - date-based selection
 const motivationalQuotes = [
@@ -385,6 +387,12 @@ export function HomePage() {
             </Card>
           ))}
         </div>
+      </div>
+
+      {/* Quick Quiz & Daily Tip Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <QuickQuiz />
+        <DailyTip />
       </div>
 
       {/* Achievements Section */}

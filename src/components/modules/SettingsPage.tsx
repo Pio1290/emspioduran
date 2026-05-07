@@ -6,6 +6,7 @@ import {
   Moon,
   Sun,
   Download,
+  Upload,
   Wifi,
   WifiOff,
   Smartphone,
@@ -22,6 +23,10 @@ import {
   ClipboardCheck,
   Activity,
   Clock,
+  Compass,
+  Database,
+  AlertTriangle,
+  CheckCircle2,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,8 +44,10 @@ import {
 } from '@/components/ui/dialog';
 import { useTheme } from 'next-themes';
 import { usePWA } from '@/hooks/use-pwa';
+import { useToast } from '@/hooks/use-toast';
 import { useProgressStore } from '@/lib/store/progress-store';
 import { useAchievementStore } from '@/lib/store/achievement-store';
+import { useAppStore } from '@/lib/store/app-store';
 
 type FontSize = 'small' | 'medium' | 'large';
 
@@ -55,6 +62,8 @@ export function SettingsPage() {
   const { isInstallable, isInstalled, isOnline, install, offlineReady } = usePWA();
   const { totalQuestionsAnswered, scenarioAttempts, totalStudyTimeSeconds } = useProgressStore();
   const { achievements, resetAchievements: resetAchievementsStore } = useAchievementStore();
+  const { setHasCompletedOnboarding } = useAppStore();
+  const { toast } = useToast();
 
   const isDark = theme === 'dark';
 
@@ -79,6 +88,16 @@ export function SettingsPage() {
   // Reset Achievements dialog
   const [showResetAchievementsDialog, setShowResetAchievementsDialog] = useState(false);
 
+  // Data Import confirmation dialog
+  const [showImportDialog, setShowImportDialog] = useState(false);
+  const [pendingImportData, setPendingImportData] = useState<Record<string, string> | null>(null);
+
+  // Last backup date
+  const [lastBackupDate, setLastBackupDate] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem('ems-last-backup-date');
+  });
+
   const handleReminderToggle = (checked: boolean) => {
     setStudyReminder(checked);
     localStorage.setItem('ems-study-reminder', String(checked));
@@ -97,6 +116,151 @@ export function SettingsPage() {
   const handleResetAchievements = () => {
     resetAchievementsStore();
     setShowResetAchievementsDialog(false);
+  };
+
+  // Data Export
+  const backupKeys = [
+    'ems-progress',
+    'ems-daily-challenge',
+    'ems-achievements',
+    'ems-flashcard-state',
+    'ems-study-reminder',
+    'ems-reminder-time',
+    'ems-question-font-size',
+  ];
+
+  const handleExportData = () => {
+    try {
+      const backupData: Record<string, string> = {};
+      for (const key of backupKeys) {
+        const value = localStorage.getItem(key);
+        if (value !== null) {
+          backupData[key] = value;
+        }
+      }
+      // Also collect any other ems- prefixed keys that might exist
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('ems-') && !(key in backupData)) {
+          const value = localStorage.getItem(key);
+          if (value !== null) {
+            backupData[key] = value;
+          }
+        }
+      }
+
+      const dateStr = new Date().toISOString().split('T')[0];
+      const json = JSON.stringify({
+        version: '1.0',
+        exportDate: new Date().toISOString(),
+        app: 'ems-nc2-reviewer',
+        data: backupData,
+      }, null, 2);
+
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ems-nc2-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      // Save backup date
+      const now = new Date().toISOString();
+      localStorage.setItem('ems-last-backup-date', now);
+      setLastBackupDate(now);
+
+      toast({
+        title: 'Backup Successful',
+        description: 'Your study data has been exported successfully.',
+      });
+    } catch {
+      toast({
+        title: 'Export Failed',
+        description: 'Could not create backup file. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  // Data Import - file selection
+  const handleImportFileSelect = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target?.result as string);
+
+          // Validate backup structure
+          if (!parsed || typeof parsed !== 'object') {
+            toast({ title: 'Invalid File', description: 'This is not a valid backup file.', variant: 'destructive' });
+            return;
+          }
+          if (parsed.app !== 'ems-nc2-reviewer' || !parsed.data || typeof parsed.data !== 'object') {
+            toast({ title: 'Invalid Backup', description: 'This file was not created by EMS NC II Reviewer.', variant: 'destructive' });
+            return;
+          }
+
+          // Store pending data and show confirmation dialog
+          setPendingImportData(parsed.data as Record<string, string>);
+          setShowImportDialog(true);
+        } catch {
+          toast({ title: 'Read Error', description: 'Could not read the backup file. Make sure it is valid JSON.', variant: 'destructive' });
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+
+  // Data Import - confirmed
+  const handleConfirmImport = () => {
+    if (!pendingImportData) return;
+
+    try {
+      // Clear existing ems- data first
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('ems-')) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((key) => localStorage.removeItem(key));
+
+      // Write imported data
+      for (const [key, value] of Object.entries(pendingImportData)) {
+        localStorage.setItem(key, value);
+      }
+
+      // Reload to re-initialize Zustand stores from localStorage
+      toast({
+        title: 'Import Successful',
+        description: 'Your study data has been restored. The app will reload to apply changes.',
+      });
+
+      // Delay reload slightly so toast is visible
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch {
+      toast({
+        title: 'Import Failed',
+        description: 'Could not restore backup data. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setShowImportDialog(false);
+      setPendingImportData(null);
+    }
   };
 
   const unlockedCount = achievements.filter((a) => a.unlockedAt !== null).length;
@@ -292,6 +456,31 @@ export function SettingsPage() {
 
           <Separator />
 
+          {/* Restart Tour */}
+          <div className="flex items-center justify-between p-2 rounded-xl hover:bg-muted/30 transition-colors">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 rounded-lg bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/30 dark:to-emerald-900/30">
+                <Compass className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              </div>
+              <div>
+                <p className="text-sm font-medium">Restart Tour</p>
+                <p className="text-xs text-muted-foreground">
+                  Replay the onboarding guide
+                </p>
+              </div>
+            </div>
+            <Button
+              onClick={() => setHasCompletedOnboarding(false)}
+              size="sm"
+              className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-500/20 gap-1"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              Restart
+            </Button>
+          </div>
+
+          <Separator />
+
           {/* Install button */}
           <div className="flex items-center justify-between p-2 rounded-xl hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-2">
@@ -332,13 +521,68 @@ export function SettingsPage() {
       <Card className="animate-ems-slide-up shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-gradient-to-br from-red-100 to-rose-100 dark:from-red-900/40 dark:to-rose-900/40">
-              <RotateCcw className="h-4 w-4 text-red-600 dark:text-red-400" />
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-teal-100 to-emerald-100 dark:from-teal-900/40 dark:to-emerald-900/40">
+              <Database className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             </div>
             Data Management
           </CardTitle>
+          {lastBackupDate && (
+            <CardDescription className="text-xs">
+              Last backup: {new Date(lastBackupDate).toLocaleDateString()} at {new Date(lastBackupDate).toLocaleTimeString()}
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent className="space-y-3">
+          {/* Export Data */}
+          <div className="flex items-center justify-between p-3 rounded-xl hover:bg-teal-50/50 dark:hover:bg-teal-950/10 transition-colors border border-teal-100 dark:border-teal-900/30">
+            <div className="flex items-center gap-3">
+              <div className="p-1.5 rounded-lg bg-teal-100 dark:bg-teal-900/30">
+                <Download className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              </div>
+              <div>
+                <p className="text-sm font-medium">Export Data</p>
+                <p className="text-xs text-muted-foreground">
+                  Download a backup of all your study progress
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportData}
+              className="text-teal-600 dark:text-teal-400 border-teal-200 dark:border-teal-800 hover:bg-teal-50 dark:hover:bg-teal-950/20 gap-1"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export
+            </Button>
+          </div>
+
+          {/* Import Data */}
+          <div className="flex items-center justify-between p-3 rounded-xl hover:bg-amber-50/50 dark:hover:bg-amber-950/10 transition-colors border border-amber-100 dark:border-amber-900/30">
+            <div className="flex items-center gap-3">
+              <div className="p-1.5 rounded-lg bg-amber-100 dark:bg-amber-900/30">
+                <Upload className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              </div>
+              <div>
+                <p className="text-sm font-medium">Import Data</p>
+                <p className="text-xs text-muted-foreground">
+                  Restore from a previously exported backup
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleImportFileSelect}
+              className="text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800 hover:bg-amber-50 dark:hover:bg-amber-950/20 gap-1"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Import
+            </Button>
+          </div>
+
+          <Separator />
+
           {/* Reset Achievements */}
           <div className="flex items-center justify-between p-3 rounded-xl hover:bg-red-50/50 dark:hover:bg-red-950/10 transition-colors border border-red-100 dark:border-red-900/30">
             <div className="flex items-center gap-3">
@@ -478,6 +722,49 @@ export function SettingsPage() {
             <Button variant="destructive" onClick={handleResetAchievements} className="gap-1">
               <Trash2 className="h-4 w-4" />
               Reset Achievements
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Import Data Confirmation Dialog */}
+      <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-amber-600 dark:text-amber-400 flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5" />
+              Restore Backup Data?
+            </DialogTitle>
+            <DialogDescription>
+              This will overwrite your current study progress, achievements, bookmarks, and all other app data with the data from the backup file.
+              This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          {pendingImportData && (
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
+              <p className="text-xs font-medium text-amber-800 dark:text-amber-300 mb-1">
+                Backup contains:
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {Object.keys(pendingImportData).map((key) => (
+                  <Badge key={key} variant="secondary" className="text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-0">
+                    <CheckCircle2 className="h-2.5 w-2.5 mr-1" />
+                    {key.replace('ems-', '').replace(/-/g, ' ')}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => { setShowImportDialog(false); setPendingImportData(null); }}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirmImport}
+              className="gap-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
+            >
+              <Upload className="h-4 w-4" />
+              Restore Backup
             </Button>
           </DialogFooter>
         </DialogContent>
