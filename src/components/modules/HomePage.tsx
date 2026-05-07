@@ -55,7 +55,10 @@ const motivationalQuotes = [
   { text: "Competence builds confidence; confidence builds calm; calm saves lives.", author: "Emergency Care Principle" },
 ];
 
-function getGreeting(t: Translations['home']): string {
+function getGreeting(t: Translations['home'], mounted: boolean): string {
+  // During SSR/hydration, return a fixed greeting to avoid server/client mismatch
+  // from timezone differences between server and client
+  if (!mounted) return t.goodMorning;
   const hour = new Date().getHours();
   if (hour < 12) return t.goodMorning;
   if (hour < 18) return t.goodAfternoon;
@@ -92,7 +95,7 @@ function generateParticles(count: number): { x: number; y: number; delay: number
 export function HomePage() {
   const { setCurrentPage } = useAppStore();
   const mounted = useMounted();
-  const { t } = useTranslation();
+  const { t, mounted: i18nMounted } = useTranslation();
   const {
     totalQuestionsAnswered,
     correctAnswers,
@@ -221,7 +224,7 @@ export function HomePage() {
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold mb-1 ems-hero-text">
-                🚑 {getGreeting(t.home)}, {t.home.greeting}
+                🚑 {getGreeting(t.home, mounted)}, {t.home.greeting}
               </h1>
               <p className="text-teal-100 text-sm md:text-base">
                 {t.home.subtitle}

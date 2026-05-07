@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useCallback, type ReactNode } from 'react';
 import { useAppStore } from '@/lib/store/app-store';
+import { useMounted } from '@/hooks/use-mounted';
 import { en } from './translations/en';
 import { fil } from './translations/fil';
 import type { Translations, Language } from './types';
@@ -14,6 +15,7 @@ interface I18nContextValue {
   setLanguage: (lang: Language) => void;
   isFilipino: boolean;
   isEnglish: boolean;
+  mounted: boolean;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -21,18 +23,24 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 export function I18nProvider({ children }: { children: ReactNode }) {
   const language = useAppStore((s) => s.language);
   const setLanguage = useAppStore((s) => s.setLanguage);
+  const mounted = useMounted();
 
-  const t = useMemo(() => translationsMap[language] ?? en, [language]);
+  // During SSR and initial hydration, always use English to prevent mismatch.
+  // After mount, switch to the persisted language from localStorage.
+  const effectiveLanguage: Language = mounted ? language : 'en';
+
+  const t = useMemo(() => translationsMap[effectiveLanguage] ?? en, [effectiveLanguage]);
 
   const value = useMemo(
     () => ({
       t,
-      language,
+      language: effectiveLanguage,
       setLanguage,
-      isFilipino: language === 'fil',
-      isEnglish: language === 'en',
+      isFilipino: effectiveLanguage === 'fil',
+      isEnglish: effectiveLanguage === 'en',
+      mounted,
     }),
-    [t, language, setLanguage]
+    [t, effectiveLanguage, setLanguage, mounted]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
@@ -48,6 +56,7 @@ export function useTranslation(): I18nContextValue {
       setLanguage: () => {},
       isFilipino: false,
       isEnglish: true,
+      mounted: false,
     };
   }
   return ctx;

@@ -43,6 +43,7 @@ import {
 import { useAppStore, type Page } from '@/lib/store/app-store';
 import { usePWA } from '@/hooks/use-pwa';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useMounted } from '@/hooks/use-mounted';
 import { useTranslation } from '@/lib/i18n';
 
 // Eagerly load HomePage (default route)
@@ -126,6 +127,7 @@ export function AppShell() {
   const { isOnline, isInstallable, install } = usePWA();
   const { theme, setTheme } = useTheme();
   const isMobile = useIsMobile();
+  const mounted = useMounted();
   const { t } = useTranslation();
 
   // Nav items defined inside component so they can reference translation keys
@@ -197,26 +199,33 @@ export function AppShell() {
 
           {/* Right: Online status + Theme toggle + More (mobile) */}
           <div className="flex items-center gap-1">
-            {/* Online/Offline indicator */}
-            <Badge
-              variant={isOnline ? 'default' : 'destructive'}
-              className={`text-xs gap-1 px-2 py-0.5 border-0 ${
-                isOnline
-                  ? 'bg-white/20 text-white dark:bg-white/15 dark:text-white'
-                  : ''
-              }`}
-            >
-              {isOnline ? (
+            {/* Online/Offline indicator - defer to client to avoid hydration mismatch */}
+            {mounted ? (
+              <Badge
+                variant={isOnline ? 'default' : 'destructive'}
+                className={`text-xs gap-1 px-2 py-0.5 border-0 ${
+                  isOnline
+                    ? 'bg-white/20 text-white dark:bg-white/15 dark:text-white'
+                    : ''
+                }`}
+              >
+                {isOnline ? (
+                  <Wifi className="h-3 w-3" />
+                ) : (
+                  <WifiOff className="h-3 w-3" />
+                )}
+                <span className="hidden sm:inline">
+                  {isOnline ? t.app.online : t.app.offline}
+                </span>
+              </Badge>
+            ) : (
+              <Badge className="text-xs gap-1 px-2 py-0.5 border-0 bg-white/20 text-white dark:bg-white/15 dark:text-white opacity-0">
                 <Wifi className="h-3 w-3" />
-              ) : (
-                <WifiOff className="h-3 w-3" />
-              )}
-              <span className="hidden sm:inline">
-                {isOnline ? t.app.online : t.app.offline}
-              </span>
-            </Badge>
+                <span className="hidden sm:inline">{t.app.online}</span>
+              </Badge>
+            )}
 
-            {/* Theme toggle */}
+            {/* Theme toggle - defer to client to avoid hydration mismatch */}
             <Button
               variant="ghost"
               size="icon"
@@ -225,7 +234,7 @@ export function AppShell() {
               aria-label="Toggle theme"
             >
               <span className="text-base">
-                {theme === 'dark' ? '☀️' : '🌙'}
+                {mounted && theme === 'dark' ? '☀️' : '🌙'}
               </span>
             </Button>
 
