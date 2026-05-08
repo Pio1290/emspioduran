@@ -1,7 +1,7 @@
 {
   "name": "TESDA EMS NC II Reviewer",
   "short_name": "EMS Reviewer",
-  "description": "Progressive Web App for TESDA Emergency Medical Services NC II Assessment Review - Study offline with MCQ, scenarios, acronyms, and radio communication guides",
+  "description": "Comprehensive study app for TESDA Emergency Medical Services NC II Assessment - Practice MCQ, scenarios, acronyms, drug reference, and radio communication guides offline",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -9,6 +9,7 @@
   "background_color": "#ffffff",
   "scope": "/",
   "lang": "en",
+  "dir": "ltr",
   "categories": ["education", "medical", "utilities"],
   "icons": [
     {
@@ -61,5 +62,28 @@
     }
   ],
   "screenshots": [],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Self-Assessment",
+      "short_name": "Assess",
+      "description": "Start a self-assessment quiz",
+      "url": "/?action=assessment",
+      "icons": [{ "src": "/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Practice Exam",
+      "short_name": "Exam",
+      "description": "Take a TESDA practice exam",
+      "url": "/?action=exam",
+      "icons": [{ "src": "/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Daily Challenge",
+      "short_name": "Daily",
+      "description": "Today's daily challenge",
+      "url": "/?action=daily",
+      "icons": [{ "src": "/icon-96x96.png", "sizes": "96x96" }]
+    }
+  ]
 }

@@ -718,3 +718,123 @@ Stage Summary:
 3. Performance audit: Lighthouse testing
 4. Accessibility audit: WCAG 2.1 AA
 5. Add data sync for cross-device progress
+
+---
+Task ID: phase-11
+Agent: Main Coordinator
+Task: Convert PWA to Android APK installer using Capacitor
+
+Work Log:
+- Read worklog.md: Phase 10 complete with 51+ features, all stable
+- Installed Capacitor dependencies: @capacitor/core, @capacitor/cli, @capacitor/android, @capacitor/haptics, @capacitor/status-bar, @capacitor/splash-screen, @capacitor/app
+- Initialized Capacitor: `npx cap init "TESDA EMS NC II Reviewer" "com.tesda.emsnc2.reviewer" --web-dir=out`
+- Added Android platform: `npx cap add android`
+- Generated AI app icon (1024x1024) using z-ai image generation tool
+- Generated all Android launcher icons (mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi) using sharp
+- Generated all Android splash screens (portrait + landscape, 5 densities each) using sharp
+- Updated Android configuration:
+  - AndroidManifest.xml: Added portrait orientation, network state permission, network security config
+  - colors.xml: Teal (#0D9488) primary, emerald (#059669) accent colors
+  - styles.xml: SplashScreen theme with teal background
+  - ic_launcher_background.xml: Teal background for adaptive icon
+  - network_security_config.xml: Block cleartext except localhost
+  - MainActivity.java: Registered Capacitor plugins (Haptics, StatusBar, SplashScreen, App)
+  - build.gradle: versionCode 2, versionName 1.0.0
+- Created CapacitorProvider.tsx: Native platform integration (StatusBar, SplashScreen, Android back button)
+- Updated page.tsx: Wrapped app in CapacitorProvider
+- Updated capacitor.config.ts: Full configuration for Android (splash screen, status bar, server scheme)
+- Updated next.config.ts: Added NEXT_BUILD_MODE=export for static export during APK builds
+- Updated package.json:
+  - Added build:apk, build:apk:debug, build:apk:release scripts
+  - Added cap:sync, cap:open, cap:run scripts
+  - Version bumped to 1.0.0
+- Created build-apk.sh: Full APK build script with prerequisites check
+- Updated manifest.json: Added app shortcuts for quick actions
+- QA tested with agent-browser: Found and fixed PreHospitalScenarios.tsx bug (getDifficultyShield was scoped inside ScenarioList but used in ActiveScenario)
+- ESLint passes with zero errors
+- Dev server returns HTTP 200
+
+Stage Summary:
+- Full Capacitor + Android setup for APK generation
+- AI-generated app icon with all required Android densities
+- Native plugins integrated (StatusBar, SplashScreen, Haptics, App back button)
+- Build scripts for APK generation (debug and release)
+- 1 bug fix: PreHospitalScenarios.tsx function scoping
+- Zero lint errors, zero runtime errors
+
+# PHASE 11 COMPLETION SUMMARY
+
+## Current Project Status Assessment
+- **Status**: Production-ready PWA with 51+ features AND Capacitor Android APK setup
+- **Stability**: All 20+ modules rendering correctly, zero lint errors, zero runtime errors
+- **APK Ready**: Capacitor configured, Android platform added, build scripts created
+
+## Goals / Completed Modifications / Verification Results
+| Goal | Status | Verification |
+|------|--------|--------------|
+| Install Capacitor | Complete | @capacitor/core, @capacitor/cli, @capacitor/android installed |
+| Initialize Capacitor | Complete | capacitor.config.ts created |
+| Add Android platform | Complete | android/ directory with full project |
+| Generate app icons | Complete | AI icon + all mipmap densities |
+| Generate splash screens | Complete | All portrait/landscape densities |
+| Configure Android theme | Complete | Teal colors, splash screen, adaptive icon |
+| Create build scripts | Complete | build:apk, build:apk:debug, build:apk:release |
+| Add native plugin integration | Complete | CapacitorProvider with StatusBar, SplashScreen, back button |
+| QA test | Complete | All pages work, 1 bug fixed |
+| ESLint passes | Complete | Zero errors |
+
+## APK Build Instructions
+
+### Quick Build (Debug APK)
+```bash
+# Prerequisites: Android SDK + Java JDK 17+
+# Set ANDROID_HOME environment variable
+export ANDROID_HOME=$HOME/Android/Sdk  # Linux
+# or: export ANDROID_HOME=$HOME/Library/Android/sdk  # macOS
+
+# Build the APK
+bun run build:apk:debug
+
+# APK output: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### Release APK (Signed)
+```bash
+# 1. Generate a signing key
+keytool -genkey -v -keystore ems-nc2-release.keystore -alias ems-nc2 -keyalg RSA -keysize 2048 -validity 10000
+
+# 2. Configure signing in android/app/build.gradle
+# 3. Build release APK
+bun run build:apk:release
+
+# APK output: android/app/build/outputs/apk/release/app-release.apk
+```
+
+### Using Android Studio
+```bash
+bun run build:apk    # Build static export + sync
+bun run cap:open     # Open in Android Studio
+# Then Build > Build Bundle(s) / APK(s) > Build APK(s)
+```
+
+### Install on Device
+```bash
+# Via ADB (USB debugging enabled)
+adb install android/app/build/outputs/apk/debug/app-debug.apk
+
+# Or transfer APK to phone and install
+```
+
+## Unresolved Issues / Risks
+1. Cannot compile APK in sandbox (no Android SDK) - build scripts ready for local machine
+2. Hydration mismatch warning on home page readiness gauge (non-critical, auto-recovered)
+3. Medical content stays in English (appropriate for TESDA exam context)
+4. Dialog accessibility warnings (missing DialogTitle in some dialogs)
+
+## Priority Recommendations for Next Phase
+1. Build and test APK on actual Android device
+2. Add release signing configuration for Play Store distribution
+3. Add Google Play Store listing assets (screenshots, feature graphic)
+4. Fix Dialog accessibility warnings
+5. Performance audit: Lighthouse testing
+6. Accessibility audit: WCAG 2.1 AA

@@ -182,6 +182,46 @@ function StarRating({ percentage }: { percentage: number }) {
   );
 }
 
+// ========== SHARED HELPERS ==========
+function getDifficultyColor(difficulty: string) {
+  switch (difficulty) {
+    case 'easy':
+      return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
+    case 'medium':
+      return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
+    case 'hard':
+      return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+    default:
+      return '';
+  }
+}
+
+function getDifficultyShield(difficulty: string) {
+  switch (difficulty) {
+    case 'easy':
+      return 'ems-shield-easy';
+    case 'medium':
+      return 'ems-shield-medium';
+    case 'hard':
+      return 'ems-shield-hard';
+    default:
+      return '';
+  }
+}
+
+function getSeverityIndicator(difficulty: string) {
+  switch (difficulty) {
+    case 'easy':
+      return { color: 'bg-emerald-500', label: 'Low Severity' };
+    case 'medium':
+      return { color: 'bg-amber-500', label: 'Moderate Severity' };
+    case 'hard':
+      return { color: 'bg-red-500', label: 'High Severity' };
+    default:
+      return { color: 'bg-slate-500', label: 'Unknown' };
+  }
+}
+
 // ========== SCENARIO LIST ==========
 function ScenarioList() {
   const { setCurrentPage } = useAppStore();
@@ -193,45 +233,6 @@ function ScenarioList() {
   const filteredScenarios = selectedCategory
     ? scenarios.filter((s) => s.category === selectedCategory)
     : scenarios;
-
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy':
-        return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
-      case 'medium':
-        return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-      case 'hard':
-        return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
-      default:
-        return '';
-    }
-  };
-
-  const getDifficultyShield = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy':
-        return 'ems-shield-easy';
-      case 'medium':
-        return 'ems-shield-medium';
-      case 'hard':
-        return 'ems-shield-hard';
-      default:
-        return '';
-    }
-  };
-
-  const getSeverityIndicator = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy':
-        return { color: 'bg-emerald-500', label: 'Low Severity' };
-      case 'medium':
-        return { color: 'bg-amber-500', label: 'Moderate Severity' };
-      case 'hard':
-        return { color: 'bg-red-500', label: 'High Severity' };
-      default:
-        return { color: 'bg-slate-500', label: 'Unknown' };
-    }
-  };
 
   const handleStartScenario = (scenarioId: string, initialStepId: string) => {
     startScenario(scenarioId, initialStepId);
